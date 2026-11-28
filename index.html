@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shopping Quest: Lucas & Grazi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Press Start 2P & Pixelify Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           8-BIT PASTEL RETRO DESIGN SYSTEM & ANIMATIONS
+           ========================================================= */
+        :root {
+            --bg-cream: #fdfbf7;
+            --pastel-sky: #e0f2fe;
+            --pastel-mint: #dcfce7;
+            --pastel-pink: #ffe4e6;
+            --pastel-yellow: #fef9c3;
+            --pastel-lavender: #f3e8ff;
+            --ink-plum: #3b324a;
+            --heart-red: #f43f5e;
+            --heart-empty: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Pixelify Sans', sans-serif;
+            background-color: #e0f2fe;
+            background-image:
+                radial-gradient(#bae6fd 1.5px, transparent 1.5px),
+                radial-gradient(#fbcfe8 1.5px, #e0f2fe 1.5px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+            color: var(--ink-plum);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .font-pixel-title {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .font-pixel-body {
+            font-family: 'Pixelify Sans', sans-serif;
+        }
+
+        /* Crisp 8-bit borders & hard shadows */
+        .pixel-box {
+            border: 3px solid var(--ink-plum);
+            box-shadow: 3px 3px 0px var(--ink-plum);
+        }
+
+        .pixel-box-sm {
+            border: 2px solid var(--ink-plum);
+            box-shadow: 2px 2px 0px var(--ink-plum);
+        }
+
+        .pixel-frame {
+            border: 3px solid var(--ink-plum);
+            box-shadow: 0 0 0 4px #fef9c3, 0 0 0 7px var(--ink-plum), 10px 10px 0px rgba(59, 50, 74, 0.22);
+        }
+
+        @media (max-width: 639px) {
+            .pixel-frame {
+                border: none;
+                box-shadow: none;
+            }
+        }
+
+        .pixel-btn {
+            border: 3px solid var(--ink-plum);
+            box-shadow: 3px 3px 0px var(--ink-plum);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .pixel-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--ink-plum);
+        }
+
+        .pixel-btn-sm {
+            border: 2px solid var(--ink-plum);
+            box-shadow: 2px 2px 0px var(--ink-plum);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .pixel-btn-sm:active {
+            transform: translate(1px, 1px);
+            box-shadow: 0px 0px 0px var(--ink-plum);
+        }
+
+        .pixel-input {
+            border: 3px solid var(--ink-plum);
+            box-shadow: inset 2px 2px 0px rgba(59, 50, 74, 0.08);
+            background-color: #ffffff;
+            color: var(--ink-plum);
+            outline: none;
+            transition: background-color 0.15s ease;
+        }
+
+        .pixel-input:focus {
+            background-color: #fffdf5;
+            box-shadow: inset 2px 2px 0px rgba(59, 50, 74, 0.12), 0 0 0 2px #f9a8d4;
+        }
+
+        /* Animations */
+        @keyframes spriteIdle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .animate-sprite {
+            animation: spriteIdle 1.6s steps(2, end) infinite;
+        }
+
+        .animate-sprite-delay {
+            animation: spriteIdle 1.6s steps(2, end) 0.8s infinite;
+        }
+
+        @keyframes pinBounce {
+            0%, 100% { transform: translate(-50%, -100%) scale(1); }
+            50% { transform: translate(-50%, -116%) scale(1.06); }
+        }
+
+        .map-pin {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            animation: pinBounce 1.45s ease-in-out infinite;
+            cursor: pointer;
+            z-index: 15;
+            transition: filter 0.15s ease;
+        }
+
+        .map-pin:hover,
+        .map-pin.selected {
+            z-index: 30;
+            filter: drop-shadow(0 0 5px #f43f5e);
+        }
+
+        @keyframes portalPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .portal-pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: portalPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.36) rotate(-6deg); }
+            75% { transform: scale(0.92) rotate(4deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .heart-pop {
+            animation: heartPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(150px) rotate(360deg); opacity: 0; }
+        }
+
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 1.3s ease-out forwards;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fdfbf7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:py-4">
+
+    <!-- MAIN HANDHELD CONSOLE CONTAINER -->
+    <div id="app-shell" class="w-full max-w-[440px] min-h-screen sm:min-h-[820px] sm:max-h-[880px] bg-[#fdfbf7] sm:rounded-3xl pixel-frame flex flex-col relative overflow-hidden">
+
+        <!-- TOP RETRO CONSOLE HEADER WITH LUCAS & GRAZI SPRITES -->
+        <header class="bg-gradient-to-r from-[#e0f2fe] via-[#fdfbf7] to-[#ffe4e6] border-b-[3px] border-[#3b324a] px-3 py-2 flex items-center justify-between shrink-0 z-20">
+            <div class="flex items-center gap-2 cursor-pointer min-w-0" onclick="navigateTo('mapa')">
+                <!-- Mini Couple Avatar Frame -->
+                <div class="flex items-end bg-white/90 rounded-xl pixel-box-sm px-1.5 pt-1 pb-0.5 shrink-0">
+                    <div class="animate-sprite -mr-0.5" id="header-lucas-avatar"></div>
+                    <div class="animate-sprite-delay -ml-0.5" id="header-grazi-avatar"></div>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-pixel-title text-[10px] sm:text-[11px] text-[#3b324a] leading-tight tracking-tight truncate">
+                        SHOPPING QUEST
+                    </h1>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="text-xs font-bold text-[#6b4c7a]">Lucas & Grazi</span>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#dcfce7] border border-[#3b324a] text-[#166534]">
+                            ♥ <span id="header-total-badge">3</span>
+                        </span>
+                        <span id="sync-status" title="Status da sincronização" class="text-[10px] font-bold">⚪</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sound Toggle Button -->
+            <button id="sound-toggle-btn" onclick="toggleSound()" title="Som 8-bit" class="w-9 h-9 rounded-xl bg-[#fef9c3] pixel-btn-sm flex items-center justify-center text-[#3b324a] shrink-0" aria-label="Alternar som 8-bit">
+                <span id="sound-icon" class="text-base">🔊</span>
+            </button>
+        </header>
+
+        <!-- DYNAMIC MAIN VIEWPORT -->
+        <main id="main-content" class="flex-1 overflow-y-auto overflow-x-hidden pb-24 relative bg-[#fdfbf7]">
+            <!-- Screens are rendered dynamically here -->
+        </main>
+
+        <!-- BOTTOM 8-BIT NAVIGATION BAR -->
+        <nav id="bottom-nav" class="bg-[#f3e8ff] border-t-[3px] border-[#3b324a] px-2 py-2 grid grid-cols-3 gap-2 shrink-0 z-30">
+            <button onclick="navigateTo('mapa')" id="nav-mapa" class="nav-tab rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-1 pixel-btn-sm bg-[#fef9c3]">
+                <span class="text-base leading-none">🗺️</span>
+                <span class="font-pixel-title text-[9px] text-[#3b324a]">MAPA</span>
+            </button>
+            <button onclick="navigateTo('lista')" id="nav-lista" class="nav-tab rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-1 pixel-btn-sm bg-white">
+                <span class="text-base leading-none">🏬</span>
+                <span class="font-pixel-title text-[9px] text-[#3b324a]">LISTA</span>
+            </button>
+            <button onclick="openNewShoppingForm()" id="nav-novo" class="nav-tab rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-1 pixel-btn-sm bg-[#dcfce7]">
+                <span class="text-base leading-none">➕</span>
+                <span class="font-pixel-title text-[9px] text-[#3b324a]">NOVO</span>
+            </button>
+        </nav>
+
+        <!-- TOAST NOTIFICATION BANNER -->
+        <div id="toast-container" class="pointer-events-none fixed sm:absolute top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[380px] flex flex-col items-center gap-2"></div>
+
+        <!-- CUSTOM 8-BIT CONFIRMATION MODAL (NO BROWSER ALERT/CONFIRM) -->
+        <div id="custom-modal" class="hidden fixed sm:absolute inset-0 bg-[#3b324a]/60 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+            <div class="bg-[#fdfbf7] rounded-2xl pixel-box p-5 w-full max-w-[340px] text-center">
+                <div id="modal-emoji" class="text-3xl mb-2">⚠️</div>
+                <h3 id="modal-title" class="font-pixel-title text-xs text-[#3b324a] mb-2 leading-relaxed">CONFIRMAR</h3>
+                <p id="modal-message" class="text-sm font-medium text-[#5a4e6e] mb-5 leading-snug"></p>
+                <div class="flex gap-2.5 justify-center">
+                    <button id="modal-cancel-btn" onclick="closeModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-[#f3e8ff] pixel-btn-sm font-pixel-title text-[10px] text-[#3b324a]">
+                        CANCELAR
+                    </button>
+                    <button id="modal-confirm-btn" class="flex-1 py-2.5 px-3 rounded-xl bg-[#fda4af] pixel-btn-sm font-pixel-title text-[10px] text-[#3b324a]">
+                        SIM, EXCLUIR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 1. REGIONS, STATES & DEFAULT SEED DATA
+        // =========================================================
+        const STORAGE_KEY = 'shopping_quest_lucas_grazi_v2';
+
+        const SP_REGIONS = [
+            {
+                id: 'Interior',
+                zoneFill: '#bbf7d0',
+                pinSlots: [
+                    { x: 18, y: 26 },
+                    { x: 32, y: 24 },
+                    { x: 24, y: 38 },
+                    { x: 42, y: 34 },
+                    { x: 14, y: 40 }
+                ]
+            },
+            {
+                id: 'São Paulo (Capital)',
+                zoneFill: '#e9d5ff',
+                pinSlots: [
+                    { x: 54, y: 48 },
+                    { x: 64, y: 47 },
+                    { x: 59, y: 51 },
+                    { x: 50, y: 50 },
+                    { x: 68, y: 50 }
+                ]
+            },
+            {
+                id: 'ABC Paulista',
+                zoneFill: '#fed7aa',
+                pinSlots: [
+                    { x: 50, y: 73 },
+                    { x: 60, y: 73 },
+                    { x: 55, y: 75 },
+                    { x: 46, y: 74 },
+                    { x: 64, y: 74 }
+                ]
+            },
+            {
+                id: 'Litoral Norte',
+                zoneFill: '#99f6e4',
+                pinSlots: [
+                    { x: 80, y: 43 },
+                    { x: 87, y: 42 },
+                    { x: 83, y: 46 },
+                    { x: 78, y: 46 }
+                ]
+            },
+            {
+                id: 'Baixada Santista',
+                zoneFill: '#a5f3fc',
+                pinSlots: [
+                    { x: 77, y: 72 },
+                    { x: 85, y: 72 },
+                    { x: 81, y: 75 },
+                    { x: 74, y: 75 }
+                ]
+            }
+        ];
+
+        const BRAZIL_MACRO_REGIONS = [
+            {
+                id: 'Norte',
+                pinSlots: [
+                    { x: 24, y: 26 },
+                    { x: 36, y: 24 },
+                    { x: 18, y: 31 },
+                    { x: 42, y: 31 }
+                ]
+            },
+            {
+                id: 'Nordeste',
+                pinSlots: [
+                    { x: 68, y: 29 },
+                    { x: 79, y: 31 },
+                    { x: 62, y: 35 },
+                    { x: 84, y: 26 }
+                ]
+            },
+            {
+                id: 'Centro-Oeste',
+                pinSlots: [
+                    { x: 47, y: 52 },
+                    { x: 54, y: 54 },
+                    { x: 42, y: 56 }
+                ]
+            },
+            {
+                id: 'Sudeste',
+                pinSlots: [
+                    { x: 81, y: 59 },
+                    { x: 72, y: 61 },
+                    { x: 84, y: 54 },
+                    { x: 76, y: 58 },
+                    { x: 82, y: 61 }
+                ]
+            },
+            {
+                id: 'Sul',
+                pinSlots: [
+                    { x: 54, y: 78 },
+                    { x: 61, y: 79 },
+                    { x: 49, y: 80 }
+                ]
+            }
+        ];
+
+        const BRAZIL_STATES = [
+            { uf: 'SP', name: 'São Paulo', macro: 'Sudeste' },
+            { uf: 'AC', name: 'Acre', macro: 'Norte' },
+            { uf: 'AL', name: 'Alagoas', macro: 'Nordeste' },
+            { uf: 'AP', name: 'Amapá', macro: 'Norte' },
+            { uf: 'AM', name: 'Amazonas', macro: 'Norte' },
+            { uf: 'BA', name: 'Bahia', macro: 'Nordeste' },
+            { uf: 'CE', name: 'Ceará', macro: 'Nordeste' },
+            { uf: 'DF', name: 'Distrito Federal', macro: 'Centro-Oeste' },
+            { uf: 'ES', name: 'Espírito Santo', macro: 'Sudeste' },
+            { uf: 'GO', name: 'Goiás', macro: 'Centro-Oeste' },
+            { uf: 'MA', name: 'Maranhão', macro: 'Nordeste' },
+            { uf: 'MT', name: 'Mato Grosso', macro: 'Centro-Oeste' },
+            { uf: 'MS', name: 'Mato Grosso do Sul', macro: 'Centro-Oeste' },
+            { uf: 'MG', name: 'Minas Gerais', macro: 'Sudeste' },
+            { uf: 'PA', name: 'Pará', macro: 'Norte' },
+            { uf: 'PB', name: 'Paraíba', macro: 'Nordeste' },
+            { uf: 'PR', name: 'Paraná', macro: 'Sul' },
+            { uf: 'PE', name: 'Pernambuco', macro: 'Nordeste' },
+            { uf: 'PI', name: 'Piauí', macro: 'Nordeste' },
+            { uf: 'RJ', name: 'Rio de Janeiro', macro: 'Sudeste' },
+            { uf: 'RN', name: 'Rio Grande do Norte', macro: 'Nordeste' },
+            { uf: 'RS', name: 'Rio Grande do Sul', macro: 'Sul' },
+            { uf: 'RO', name: 'Rondônia', macro: 'Norte' },
+            { uf: 'RR', name: 'Roraima', macro: 'Norte' },
+            { uf: 'SC', name: 'Santa Catarina', macro: 'Sul' },
+            { uf: 'SE', name: 'Sergipe', macro: 'Nordeste' },
+            { uf: 'TO', name: 'Tocantins', macro: 'Norte' }
+        ];
+
+        function getMacroRegionForUF(uf) {
+            const found = BRAZIL_STATES.find((s) => s.uf === uf);
+            return found ? found.macro : 'Sudeste';
+        }
+
+        const DEFAULT_SHOPPINGS = [
+            {
+                id: 'seed-1',
+                name: 'Shopping Morumbi',
+                state: 'SP',
+                spRegion: 'São Paulo (Capital)',
+                city: 'São Paulo',
+                visitDate: '',
+                note: 'Lojas gigantes e decoração super bonita!',
+                hasCinema: true,
+                lucas: { tamanho: 5, decoracao: 5, bonito: 5, cinema: 4 },
+                grazi: { tamanho: 5, decoracao: 5, bonito: 5, cinema: 5 },
+                createdAt: 1700000003000
+            },
+            {
+                id: 'seed-2',
+                name: 'Grand Plaza Shopping',
+                state: 'SP',
+                spRegion: 'ABC Paulista',
+                city: 'Santo André',
+                visitDate: '',
+                note: 'Passeio clássico do casal no ABC!',
+                hasCinema: true,
+                lucas: { tamanho: 4, decoracao: 4, bonito: 4, cinema: 4 },
+                grazi: { tamanho: 4, decoracao: 5, bonito: 4, cinema: 4 },
+                createdAt: 1700000002000
+            },
+            {
+                id: 'seed-3',
+                name: 'Parque D. Pedro Shopping',
+                state: 'SP',
+                spRegion: 'Interior',
+                city: 'Campinas',
+                visitDate: '',
+                note: 'Enorme e ótimo para caminhar bastante.',
+                hasCinema: false,
+                lucas: { tamanho: 5, decoracao: 4, bonito: 4, cinema: 3 },
+                grazi: { tamanho: 5, decoracao: 4, bonito: 5, cinema: 3 },
+                createdAt: 1700000001000
+            }
+        ];
+
+        // =========================================================
+        // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+        // =========================================================
+        const state = {
+            currentScreen: 'mapa',
+            mapTab: 'sp',
+            selectedSpRegion: null,
+            selectedBrazilMacro: null,
+            selectedMallId: null,
+            editingMallId: null,
+            searchQuery: '',
+            filterRegionOrState: 'ALL',
+            sortBy: 'score',
+            soundEnabled: true,
+            shoppings: [],
+            formDraft: {
+                name: '',
+                state: 'SP',
+                spRegion: 'São Paulo (Capital)',
+                city: '',
+                visitDate: '',
+                note: '',
+                hasCinema: false,
+                lucas: { tamanho: 4, decoracao: 4, bonito: 4, cinema: 3 },
+                grazi: { tamanho: 4, decoracao: 4, bonito: 4, cinema: 3 }
+            }
+        };
+
+        function loadShoppingsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SHOPPINGS));
+                    return [...DEFAULT_SHOPPINGS];
+                }
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [...DEFAULT_SHOPPINGS];
+            } catch (e) {
+                return [...DEFAULT_SHOPPINGS];
+            }
+        }
+
+        function saveShoppingsToStorage(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                // Ignore storage quota errors in restricted sandboxes
+            }
+            updateHeaderBadge();
+            pushChanges();
+        }
+
+        // =========================================================
+        // 2b. SYNC ONLINE (Firebase Realtime Database - plano gratuito)
+        // =========================================================
+        // Cole aqui a URL do seu banco (veja o passo a passo no GUIA).
+        // Exemplo: 'https://shopping-quest-xxxxx-default-rtdb.firebaseio.com'
+        const FIREBASE_URL = '';
+
+        const SYNC_INTERVAL_MS = 4000;
+        let roomCode = null;
+        let lastRemote = {};      // ultimo estado conhecido do servidor (por id)
+        let pendingWrites = 0;
+        let needsPush = false;
+        let syncStarted = false;
+
+        function setSyncStatus(kind) {
+            const el = document.getElementById('sync-status');
+            if (!el) return;
+            const map = {
+                off: ['⚪ local', 'Sem sincronização configurada'],
+                ok: ['🟢 online', 'Sincronizado'],
+                busy: ['🟡 salvando', 'Salvando...'],
+                err: ['🔴 offline', 'Sem conexão. Tentando de novo...']
+            };
+            const [txt, title] = map[kind] || map.off;
+            el.textContent = txt;
+            el.title = title;
+        }
+
+        function normalizeMall(m) {
+            const out = {};
+            Object.keys(m).forEach((k) => {
+                if (m[k] !== null && m[k] !== undefined) out[k] = m[k];
+            });
+            return JSON.parse(JSON.stringify(out));
+        }
+
+        function listToMap(list) {
+            const map = {};
+            list.forEach((m) => { map[m.id] = normalizeMall(m); });
+            return map;
+        }
+
+        function mapToList(map) {
+            return Object.values(map || {})
+                .filter((m) => m && m.id)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        function dbUrl(path) {
+            return FIREBASE_URL.replace(/\/+$/, '') + '/rooms/' + encodeURIComponent(roomCode) + '/' + path + '.json';
+        }
+
+        async function dbRequest(path, method, body) {
+            const res = await fetch(dbUrl(path), {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: body === undefined ? undefined : JSON.stringify(body)
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }
+
+        function getRoomCode() {
+            const fromHash = (location.hash.match(/sala=([^&]+)/) || [])[1];
+            if (fromHash) {
+                try { localStorage.setItem('sq_room', decodeURIComponent(fromHash)); } catch (e) {}
+                history.replaceState(null, '', location.pathname + location.search);
+            }
+            let code = null;
+            try { code = localStorage.getItem('sq_room'); } catch (e) {}
+            if (!code) {
+                code = (prompt('Digite o CÓDIGO SECRETO do casal (o mesmo nos dois celulares).\nEx: lucas-grazi-2026-xyz') || '').trim().toLowerCase();
+                if (code.length < 6) {
+                    alert('Use um código com pelo menos 6 caracteres. Recarregue a página para tentar de novo.');
+                    return null;
+                }
+                try { localStorage.setItem('sq_room', code); } catch (e) {}
+            }
+            return code;
+        }
+
+        // Envia so o que mudou (campo a campo), para um nao apagar a nota do outro
+        async function pushChanges() {
+            if (!syncStarted) return;
+            const local = listToMap(state.shoppings);
+            const jobs = [];
+
+            Object.keys(local).forEach((id) => {
+                const mall = local[id];
+                const remote = lastRemote[id];
+                if (!remote) {
+                    jobs.push(() => dbRequest('shoppings/' + id, 'PUT', mall));
+                    return;
+                }
+                const patch = {};
+                Object.keys(mall).forEach((k) => {
+                    if (JSON.stringify(mall[k]) !== JSON.stringify(remote[k])) patch[k] = mall[k];
+                });
+                Object.keys(remote).forEach((k) => {
+                    if (!(k in mall)) patch[k] = null;
+                });
+                if (Object.keys(patch).length) {
+                    jobs.push(() => dbRequest('shoppings/' + id, 'PATCH', patch));
+                }
+            });
+            Object.keys(lastRemote).forEach((id) => {
+                if (!local[id]) jobs.push(() => dbRequest('shoppings/' + id, 'DELETE'));
+            });
+
+            if (!jobs.length) { needsPush = false; return; }
+
+            pendingWrites++;
+            setSyncStatus('busy');
+            try {
+                for (const job of jobs) await job();
+                lastRemote = local;
+                needsPush = false;
+                setSyncStatus('ok');
+            } catch (e) {
+                needsPush = true;
+                setSyncStatus('err');
+            } finally {
+                pendingWrites--;
+            }
+        }
+
+        async function pullChanges(isFirst) {
+            if (pendingWrites > 0) return;
+            if (needsPush) { await pushChanges(); return; }
+            try {
+                const remote = await dbRequest('shoppings', 'GET');
+                if (pendingWrites > 0) return;
+                const remoteMap = remote || {};
+                if (JSON.stringify(remoteMap) === JSON.stringify(lastRemote) && !isFirst) {
+                    setSyncStatus('ok');
+                    return;
+                }
+                lastRemote = remoteMap;
+                const incoming = mapToList(remoteMap);
+                state.shoppings = incoming;
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(incoming)); } catch (e) {}
+                if (!state.shoppings.find((m) => m.id === state.selectedMallId)) {
+                    state.selectedMallId = state.shoppings[0] ? state.shoppings[0].id : null;
+                    if (state.currentScreen === 'detalhe') state.currentScreen = 'mapa';
+                }
+                updateHeaderBadge();
+                // nao redesenha enquanto estao preenchendo o formulario
+                if (state.currentScreen !== 'novo') renderApp();
+                setSyncStatus('ok');
+            } catch (e) {
+                setSyncStatus('err');
+            }
+        }
+
+        async function startSync() {
+            if (!FIREBASE_URL) { setSyncStatus('off'); return; }
+            roomCode = getRoomCode();
+            if (!roomCode) { setSyncStatus('off'); return; }
+            setSyncStatus('busy');
+            try {
+                const initialized = await dbRequest('meta/initialized', 'GET');
+                if (!initialized) {
+                    // primeira vez: sobe os dados que ja existem neste aparelho
+                    const seedMap = listToMap(state.shoppings);
+                    await dbRequest('shoppings', 'PUT', seedMap);
+                    await dbRequest('meta/initialized', 'PUT', true);
+                }
+                syncStarted = true;
+                await pullChanges(true);
+            } catch (e) {
+                setSyncStatus('err');
+                syncStarted = true;   // tenta de novo no proximo ciclo
+            }
+            setInterval(() => { if (!document.hidden) pullChanges(false); }, SYNC_INTERVAL_MS);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) pullChanges(false); });
+        }
+
+        function updateHeaderBadge() {
+            const badge = document.getElementById('header-total-badge');
+            if (badge) {
+                badge.textContent = state.shoppings.length;
+            }
+        }
+
+        // =========================================================
+        // 3. 8-BIT RETRO WEB AUDIO SYNTHESIZER (NO EXTERNAL URLS)
+        // =========================================================
+        let audioCtx = null;
+
+        function play8BitSound(type = 'heart') {
+            if (!state.soundEnabled) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'heart') {
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.055); // E5
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                    osc.start(now);
+                    osc.stop(now + 0.14);
+                } else if (type === 'tab') {
+                    osc.frequency.setValueAtTime(392.0, now); // G4
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'toggle') {
+                    osc.frequency.setValueAtTime(440.0, now); // A4
+                    osc.frequency.setValueAtTime(349.23, now + 0.05); // F4
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (type === 'portal') {
+                    osc.frequency.setValueAtTime(440.0, now);
+                    osc.frequency.setValueAtTime(554.37, now + 0.06);
+                    osc.frequency.setValueAtTime(659.25, now + 0.12);
+                    osc.frequency.setValueAtTime(880.0, now + 0.18);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'save') {
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.07); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.14); // G5
+                    osc.frequency.setValueAtTime(1046.5, now + 0.21); // C6
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                    osc.start(now);
+                    osc.stop(now + 0.34);
+                }
+            } catch (e) {
+                // Audio blocked or unavailable
+            }
+        }
+
+        window.toggleSound = function () {
+            state.soundEnabled = !state.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (icon) {
+                icon.textContent = state.soundEnabled ? '🔊' : '🔇';
+            }
+            if (state.soundEnabled) {
+                play8BitSound('heart');
+            }
+        };
+
+        // =========================================================
+        // 4. CLASSIC 16x16 FULL-BODY CHIBI 8-BIT SPRITES (NO MOUTH)
+        // =========================================================
+        function getLucasAvatarSVG(width = 52, height = 52) {
+            return `
+                <svg width="${width}" height="${height}" viewBox="0 0 16 16" shape-rendering="crispEdges" class="shrink-0 block">
+                    <!-- Standard Simple Black Hair (#1e222b) -->
+                    <rect x="4" y="0" width="8" height="1" fill="#1e222b"/>
+                    <rect x="3" y="1" width="10" height="2" fill="#1e222b"/>
+                    <rect x="5" y="1" width="4" height="1" fill="#334155"/>
+                    <rect x="3" y="3" width="1" height="3" fill="#1e222b"/>
+                    <rect x="12" y="3" width="1" height="3" fill="#1e222b"/>
+                    <rect x="4" y="3" width="2" height="1" fill="#1e222b"/>
+
+                    <!-- Chibi Head Skin (#ecab93) -->
+                    <rect x="4" y="3" width="8" height="4" fill="#ecab93"/>
+                    <rect x="5" y="7" width="6" height="1" fill="#ecab93"/>
+
+                    <!-- Simple 8-Bit Eyes (No Glasses, No Mouth) -->
+                    <rect x="5" y="4" width="1" height="2" fill="#111827"/>
+                    <rect x="10" y="4" width="1" height="2" fill="#111827"/>
+
+                    <!-- Chibi Torso & Arms (Black Outfit #1f242d + Tiny Blue Detail #60a5fa) -->
+                    <rect x="4" y="8" width="8" height="4" fill="#1f242d"/>
+                    <rect x="7" y="9" width="2" height="2" fill="#60a5fa"/>
+                    <rect x="2" y="8" width="2" height="3" fill="#1f242d"/>
+                    <rect x="12" y="8" width="2" height="3" fill="#1f242d"/>
+                    <rect x="2" y="11" width="2" height="1" fill="#ecab93"/>
+                    <rect x="12" y="11" width="2" height="1" fill="#ecab93"/>
+
+                    <!-- Chibi Legs & Sneakers -->
+                    <rect x="4" y="12" width="3" height="3" fill="#111827"/>
+                    <rect x="9" y="12" width="3" height="3" fill="#111827"/>
+                    <rect x="4" y="15" width="3" height="1" fill="#475569"/>
+                    <rect x="9" y="15" width="3" height="1" fill="#475569"/>
+                </svg>
+            `;
+        }
+
+        function getGraziAvatarSVG(width = 52, height = 52) {
+            return `
+                <svg width="${width}" height="${height}" viewBox="0 0 16 16" shape-rendering="crispEdges" class="shrink-0 block">
+                    <!-- Straight Blonde Hair Top (#f3c65f + #fae08c highlight) -->
+                    <rect x="4" y="0" width="8" height="1" fill="#f3c65f"/>
+                    <rect x="3" y="1" width="10" height="2" fill="#f3c65f"/>
+                    <rect x="5" y="1" width="6" height="1" fill="#fae08c"/>
+
+                    <!-- Chibi Head Skin (#fde4d6) -->
+                    <rect x="4" y="3" width="8" height="4" fill="#fde4d6"/>
+                    <rect x="5" y="7" width="6" height="1" fill="#fde4d6"/>
+
+                    <!-- Simple 8-Bit Eyes (No Glasses, No Mouth) -->
+                    <rect x="5" y="4" width="1" height="2" fill="#111827"/>
+                    <rect x="10" y="4" width="1" height="2" fill="#111827"/>
+
+                    <!-- Chibi Torso: Navy-Blue Jacket (#1e3a5f) Over White Shirt (#ffffff) -->
+                    <rect x="6" y="8" width="4" height="4" fill="#ffffff"/>
+                    <rect x="4" y="8" width="2" height="4" fill="#1e3a5f"/>
+                    <rect x="10" y="8" width="2" height="4" fill="#1e3a5f"/>
+                    <rect x="2" y="9" width="2" height="2" fill="#1e3a5f"/>
+                    <rect x="12" y="9" width="2" height="2" fill="#1e3a5f"/>
+                    <rect x="2" y="11" width="2" height="1" fill="#fde4d6"/>
+                    <rect x="12" y="11" width="2" height="1" fill="#fde4d6"/>
+
+                    <!-- Long Straight Blonde Hair Flowing Over Shoulders -->
+                    <rect x="2" y="2" width="1" height="9" fill="#f3c65f"/>
+                    <rect x="3" y="3" width="1" height="6" fill="#eab308"/>
+                    <rect x="13" y="2" width="1" height="9" fill="#f3c65f"/>
+                    <rect x="12" y="3" width="1" height="6" fill="#eab308"/>
+
+                    <!-- Chibi Legs & Pastel Sneakers -->
+                    <rect x="4" y="12" width="3" height="3" fill="#1e293b"/>
+                    <rect x="9" y="12" width="3" height="3" fill="#1e293b"/>
+                    <rect x="4" y="15" width="3" height="1" fill="#ffffff"/>
+                    <rect x="5" y="15" width="1" height="1" fill="#f9a8d4"/>
+                    <rect x="9" y="15" width="3" height="1" fill="#ffffff"/>
+                    <rect x="10" y="15" width="1" height="1" fill="#f9a8d4"/>
+                </svg>
+            `;
+        }
+
+        // =========================================================
+        // 5. PIXEL HEART & MAP PIN SVG HELPERS
+        // =========================================================
+        function getPixelHeartSVG(type = 'full', size = 21) {
+            if (type === 'full') {
+                return `
+                    <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" class="inline-block">
+                        <path d="M2,2 h4 v1 h1 v1 h2 v-1 h1 v-1 h4 v1 h1 v5 h-1 v2 h-2 v2 h-2 v2 h-2 v1 h-2 v-1 h-2 v-2 h-2 v-2 h-2 v-2 h-1 v-5 h1 z" fill="#3b324a"/>
+                        <path d="M3,3 h3 v1 h1 v1 h2 v-1 h1 v-1 h3 v4 h-1 v2 h-2 v2 h-2 v2 h-2 v-2 h-2 v-2 h-2 v-2 h-1 v-4 z" fill="#f43f5e"/>
+                        <rect x="3" y="4" width="2" height="2" fill="#fda4af"/>
+                    </svg>
+                `;
+            } else if (type === 'half') {
+                return `
+                    <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" class="inline-block">
+                        <path d="M2,2 h4 v1 h1 v1 h2 v-1 h1 v-1 h4 v1 h1 v5 h-1 v2 h-2 v2 h-2 v2 h-2 v1 h-2 v-1 h-2 v-2 h-2 v-2 h-2 v-2 h-1 v-5 h1 z" fill="#3b324a"/>
+                        <path d="M3,3 h3 v1 h1 v1 h2 v-1 h1 v-1 h3 v4 h-1 v2 h-2 v2 h-2 v2 h-2 v-2 h-2 v-2 h-2 v-2 h-1 v-4 z" fill="#e2e8f0"/>
+                        <path d="M3,3 h3 v1 h1 v1 h1 v8 h-1 v-2 h-2 v-2 h-2 v-2 h-1 v-4 z" fill="#f43f5e"/>
+                        <rect x="3" y="4" width="2" height="2" fill="#fda4af"/>
+                    </svg>
+                `;
+            } else {
+                return `
+                    <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" class="inline-block">
+                        <path d="M2,2 h4 v1 h1 v1 h2 v-1 h1 v-1 h4 v1 h1 v5 h-1 v2 h-2 v2 h-2 v2 h-2 v1 h-2 v-1 h-2 v-2 h-2 v-2 h-2 v-2 h-1 v-5 h1 z" fill="#3b324a"/>
+                        <path d="M3,3 h3 v1 h1 v1 h2 v-1 h1 v-1 h3 v4 h-1 v2 h-2 v2 h-2 v2 h-2 v-2 h-2 v-2 h-2 v-2 h-1 v-4 z" fill="#e2e8f0"/>
+                    </svg>
+                `;
+            }
+        }
+
+        function renderHeartBar(score, size = 14) {
+            let html = '<span class="inline-flex items-center gap-0.5">';
+            for (let i = 1; i <= 5; i++) {
+                if (score >= i - 0.2) {
+                    html += getPixelHeartSVG('full', size);
+                } else if (score >= i - 0.7) {
+                    html += getPixelHeartSVG('half', size);
+                } else {
+                    html += getPixelHeartSVG('empty', size);
+                }
+            }
+            html += '</span>';
+            return html;
+        }
+
+        function getMapPinSVG(isSelected = false) {
+            const fill = isSelected ? '#e11d48' : '#f43f5e';
+            const halo = isSelected ? '<circle cx="12" cy="10" r="9.5" fill="none" stroke="#fef08a" stroke-width="2.2"/>' : '';
+            return `
+                <svg width="26" height="30" viewBox="0 0 24 28" shape-rendering="crispEdges">
+                    ${halo}
+                    <path d="M6,2 h12 v2 h2 v2 h2 v8 h-2 v3 h-2 v3 h-2 v3 h-2 v3 h-4 v-3 h-2 v-3 h-2 v-3 h-2 v-3 h-2 v-8 h2 v-2 h2 z" fill="#3b324a"/>
+                    <path d="M7,4 h10 v2 h2 v7 h-2 v3 h-2 v3 h-2 v3 h-2 v-3 h-2 v-3 h-2 v-3 h-2 v-7 h2 z" fill="${fill}"/>
+                    <!-- Inner White Pixel Heart -->
+                    <rect x="8" y="7" width="3" height="2" fill="#fdfbf7"/>
+                    <rect x="13" y="7" width="3" height="2" fill="#fdfbf7"/>
+                    <rect x="7" y="9" width="10" height="2" fill="#fdfbf7"/>
+                    <rect x="9" y="11" width="6" height="2" fill="#fdfbf7"/>
+                    <rect x="11" y="13" width="2" height="1" fill="#fdfbf7"/>
+                </svg>
+            `;
+        }
+
+        // =========================================================
+        // 6. SCORE CALCULATION LOGIC (3 OR 4 ACTIVE CRITERIA)
+        // =========================================================
+        function calculateScores(mall) {
+            const activeCriteria = mall.hasCinema
+                ? ['tamanho', 'decoracao', 'bonito', 'cinema']
+                : ['tamanho', 'decoracao', 'bonito'];
+
+            const lucasScores = mall.lucas || { tamanho: 3, decoracao: 3, bonito: 3, cinema: 3 };
+            const graziScores = mall.grazi || { tamanho: 3, decoracao: 3, bonito: 3, cinema: 3 };
+
+            const lucasSum = activeCriteria.reduce((acc, k) => acc + (Number(lucasScores[k]) || 3), 0);
+            const graziSum = activeCriteria.reduce((acc, k) => acc + (Number(graziScores[k]) || 3), 0);
+
+            const lucasRaw = lucasSum / activeCriteria.length;
+            const graziRaw = graziSum / activeCriteria.length;
+
+            const lucasAvg = Number(lucasRaw.toFixed(1));
+            const graziAvg = Number(graziRaw.toFixed(1));
+            const overallAvg = Number(((lucasRaw + graziRaw) / 2).toFixed(1));
+
+            return {
+                lucasAvg,
+                graziAvg,
+                overallAvg,
+                criteriaCount: activeCriteria.length
+            };
+        }
+
+        // =========================================================
+        // 7. CLEAN 8-BIT RPG OVERWORLD MAPS (SP 5 REGIONS & BRASIL)
+        // =========================================================
+        function renderSpOverworldMap() {
+            const spMalls = state.shoppings.filter((m) => m.state === 'SP');
+
+            // Group SP malls by region
+            const countByRegion = {};
+            SP_REGIONS.forEach((r) => (countByRegion[r.id] = 0));
+            spMalls.forEach((m) => {
+                const reg = m.spRegion || 'São Paulo (Capital)';
+                countByRegion[reg] = (countByRegion[reg] || 0) + 1;
+            });
+
+            // Compute non-overlapping pin coordinates per region
+            const regionIndices = {};
+            const pinsHTML = spMalls
+                .map((mall) => {
+                    const regId = mall.spRegion || 'São Paulo (Capital)';
+                    const regDef = SP_REGIONS.find((r) => r.id === regId) || SP_REGIONS[1];
+                    const idx = regionIndices[regId] || 0;
+                    regionIndices[regId] = idx + 1;
+
+                    const baseSlot = regDef.pinSlots[idx % regDef.pinSlots.length];
+                    const overflowRing = Math.floor(idx / regDef.pinSlots.length);
+                    const finalX = Math.min(93, Math.max(7, baseSlot.x + overflowRing * 3));
+                    const finalY = Math.min(93, Math.max(12, baseSlot.y + overflowRing * 3));
+                    const isSelected = state.selectedMallId === mall.id;
+
+                    return `
+                        <button
+                            type="button"
+                            onclick="event.stopPropagation(); navigateTo('detalhe', '${mall.id}')"
+                            style="left: ${finalX}%; top: ${finalY}%;"
+                            class="map-pin ${isSelected ? 'selected' : ''} focus:outline-none"
+                            title="${escapeHTML(mall.name)} (${escapeHTML(regId)})"
+                            aria-label="${escapeHTML(mall.name)}"
+                        >
+                            ${getMapPinSVG(isSelected)}
+                        </button>
+                    `;
+                })
+                .join('');
+
+            const isSel = (regId) => state.selectedSpRegion === regId;
+
+            return `
+                <div class="relative w-full aspect-[360/340] rounded-2xl pixel-box overflow-hidden bg-[#bae6fd] select-none">
+                    <svg viewBox="0 0 360 340" class="w-full h-full block" shape-rendering="crispEdges">
+                        <!-- Pastel Ocean Background -->
+                        <rect x="0" y="0" width="360" height="340" fill="#bae6fd"/>
+                        <!-- Crisp Pixel Ocean Waves -->
+                        <path d="M24,235 h10 v2 h-10 z M38,235 h6 v2 h-6 z M295,60 h12 v2 h-12 z M311,60 h6 v2 h-6 z M305,315 h14 v2 h-14 z M95,318 h10 v2 h-10 z" fill="#7dd3fc"/>
+                        <!-- Cute Pixel Clouds -->
+                        <path d="M268,26 h22 v7 h-22 z M263,29 h32 v5 h-32 z M273,22 h12 v4 h-12 z" fill="#ffffff" opacity="0.9"/>
+                        <path d="M22,212 h16 v5 h-16 z M18,215 h24 v4 h-24 z M26,209 h8 v3 h-8 z" fill="#ffffff" opacity="0.85"/>
+
+                        <!-- ===============================================
+                             ZONE 1: INTERIOR (Emerald/Sage Pastel Territory)
+                             =============================================== -->
+                        <g onclick="toggleSpRegionFilter('Interior')" class="cursor-pointer">
+                            <path
+                                d="M 14,32 L 154,32 L 154,54 L 194,54 L 194,132 L 164,132 L 164,196 L 38,196 L 38,162 L 14,162 Z"
+                                fill="${isSel('Interior') ? '#86efac' : '#bbf7d0'}"
+                                stroke="#3b324a"
+                                stroke-width="${isSel('Interior') ? '4' : '3'}"
+                            />
+                            <!-- Tiny Pixel Pine Trees -->
+                            <g transform="translate(28, 46)">
+                                <rect x="4" y="0" width="2" height="2" fill="#15803d"/>
+                                <rect x="2" y="2" width="6" height="3" fill="#16a34a"/>
+                                <rect x="0" y="5" width="10" height="3" fill="#15803d"/>
+                                <rect x="4" y="8" width="2" height="3" fill="#78350f"/>
+                            </g>
+                            <g transform="translate(164, 66)">
+                                <rect x="4" y="0" width="2" height="2" fill="#15803d"/>
+                                <rect x="2" y="2" width="6" height="3" fill="#16a34a"/>
+                                <rect x="0" y="5" width="10" height="3" fill="#15803d"/>
+                                <rect x="4" y="8" width="2" height="3" fill="#78350f"/>
+                            </g>
+                            <!-- Large Bold Region Label + Visited Badge -->
+                            <rect x="44" y="156" width="114" height="32" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <text x="86" y="177" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="16" fill="#3b324a">INTERIOR</text>
+                            <rect x="125" y="161" width="28" height="22" rx="4" fill="#dcfce7" stroke="#3b324a" stroke-width="1.5"/>
+                            <text x="139" y="176" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="12" fill="#166534">♥${countByRegion['Interior']}</text>
+                        </g>
+
+                        <!-- ===============================================
+                             ZONE 2: SÃO PAULO (CAPITAL) (Lavender/Amber)
+                             =============================================== -->
+                        <g onclick="toggleSpRegionFilter('São Paulo (Capital)')" class="cursor-pointer">
+                            <rect
+                                x="164" y="132" width="102" height="88"
+                                fill="${isSel('São Paulo (Capital)') ? '#d8b4fe' : '#e9d5ff'}"
+                                stroke="#3b324a"
+                                stroke-width="${isSel('São Paulo (Capital)') ? '4' : '3'}"
+                            />
+                            <rect x="170" y="138" width="90" height="76" fill="#fde68a" opacity="0.32"/>
+                            <!-- Large Bold Region Label + Visited Badge -->
+                            <rect x="168" y="176" width="94" height="38" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <text x="202" y="192" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="13.5" fill="#3b324a">SÃO PAULO</text>
+                            <text x="202" y="207" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="12.5" fill="#6b21a8">(CAPITAL)</text>
+                            <rect x="236" y="182" width="22" height="26" rx="4" fill="#f3e8ff" stroke="#3b324a" stroke-width="1.5"/>
+                            <text x="247" y="199" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="12" fill="#6b21a8">♥${countByRegion['São Paulo (Capital)']}</text>
+                        </g>
+
+                        <!-- ===============================================
+                             ZONE 3: ABC PAULISTA (Warm Peach-Coral Zone)
+                             =============================================== -->
+                        <g onclick="toggleSpRegionFilter('ABC Paulista')" class="cursor-pointer">
+                            <rect
+                                x="148" y="220" width="102" height="82"
+                                fill="${isSel('ABC Paulista') ? '#fdba74' : '#fed7aa'}"
+                                stroke="#3b324a"
+                                stroke-width="${isSel('ABC Paulista') ? '4' : '3'}"
+                            />
+                            <!-- Large Bold Region Label + Visited Badge -->
+                            <rect x="152" y="258" width="94" height="38" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <text x="186" y="274" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="14.5" fill="#3b324a">ABC</text>
+                            <text x="186" y="289" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="13.5" fill="#9a3412">PAULISTA</text>
+                            <rect x="220" y="264" width="22" height="26" rx="4" fill="#ffedd5" stroke="#3b324a" stroke-width="1.5"/>
+                            <text x="231" y="281" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="12" fill="#9a3412">♥${countByRegion['ABC Paulista']}</text>
+                        </g>
+
+                        <!-- ===============================================
+                             ZONE 4: LITORAL NORTE (Mint-Turquoise Strip)
+                             =============================================== -->
+                        <g onclick="toggleSpRegionFilter('Litoral Norte')" class="cursor-pointer">
+                            <path
+                                d="M 266,110 L 348,110 L 348,194 L 322,194 L 322,206 L 266,206 Z"
+                                fill="${isSel('Litoral Norte') ? '#5eead4' : '#99f6e4'}"
+                                stroke="#3b324a"
+                                stroke-width="${isSel('Litoral Norte') ? '4' : '3'}"
+                            />
+                            <!-- Tiny Pixel Palm Tree -->
+                            <g transform="translate(328, 118)">
+                                <rect x="4" y="5" width="2" height="7" fill="#92400e"/>
+                                <rect x="1" y="3" width="8" height="2" fill="#0d9488"/>
+                                <rect x="2" y="1" width="6" height="2" fill="#14b8a6"/>
+                            </g>
+                            <!-- Large Bold Region Label + Visited Badge -->
+                            <rect x="269" y="162" width="76" height="38" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <text x="297" y="178" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="13" fill="#3b324a">LITORAL</text>
+                            <text x="297" y="193" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="13" fill="#115e59">NORTE</text>
+                            <rect x="321" y="168" width="21" height="26" rx="4" fill="#ccfbf1" stroke="#3b324a" stroke-width="1.5"/>
+                            <text x="331.5" y="185" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="11.5" fill="#115e59">♥${countByRegion['Litoral Norte']}</text>
+                        </g>
+
+                        <!-- ===============================================
+                             ZONE 5: BAIXADA SANTISTA (Aqua-Sand Coastal Strip)
+                             =============================================== -->
+                        <g onclick="toggleSpRegionFilter('Baixada Santista')" class="cursor-pointer">
+                            <path
+                                d="M 250,206 L 344,206 L 344,292 L 302,292 L 302,306 L 250,306 Z"
+                                fill="${isSel('Baixada Santista') ? '#67e8f9' : '#a5f3fc'}"
+                                stroke="#3b324a"
+                                stroke-width="${isSel('Baixada Santista') ? '4' : '3'}"
+                            />
+                            <!-- Golden Sand Beach Edge -->
+                            <rect x="336" y="209" width="5" height="80" fill="#fef08a"/>
+                            <!-- Large Bold Region Label + Visited Badge -->
+                            <rect x="253" y="262" width="88" height="38" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <text x="286" y="278" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="13" fill="#3b324a">BAIXADA</text>
+                            <text x="286" y="293" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="12.5" fill="#155e75">SANTISTA</text>
+                            <rect x="317" y="268" width="21" height="26" rx="4" fill="#cffafe" stroke="#3b324a" stroke-width="1.5"/>
+                            <text x="327.5" y="285" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="11.5" fill="#155e75">♥${countByRegion['Baixada Santista']}</text>
+                        </g>
+
+                        <!-- ===============================================
+                             DASHED PIXEL RPG ROADS CONNECTING THE 5 ZONES
+                             =============================================== -->
+                        <g stroke="#3b324a" stroke-width="2.5" stroke-dasharray="4 4" fill="none" pointer-events="none">
+                            <path d="M 140,132 L 184,158"/>
+                            <path d="M 204,214 L 204,242"/>
+                            <path d="M 248,162 L 284,152"/>
+                            <path d="M 234,250 L 274,244"/>
+                        </g>
+
+                        <!-- Retro Compass Rose in Bottom-Left Ocean -->
+                        <g transform="translate(20, 264)" pointer-events="none">
+                            <rect x="0" y="0" width="36" height="36" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <path d="M18,5 L21,15 L31,18 L21,21 L18,31 L15,21 L5,18 L15,15 Z" fill="#f43f5e"/>
+                            <text x="18" y="11" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="9" fill="#3b324a">N</text>
+                        </g>
+                    </svg>
+
+                    <!-- Non-overlapping Interactive 8-Bit Heart Pins -->
+                    ${pinsHTML}
+
+                    <!-- Top-Left Territory Banner -->
+                    <div class="absolute top-2 left-2 bg-[#fdfbf7]/95 border-2 border-[#3b324a] rounded-lg px-2.5 py-0.5 text-xs font-bold text-[#3b324a] pointer-events-none">
+                        🗺️ ESTADO DE SP • 5 REGIÕES
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBrazilOverworldMap() {
+            // Group all shoppings by Brazil macro-region
+            const countByMacro = {};
+            BRAZIL_MACRO_REGIONS.forEach((m) => (countByMacro[m.id] = 0));
+            state.shoppings.forEach((mall) => {
+                const macro = getMacroRegionForUF(mall.state);
+                countByMacro[macro] = (countByMacro[macro] || 0) + 1;
+            });
+
+            // Non-overlapping pins per macro-region
+            const macroIndices = {};
+            const pinsHTML = state.shoppings
+                .map((mall) => {
+                    const macro = getMacroRegionForUF(mall.state);
+                    const macroDef = BRAZIL_MACRO_REGIONS.find((m) => m.id === macro) || BRAZIL_MACRO_REGIONS[3];
+                    const idx = macroIndices[macro] || 0;
+                    macroIndices[macro] = idx + 1;
+
+                    const baseSlot = macroDef.pinSlots[idx % macroDef.pinSlots.length];
+                    const overflowRing = Math.floor(idx / macroDef.pinSlots.length);
+                    const finalX = Math.min(92, Math.max(8, baseSlot.x + overflowRing * 2.5));
+                    const finalY = Math.min(92, Math.max(12, baseSlot.y + overflowRing * 2.5));
+                    const isSelected = state.selectedMallId === mall.id;
+
+                    return `
+                        <button
+                            type="button"
+                            onclick="event.stopPropagation(); navigateTo('detalhe', '${mall.id}')"
+                            style="left: ${finalX}%; top: ${finalY}%;"
+                            class="map-pin ${isSelected ? 'selected' : ''} focus:outline-none"
+                            title="${escapeHTML(mall.name)} (${escapeHTML(mall.state)})"
+                            aria-label="${escapeHTML(mall.name)}"
+                        >
+                            ${getMapPinSVG(isSelected)}
+                        </button>
+                    `;
+                })
+                .join('');
+
+            const isSel = (macroId) => state.selectedBrazilMacro === macroId;
+
+            return `
+                <div class="relative w-full aspect-[360/340] rounded-2xl pixel-box overflow-hidden bg-[#bae6fd] select-none">
+                    <svg viewBox="0 0 360 340" class="w-full h-full block" shape-rendering="crispEdges">
+                        <!-- Pastel Ocean -->
+                        <rect x="0" y="0" width="360" height="340" fill="#bae6fd"/>
+                        <path d="M26,220 h12 v2 h-12 z M290,52 h14 v2 h-14 z M295,295 h14 v2 h-14 z" fill="#7dd3fc"/>
+                        <path d="M275,24 h20 v6 h-20 z M271,27 h28 v4 h-28 z" fill="#ffffff" opacity="0.88"/>
+
+                        <!-- 1. NORTE (Sage-Mint Block Top-Left) -->
+                        <g onclick="toggleBrazilMacroFilter('Norte')" class="cursor-pointer">
+                            <path
+                                d="M 34,34 L 188,34 L 188,140 L 128,140 L 128,154 L 34,154 Z"
+                                fill="${isSel('Norte') ? '#86efac' : '#bbf7d0'}"
+                                stroke="#3b324a"
+                                stroke-width="${isSel('Norte') ? '4' : '3'}"
+                            />
+                            <rect x="46" y="116" width="92" height="30" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <text x="80" y="136" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="15.5" fill="#3b324a">NORTE</text>
+                            <rect x="112" y="120" width="22" height="22" rx="4" fill="#dcfce7" stroke="#3b324a" stroke-width="1.5"/>
+                            <text x="123" y="135" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="11.5" fill="#166534">♥${countByMacro['Norte']}</text>
+                        </g>
+
+                        <!-- 2. NORDESTE (Warm Peach Block Top-Right) -->
+                        <g onclick="toggleBrazilMacroFilter('Nordeste')" class="cursor-pointer">
+                            <path
+                                d="M 188,56 L 322,56 L 322,164 L 222,164 L 222,140 L 188,140 Z"
+                                fill="${isSel('Nordeste') ? '#fdba74' : '#fed7aa'}"
+                                stroke="#3b324a"
+                                stroke-width="${isSel('Nordeste') ? '4' : '3'}"
+                            />
+                            <rect x="204" y="128" width="112" height="30" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <text x="248" y="148" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="14.5" fill="#3b324a">NORDESTE</text>
+                            <rect x="289" y="132" width="23" height="22" rx="4" fill="#ffedd5" stroke="#3b324a" stroke-width="1.5"/>
+                            <text x="300.5" y="147" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="11.5" fill="#9a3412">♥${countByMacro['Nordeste']}</text>
+                        </g>
+
+                        <!-- 3. CENTRO-OESTE (Sunny Pastel Yellow Center) -->
+                        <g onclick="toggleBrazilMacroFilter('Centro-Oeste')" class="cursor-pointer">
+                            <path
+                                d="M 128,140 L 222,140 L 222,238 L 140,238 L 140,208 L 128,208 Z"
+                                fill="${isSel('Centro-Oeste') ? '#fde047' : '#fef08a'}"
+                                stroke="#3b324a"
+                                stroke-width="${isSel('Centro-Oeste') ? '4' : '3'}"
+                            />
+                            <rect x="132" y="198" width="86" height="36" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <text x="164" y="213" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="13" fill="#3b324a">CENTRO-</text>
+                            <text x="164" y="228" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="13" fill="#854d0e">OESTE</text>
+                            <rect x="194" y="204" width="21" height="24" rx="4" fill="#fef9c3" stroke="#3b324a" stroke-width="1.5"/>
+                            <text x="204.5" y="220" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="11.5" fill="#854d0e">♥${countByMacro['Centro-Oeste']}</text>
+                        </g>
+
+                        <!-- 4. SUDESTE (Soft Lavender Block + Special SP ★ Portal Tile) -->
+                        <g onclick="toggleBrazilMacroFilter('Sudeste')" class="cursor-pointer">
+                            <path
+                                d="M 222,164 L 314,164 L 314,248 L 222,248 Z"
+                                fill="${isSel('Sudeste') ? '#d8b4fe' : '#e9d5ff'}"
+                                stroke="#3b324a"
+                                stroke-width="${isSel('Sudeste') ? '4' : '3'}"
+                            />
+                            <rect x="226" y="212" width="84" height="30" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <text x="256" y="232" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="14" fill="#3b324a">SUDESTE</text>
+                            <rect x="285" y="216" width="22" height="22" rx="4" fill="#f3e8ff" stroke="#3b324a" stroke-width="1.5"/>
+                            <text x="296" y="231" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="11.5" fill="#6b21a8">♥${countByMacro['Sudeste']}</text>
+
+                            <!-- SPECIAL "SP ★" PORTAL TILE -->
+                            <g onclick="event.stopPropagation(); openSpPortalFromBrazil()" class="cursor-pointer portal-pulse">
+                                <rect x="228" y="170" width="54" height="28" rx="6" fill="#fef08a" stroke="#3b324a" stroke-width="2.5"/>
+                                <text x="255" y="189" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="15" fill="#e11d48">SP ★</text>
+                            </g>
+                        </g>
+
+                        <!-- 5. SUL (Cool Pastel Sky-Aqua Block Bottom) -->
+                        <g onclick="toggleBrazilMacroFilter('Sul')" class="cursor-pointer">
+                            <path
+                                d="M 158,238 L 248,238 L 248,314 L 158,314 Z"
+                                fill="${isSel('Sul') ? '#67e8f9' : '#a5f3fc'}"
+                                stroke="#3b324a"
+                                stroke-width="${isSel('Sul') ? '4' : '3'}"
+                            />
+                            <rect x="166" y="278" width="74" height="30" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <text x="193" y="298" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="16" fill="#3b324a">SUL</text>
+                            <rect x="214" y="282" width="22" height="22" rx="4" fill="#cffafe" stroke="#3b324a" stroke-width="1.5"/>
+                            <text x="225" y="297" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="11.5" fill="#155e75">♥${countByMacro['Sul']}</text>
+                        </g>
+
+                        <!-- Compass Rose -->
+                        <g transform="translate(20, 268)" pointer-events="none">
+                            <rect x="0" y="0" width="36" height="36" rx="6" fill="#fdfbf7" stroke="#3b324a" stroke-width="2.5"/>
+                            <path d="M18,5 L21,15 L31,18 L21,21 L18,31 L15,21 L5,18 L15,15 Z" fill="#f43f5e"/>
+                            <text x="18" y="11" text-anchor="middle" font-family="Pixelify Sans" font-weight="700" font-size="9" fill="#3b324a">N</text>
+                        </g>
+                    </svg>
+
+                    <!-- Non-overlapping Heart Pins Across Brazil -->
+                    ${pinsHTML}
+
+                    <!-- Top-Left Banner -->
+                    <div class="absolute top-2 left-2 bg-[#fdfbf7]/95 border-2 border-[#3b324a] rounded-lg px-2.5 py-0.5 text-xs font-bold text-[#3b324a] pointer-events-none">
+                        🇧🇷 BRASIL • TOQUE EM "SP ★" P/ ZOOM
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================
+        // 8. SCREEN RENDERERS: MAPA, LISTA, NOVO/EDITAR, DETALHE
+        // =========================================================
+        window.navigateTo = function (screen, mallId = null) {
+            play8BitSound('tab');
+            state.currentScreen = screen;
+            if (mallId) {
+                state.selectedMallId = mallId;
+            }
+            updateBottomNav();
+            renderApp();
+            const mainEl = document.getElementById('main-content');
+            if (mainEl) mainEl.scrollTop = 0;
+        };
+
+        function updateBottomNav() {
+            const tabs = ['mapa', 'lista', 'novo'];
+            tabs.forEach((t) => {
+                const btn = document.getElementById('nav-' + t);
+                if (!btn) return;
+                const isActive =
+                    state.currentScreen === t ||
+                    (t === 'lista' && state.currentScreen === 'detalhe');
+                btn.style.backgroundColor = isActive ? '#fef9c3' : '#ffffff';
+                btn.style.transform = isActive ? 'translateY(-2px)' : 'none';
+            });
+        }
+
+        function renderApp() {
+            const container = document.getElementById('main-content');
+            if (!container) return;
+
+            if (state.currentScreen === 'mapa') {
+                renderMapScreen(container);
+            } else if (state.currentScreen === 'lista') {
+                renderListScreen(container);
+            } else if (state.currentScreen === 'novo') {
+                renderFormScreen(container);
+            } else if (state.currentScreen === 'detalhe') {
+                renderDetailScreen(container);
+            }
+        }
+
+        // ---------------------------------------------------------
+        // SCREEN 1: RPG OVERWORLD MAP (SP 5 REGIONS + BRASIL GERAL)
+        // ---------------------------------------------------------
+        function renderMapScreen(container) {
+            const totalMalls = state.shoppings.length;
+            let coupleAvg = '0.0';
+            if (totalMalls > 0) {
+                const sumAll = state.shoppings.reduce((acc, m) => acc + calculateScores(m).overallAvg, 0);
+                coupleAvg = (sumAll / totalMalls).toFixed(1);
+            }
+
+            // Filter shoppings shown below the map based on active tab & selected zone
+            let filteredMalls = [];
+            let filterLabel = '';
+
+            if (state.mapTab === 'sp') {
+                const spAll = state.shoppings.filter((m) => m.state === 'SP');
+                if (state.selectedSpRegion) {
+                    filteredMalls = spAll.filter((m) => (m.spRegion || 'São Paulo (Capital)') === state.selectedSpRegion);
+                    filterLabel = `Região: ${state.selectedSpRegion}`;
+                } else {
+                    filteredMalls = spAll;
+                    filterLabel = 'Todas as 5 Regiões de SP';
+                }
+            } else {
+                if (state.selectedBrazilMacro) {
+                    filteredMalls = state.shoppings.filter((m) => getMacroRegionForUF(m.state) === state.selectedBrazilMacro);
+                    filterLabel = `Região ${state.selectedBrazilMacro}`;
+                } else {
+                    filteredMalls = [...state.shoppings];
+                    filterLabel = 'Todo o Brasil';
+                }
+            }
+
+            // Sort filtered list by score descending
+            filteredMalls.sort((a, b) => calculateScores(b).overallAvg - calculateScores(a).overallAvg);
+
+            const hasActiveZoneFilter =
+                (state.mapTab === 'sp' && Boolean(state.selectedSpRegion)) ||
+                (state.mapTab === 'brasil' && Boolean(state.selectedBrazilMacro));
+
+            const mallCardsBelowMap =
+                filteredMalls.length === 0
+                    ? `
+                        <div class="bg-[#f3e8ff] rounded-2xl pixel-box p-4 text-center">
+                            <p class="font-bold text-sm text-[#3b324a] mb-1">Nenhum shopping nesta região ainda!</p>
+                            <p class="text-xs text-[#645878] mb-3">Toque em "+ Novo" para registrar um rolê aqui.</p>
+                            <button onclick="openNewShoppingForm()" class="py-2 px-3.5 rounded-xl bg-[#dcfce7] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">
+                                ➕ CADASTRAR SHOPPING
+                            </button>
+                        </div>
+                    `
+                    : filteredMalls
+                          .map((mall) => {
+                              const scores = calculateScores(mall);
+                              const locationTag =
+                                  mall.state === 'SP'
+                                      ? `${mall.spRegion || 'São Paulo (Capital)'}${mall.city ? ' • ' + mall.city : ''}`
+                                      : `${mall.city ? mall.city + ' - ' : ''}${mall.state}`;
+                              return `
+                                <div
+                                    onclick="navigateTo('detalhe', '${mall.id}')"
+                                    class="bg-white hover:bg-[#fffdf5] rounded-2xl pixel-box-sm p-3 flex items-center justify-between gap-2.5 cursor-pointer transition-transform active:translate-y-0.5"
+                                >
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-1 mb-0.5">
+                                            <span class="bg-[#e0f2fe] border border-[#3b324a] rounded px-1.5 py-0.2 text-[10px] font-bold text-[#3b324a]">
+                                                📍 ${escapeHTML(locationTag)}
+                                            </span>
+                                        </div>
+                                        <h4 class="font-bold text-sm text-[#3b324a] truncate">${escapeHTML(mall.name)}</h4>
+                                        <div class="flex items-center gap-3 mt-1 text-[11px] font-bold text-[#5a4e6e]">
+                                            <span>Lucas: <strong class="text-[#e11d48]">♥ ${scores.lucasAvg.toFixed(1)}</strong></span>
+                                            <span>Grazi: <strong class="text-[#e11d48]">♥ ${scores.graziAvg.toFixed(1)}</strong></span>
+                                        </div>
+                                    </div>
+                                    <div class="bg-[#fef9c3] pixel-box-sm rounded-xl px-2.5 py-1.5 text-center shrink-0">
+                                        <div class="text-[8px] font-pixel-title text-[#854d0e]">NOTA</div>
+                                        <div class="font-pixel-title text-xs text-[#3b324a] mt-0.5">★ ${scores.overallAvg.toFixed(1)}</div>
+                                    </div>
+                                </div>
+                              `;
+                          })
+                          .join('');
+
+            container.innerHTML = `
+                <div class="p-3.5 space-y-3">
+                    <!-- Segmented Overworld Map Toggle -->
+                    <div class="grid grid-cols-2 gap-2 bg-[#f3e8ff] p-1.5 rounded-2xl pixel-box-sm">
+                        <button
+                            type="button"
+                            onclick="switchMapTab('sp')"
+                            class="py-2 px-2 rounded-xl font-pixel-title text-[8.5px] leading-tight transition-all ${
+                                state.mapTab === 'sp'
+                                    ? 'bg-[#fef9c3] pixel-box-sm text-[#3b324a]'
+                                    : 'bg-transparent text-[#645878] hover:text-[#3b324a]'
+                            }"
+                        >
+                            🗺️ São Paulo (5 Regiões)
+                        </button>
+                        <button
+                            type="button"
+                            onclick="switchMapTab('brasil')"
+                            class="py-2 px-2 rounded-xl font-pixel-title text-[8.5px] leading-tight transition-all ${
+                                state.mapTab === 'brasil'
+                                    ? 'bg-[#fef9c3] pixel-box-sm text-[#3b324a]'
+                                    : 'bg-transparent text-[#645878] hover:text-[#3b324a]'
+                            }"
+                        >
+                            🇧🇷 Brasil (Geral)
+                        </button>
+                    </div>
+
+                    <!-- Interactive RPG Overworld Map -->
+                    ${state.mapTab === 'sp' ? renderSpOverworldMap() : renderBrazilOverworldMap()}
+
+                    <!-- Quick Instruction & Couple Summary Strip -->
+                    <div class="flex items-center justify-between bg-[#ffe4e6] rounded-xl pixel-box-sm px-3 py-2 text-xs font-bold text-[#3b324a]">
+                        <span>💖 Média do Casal: <strong class="font-pixel-title text-[11px]">★ ${coupleAvg}</strong></span>
+                        <span class="text-[11px] text-[#7f1d1d]">Toque na região ou pin!</span>
+                    </div>
+
+                    <!-- Filtered Region Shoppings Section -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2 px-0.5">
+                            <h3 class="font-pixel-title text-[9.5px] text-[#3b324a] leading-snug">
+                                ${escapeHTML(filterLabel)} (${filteredMalls.length})
+                            </h3>
+                            ${
+                                hasActiveZoneFilter
+                                    ? `<button onclick="clearMapZoneFilter()" class="px-2 py-1 rounded-lg bg-[#e0f2fe] pixel-btn-sm text-[10px] font-bold text-[#3b324a]">Mostrar Todas</button>`
+                                    : ''
+                            }
+                        </div>
+                        <div class="space-y-2">
+                            ${mallCardsBelowMap}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.switchMapTab = function (tab) {
+            if (state.mapTab === tab) return;
+            play8BitSound('tab');
+            state.mapTab = tab;
+            renderApp();
+        };
+
+        window.toggleSpRegionFilter = function (regionId) {
+            play8BitSound('heart');
+            state.selectedSpRegion = state.selectedSpRegion === regionId ? null : regionId;
+            renderApp();
+        };
+
+        window.toggleBrazilMacroFilter = function (macroId) {
+            play8BitSound('heart');
+            state.selectedBrazilMacro = state.selectedBrazilMacro === macroId ? null : macroId;
+            renderApp();
+        };
+
+        window.openSpPortalFromBrazil = function () {
+            play8BitSound('portal');
+            state.mapTab = 'sp';
+            state.selectedSpRegion = null;
+            showToast('✨ Portal SP! Explorando as 5 regiões paulistas.', 'info');
+            renderApp();
+        };
+
+        window.clearMapZoneFilter = function () {
+            play8BitSound('tab');
+            if (state.mapTab === 'sp') {
+                state.selectedSpRegion = null;
+            } else {
+                state.selectedBrazilMacro = null;
+            }
+            renderApp();
+        };
+
+        // ---------------------------------------------------------
+        // SCREEN 2: LISTA DE SHOPPINGS (SEARCH, FILTER & SORT)
+        // ---------------------------------------------------------
+        function renderListScreen(container) {
+            let list = [...state.shoppings];
+
+            if (state.searchQuery.trim() !== '') {
+                const q = state.searchQuery.toLowerCase();
+                list = list.filter(
+                    (m) =>
+                        m.name.toLowerCase().includes(q) ||
+                        (m.city && m.city.toLowerCase().includes(q)) ||
+                        (m.spRegion && m.spRegion.toLowerCase().includes(q)) ||
+                        m.state.toLowerCase().includes(q)
+                );
+            }
+
+            if (state.filterRegionOrState !== 'ALL') {
+                if (state.filterRegionOrState.startsWith('SP_REG:')) {
+                    const reg = state.filterRegionOrState.replace('SP_REG:', '');
+                    list = list.filter((m) => m.state === 'SP' && (m.spRegion || 'São Paulo (Capital)') === reg);
+                } else if (state.filterRegionOrState.startsWith('UF:')) {
+                    const uf = state.filterRegionOrState.replace('UF:', '');
+                    list = list.filter((m) => m.state === uf);
+                }
+            }
+
+            if (state.sortBy === 'score') {
+                list.sort((a, b) => calculateScores(b).overallAvg - calculateScores(a).overallAvg);
+            } else if (state.sortBy === 'recent') {
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            } else if (state.sortBy === 'name') {
+                list.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+            }
+
+            const usedStates = [...new Set(state.shoppings.map((m) => m.state))].sort();
+
+            const cardsHTML =
+                list.length === 0
+                    ? `
+                        <div class="bg-[#f3e8ff] rounded-2xl pixel-box p-6 text-center mt-4">
+                            <div class="text-3xl mb-2">🔍</div>
+                            <p class="font-bold text-base text-[#3b324a] mb-1">Nenhum shopping encontrado</p>
+                            <p class="text-xs text-[#645878] mb-4">Tente limpar os filtros ou cadastre um novo rolê!</p>
+                            <button onclick="openNewShoppingForm()" class="py-2.5 px-4 rounded-xl bg-[#dcfce7] pixel-btn font-pixel-title text-[10px]">
+                                ➕ NOVO SHOPPING
+                            </button>
+                        </div>
+                    `
+                    : list
+                          .map((mall) => {
+                              const scores = calculateScores(mall);
+                              const locationLabel =
+                                  mall.state === 'SP'
+                                      ? `${mall.spRegion || 'São Paulo (Capital)'}${mall.city ? ' • ' + mall.city : ''}`
+                                      : `${mall.city ? mall.city + ' - ' : ''}${mall.state}`;
+                              return `
+                                <div onclick="navigateTo('detalhe', '${mall.id}')" class="bg-white hover:bg-[#fffdf5] rounded-2xl pixel-box p-3.5 cursor-pointer transition-transform active:translate-y-0.5">
+                                    <div class="flex items-start justify-between gap-2 mb-2.5">
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                                <span class="bg-[#e0f2fe] border border-[#3b324a] rounded px-1.5 py-0.5 text-[10px] font-bold">
+                                                    📍 ${escapeHTML(locationLabel)}
+                                                </span>
+                                                <span class="${mall.hasCinema ? 'bg-[#ffe4e6]' : 'bg-[#f1f5f9]'} border border-[#3b324a] rounded px-1.5 py-0.5 text-[10px] font-bold">
+                                                    ${mall.hasCinema ? '🎬 Com Cinema' : '🚶 Sem Cinema'}
+                                                </span>
+                                            </div>
+                                            <h3 class="font-bold text-base text-[#3b324a] leading-snug">
+                                                ${escapeHTML(mall.name)}
+                                            </h3>
+                                        </div>
+
+                                        <div class="bg-[#fef9c3] pixel-box-sm rounded-xl px-2.5 py-1.5 text-center shrink-0">
+                                            <div class="text-[8px] font-pixel-title text-[#854d0e]">GERAL</div>
+                                            <div class="font-pixel-title text-xs text-[#3b324a] mt-0.5">★ ${scores.overallAvg.toFixed(1)}</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Lucas & Grazi Side-by-Side Mini Row -->
+                                    <div class="grid grid-cols-2 gap-2 pt-2 border-t-2 border-dashed border-[#3b324a]/20">
+                                        <div class="flex items-center gap-2 bg-[#e0f2fe]/60 rounded-xl p-1.5">
+                                            ${getLucasAvatarSVG(32, 32)}
+                                            <div>
+                                                <div class="text-[11px] font-bold text-[#3b324a]">Lucas</div>
+                                                <div class="flex items-center gap-1">
+                                                    ${getPixelHeartSVG('full', 13)}
+                                                    <span class="text-xs font-bold text-[#3b324a]">${scores.lucasAvg.toFixed(1)}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2 bg-[#ffe4e6]/60 rounded-xl p-1.5">
+                                            ${getGraziAvatarSVG(32, 32)}
+                                            <div>
+                                                <div class="text-[11px] font-bold text-[#3b324a]">Grazi</div>
+                                                <div class="flex items-center gap-1">
+                                                    ${getPixelHeartSVG('full', 13)}
+                                                    <span class="text-xs font-bold text-[#3b324a]">${scores.graziAvg.toFixed(1)}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                              `;
+                          })
+                          .join('');
+
+            container.innerHTML = `
+                <div class="p-3.5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-pixel-title text-xs text-[#3b324a]">NOSSOS SHOPPINGS (${list.length})</h2>
+                    </div>
+
+                    <!-- Search & Filters -->
+                    <div class="bg-[#f3e8ff] rounded-2xl pixel-box p-3 mb-3.5 space-y-2.5">
+                        <div class="relative">
+                            <input
+                                type="text"
+                                value="${escapeHTML(state.searchQuery)}"
+                                oninput="handleSearchInput(this.value)"
+                                placeholder="Buscar shopping, região ou cidade..."
+                                class="w-full pixel-input rounded-xl py-2 pl-3 pr-8 text-sm font-medium"
+                            />
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-sm">🔎</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-[#5a4e6e] mb-0.5">ORDENAR POR</label>
+                                <select onchange="handleSortChange(this.value)" class="w-full pixel-input rounded-xl py-1.5 px-2 text-xs font-bold">
+                                    <option value="score" ${state.sortBy === 'score' ? 'selected' : ''}>★ Maior Nota</option>
+                                    <option value="recent" ${state.sortBy === 'recent' ? 'selected' : ''}>🕒 Mais Recentes</option>
+                                    <option value="name" ${state.sortBy === 'name' ? 'selected' : ''}>🔤 Nome (A-Z)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-[#5a4e6e] mb-0.5">REGIÃO SP / ESTADO</label>
+                                <select onchange="handleRegionOrStateFilterChange(this.value)" class="w-full pixel-input rounded-xl py-1.5 px-2 text-xs font-bold">
+                                    <option value="ALL" ${state.filterRegionOrState === 'ALL' ? 'selected' : ''}>🇧🇷 Todos (${state.shoppings.length})</option>
+                                    <optgroup label="Regiões de São Paulo">
+                                        ${SP_REGIONS.map(
+                                            (r) =>
+                                                `<option value="SP_REG:${r.id}" ${
+                                                    state.filterRegionOrState === 'SP_REG:' + r.id ? 'selected' : ''
+                                                }>📍 ${r.id}</option>`
+                                        ).join('')}
+                                    </optgroup>
+                                    <optgroup label="Por Estado (UF)">
+                                        ${usedStates
+                                            .map(
+                                                (uf) =>
+                                                    `<option value="UF:${uf}" ${
+                                                        state.filterRegionOrState === 'UF:' + uf ? 'selected' : ''
+                                                    }>🏳️ Estado: ${uf}</option>`
+                                            )
+                                            .join('')}
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${cardsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.handleSearchInput = function (val) {
+            state.searchQuery = val;
+            renderApp();
+            const input = document.querySelector('#main-content input[type="text"]');
+            if (input) {
+                input.focus();
+                input.setSelectionRange(val.length, val.length);
+            }
+        };
+
+        window.handleSortChange = function (val) {
+            play8BitSound('tab');
+            state.sortBy = val;
+            renderApp();
+        };
+
+        window.handleRegionOrStateFilterChange = function (val) {
+            play8BitSound('tab');
+            state.filterRegionOrState = val;
+            renderApp();
+        };
+
+        // ---------------------------------------------------------
+        // SCREEN 3: + NOVO SHOPPING / EDITAR SHOPPING & NOTAS
+        // ---------------------------------------------------------
+        window.openNewShoppingForm = function () {
+            state.editingMallId = null;
+            state.formDraft = {
+                name: '',
+                state: 'SP',
+                spRegion: 'São Paulo (Capital)',
+                city: '',
+                visitDate: '',
+                note: '',
+                hasCinema: false,
+                lucas: { tamanho: 4, decoracao: 4, bonito: 4, cinema: 3 },
+                grazi: { tamanho: 4, decoracao: 4, bonito: 4, cinema: 3 }
+            };
+            navigateTo('novo');
+        };
+
+        window.openEditShoppingForm = function (mallId) {
+            const mall = state.shoppings.find((m) => m.id === mallId);
+            if (!mall) return;
+            state.editingMallId = mallId;
+            state.formDraft = {
+                name: mall.name,
+                state: mall.state || 'SP',
+                spRegion: mall.spRegion || 'São Paulo (Capital)',
+                city: mall.city || '',
+                visitDate: mall.visitDate || '',
+                note: mall.note || '',
+                hasCinema: Boolean(mall.hasCinema),
+                lucas: { ...(mall.lucas || { tamanho: 3, decoracao: 3, bonito: 3, cinema: 3 }) },
+                grazi: { ...(mall.grazi || { tamanho: 3, decoracao: 3, bonito: 3, cinema: 3 }) }
+            };
+            navigateTo('novo');
+        };
+
+        function renderFormScreen(container) {
+            const isEditing = Boolean(state.editingMallId);
+            const draft = state.formDraft;
+            const draftScores = calculateScores(draft);
+
+            const stateOptions = BRAZIL_STATES.map(
+                (st) =>
+                    `<option value="${st.uf}" ${draft.state === st.uf ? 'selected' : ''}>${st.uf} - ${st.name}</option>`
+            ).join('');
+
+            const spRegionSelectorHTML =
+                draft.state === 'SP'
+                    ? `
+                        <div>
+                            <label class="block text-xs font-bold text-[#3b324a] mb-1.5">Região de São Paulo *</label>
+                            <div class="grid grid-cols-1 gap-1.5">
+                                ${SP_REGIONS.map((reg) => {
+                                    const active = draft.spRegion === reg.id;
+                                    return `
+                                        <button
+                                            type="button"
+                                            onclick="selectDraftSpRegion('${reg.id}')"
+                                            style="background-color: ${active ? reg.zoneFill : '#ffffff'};"
+                                            class="w-full py-2.5 px-3 rounded-xl pixel-btn-sm flex items-center justify-between text-left ${
+                                                active ? 'ring-2 ring-[#3b324a]' : ''
+                                            }"
+                                        >
+                                            <span class="font-bold text-xs text-[#3b324a]">${reg.id}</span>
+                                            <span class="text-xs font-bold">${active ? '✅ Selecionado' : '⬜'}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#3b324a] mb-1">Cidade / Bairro (Opcional)</label>
+                            <input
+                                type="text"
+                                value="${escapeHTML(draft.city)}"
+                                oninput="state.formDraft.city = this.value"
+                                placeholder="Ex: Santo André, Moema, Campinas..."
+                                class="w-full pixel-input rounded-xl py-2 px-3 text-sm font-medium"
+                            />
+                        </div>
+                    `
+                    : `
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs font-bold text-[#3b324a]">Cidade *</label>
+                                <span class="text-[10px] font-bold bg-[#fef9c3] border border-[#3b324a] rounded px-1.5 py-0.2">
+                                    Região ${getMacroRegionForUF(draft.state)}
+                                </span>
+                            </div>
+                            <input
+                                type="text"
+                                required
+                                value="${escapeHTML(draft.city)}"
+                                oninput="state.formDraft.city = this.value"
+                                placeholder="Ex: Curitiba, Rio de Janeiro..."
+                                class="w-full pixel-input rounded-xl py-2 px-3 text-sm font-medium"
+                            />
+                        </div>
+                    `;
+
+            const renderFormHearts = (person, key, currentVal, disabled = false) => {
+                let html = '<div class="flex items-center justify-center gap-0.5">';
+                for (let v = 1; v <= 5; v++) {
+                    html += `
+                        <button
+                            type="button"
+                            ${disabled ? 'disabled' : `onclick="rateFormDraft('${person}', '${key}', ${v})"`}
+                            class="p-0.5 ${disabled ? 'opacity-40 cursor-not-allowed' : 'hover:scale-110 active:scale-95 cursor-pointer'}"
+                        >
+                            ${getPixelHeartSVG(v <= currentVal ? 'full' : 'empty', 19)}
+                        </button>
+                    `;
+                }
+                html += '</div>';
+                return html;
+            };
+
+            const criteriaDefs = [
+                { key: 'tamanho', label: 'Tamanho', icon: '📏' },
+                { key: 'decoracao', label: 'Decoração', icon: '✨' },
+                { key: 'bonito', label: 'Bonito', icon: '😍' }
+            ];
+
+            container.innerHTML = `
+                <div class="p-3.5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-pixel-title text-xs text-[#3b324a]">
+                            ${isEditing ? '✏️ EDITAR SHOPPING' : '➕ NOVO SHOPPING'}
+                        </h2>
+                        ${
+                            isEditing
+                                ? `<button onclick="navigateTo('detalhe', '${state.editingMallId}')" class="px-2.5 py-1 rounded-lg bg-[#f3e8ff] pixel-btn-sm text-xs font-bold">Cancelar</button>`
+                                : ''
+                        }
+                    </div>
+
+                    <form onsubmit="handleShoppingFormSubmit(event)" class="space-y-3.5">
+                        <!-- STEP 1: LOCATION & INFO -->
+                        <div class="bg-[#fdfbf7] rounded-2xl pixel-box p-3.5 space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-[#3b324a] mb-1">Nome do Shopping *</label>
+                                <input
+                                    type="text"
+                                    required
+                                    value="${escapeHTML(draft.name)}"
+                                    oninput="state.formDraft.name = this.value"
+                                    placeholder="Ex: Grand Plaza Shopping"
+                                    class="w-full pixel-input rounded-xl py-2 px-3 text-sm font-medium"
+                                />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-[#3b324a] mb-1">Estado (UF)</label>
+                                <select
+                                    onchange="handleDraftStateChange(this.value)"
+                                    class="w-full pixel-input rounded-xl py-2 px-3 text-sm font-bold"
+                                >
+                                    ${stateOptions}
+                                </select>
+                            </div>
+
+                            ${spRegionSelectorHTML}
+
+                            <div class="grid grid-cols-1 gap-2">
+                                <div>
+                                    <label class="block text-xs font-bold text-[#3b324a] mb-1">Data da Visita (Opcional)</label>
+                                    <input
+                                        type="date"
+                                        value="${escapeHTML(draft.visitDate)}"
+                                        oninput="state.formDraft.visitDate = this.value"
+                                        class="w-full pixel-input rounded-xl py-1.5 px-3 text-xs font-bold"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-[#3b324a] mb-1">Nota / Lembrança do Rolê (Opcional)</label>
+                                    <textarea
+                                        rows="2"
+                                        oninput="state.formDraft.note = this.value"
+                                        placeholder="Ex: Tomamos sorvete e vimos as lojas!"
+                                        class="w-full pixel-input rounded-xl py-2 px-3 text-sm font-medium resize-none"
+                                    >${escapeHTML(draft.note)}</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STEP 2: COUPLE HEART RATINGS RIGHT IN THE FORM -->
+                        <div class="bg-gradient-to-b from-[#e0f2fe] via-[#fdfbf7] to-[#ffe4e6] rounded-2xl pixel-box p-3.5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-pixel-title text-[9.5px] text-[#3b324a]">NOTAS DO CASAL</span>
+                                <span class="bg-[#fef9c3] border-2 border-[#3b324a] rounded-lg px-2 py-0.5 font-pixel-title text-[10px] text-[#3b324a]">
+                                    GERAL: ★ ${draftScores.overallAvg.toFixed(1)}
+                                </span>
+                            </div>
+
+                            <!-- Lucas & Grazi Avatar Preview -->
+                            <div class="grid grid-cols-2 gap-2 text-center">
+                                <div class="bg-[#e0f2fe] rounded-xl pixel-box-sm p-2 flex flex-col items-center">
+                                    ${getLucasAvatarSVG(44, 44)}
+                                    <span class="font-bold text-xs mt-1">Lucas (♥ ${draftScores.lucasAvg.toFixed(1)})</span>
+                                </div>
+                                <div class="bg-[#ffe4e6] rounded-xl pixel-box-sm p-2 flex flex-col items-center">
+                                    ${getGraziAvatarSVG(44, 44)}
+                                    <span class="font-bold text-xs mt-1">Grazi (♥ ${draftScores.graziAvg.toFixed(1)})</span>
+                                </div>
+                            </div>
+
+                            ${criteriaDefs
+                                .map(
+                                    (c) => `
+                                    <div class="bg-white rounded-xl pixel-box-sm p-2.5">
+                                        <div class="font-bold text-xs text-[#3b324a] mb-1.5">${c.icon} ${c.label}</div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div class="bg-[#e0f2fe]/50 rounded-lg p-1.5 text-center">
+                                                <div class="text-[10px] font-bold mb-0.5">Lucas (${draft.lucas[c.key]}/5)</div>
+                                                ${renderFormHearts('lucas', c.key, draft.lucas[c.key], false)}
+                                            </div>
+                                            <div class="bg-[#ffe4e6]/50 rounded-lg p-1.5 text-center">
+                                                <div class="text-[10px] font-bold mb-0.5">Grazi (${draft.grazi[c.key]}/5)</div>
+                                                ${renderFormHearts('grazi', c.key, draft.grazi[c.key], false)}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `
+                                )
+                                .join('')}
+
+                            <!-- Optional Cinema Toggle in Form -->
+                            <div class="${draft.hasCinema ? 'bg-white' : 'bg-[#f1f5f9]'} rounded-xl pixel-box-sm p-2.5">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <div>
+                                        <div class="font-bold text-xs text-[#3b324a]">🎬 Cinema (Opcional)</div>
+                                        <div class="text-[10px] text-[#645878]">Fomos ao cinema neste shopping?</div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onclick="toggleDraftCinema()"
+                                        class="px-2.5 py-1 rounded-lg pixel-btn-sm font-pixel-title text-[8.5px] ${
+                                            draft.hasCinema ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#e2e8f0] text-[#475569]'
+                                        }"
+                                    >
+                                        ${draft.hasCinema ? '✅ SIM' : '⬜ NÃO'}
+                                    </button>
+                                </div>
+
+                                ${
+                                    !draft.hasCinema
+                                        ? `<div class="text-[11px] font-bold text-center text-[#645878] bg-[#f3e8ff] rounded-lg py-1 px-2 mb-1.5">Não visitado (fora do cálculo da média)</div>`
+                                        : ''
+                                }
+
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div class="bg-[#e0f2fe]/50 rounded-lg p-1.5 text-center">
+                                        <div class="text-[10px] font-bold mb-0.5">Lucas ${draft.hasCinema ? `(${draft.lucas.cinema}/5)` : '(-)'}</div>
+                                        ${renderFormHearts('lucas', 'cinema', draft.lucas.cinema, !draft.hasCinema)}
+                                    </div>
+                                    <div class="bg-[#ffe4e6]/50 rounded-lg p-1.5 text-center">
+                                        <div class="text-[10px] font-bold mb-0.5">Grazi ${draft.hasCinema ? `(${draft.grazi.cinema}/5)` : '(-)'}</div>
+                                        ${renderFormHearts('grazi', 'cinema', draft.grazi.cinema, !draft.hasCinema)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full py-3.5 px-4 rounded-2xl bg-[#dcfce7] hover:bg-[#bbf7d0] pixel-btn font-pixel-title text-xs text-[#3b324a] flex items-center justify-center gap-2"
+                        >
+                            <span>💾</span>
+                            <span>${isEditing ? 'SALVAR ALTERAÇÕES' : 'SALVAR SHOPPING'}</span>
+                        </button>
+                    </form>
+                </div>
+            `;
+        }
+
+        window.state = state;
+
+        window.selectDraftSpRegion = function (regionId) {
+            play8BitSound('heart');
+            state.formDraft.spRegion = regionId;
+            renderApp();
+        };
+
+        window.handleDraftStateChange = function (uf) {
+            play8BitSound('tab');
+            state.formDraft.state = uf;
+            if (uf === 'SP' && !state.formDraft.spRegion) {
+                state.formDraft.spRegion = 'São Paulo (Capital)';
+            }
+            renderApp();
+        };
+
+        window.rateFormDraft = function (person, key, val) {
+            play8BitSound('heart');
+            state.formDraft[person][key] = val;
+            renderApp();
+        };
+
+        window.toggleDraftCinema = function () {
+            play8BitSound('toggle');
+            state.formDraft.hasCinema = !state.formDraft.hasCinema;
+            renderApp();
+        };
+
+        window.handleShoppingFormSubmit = function (event) {
+            event.preventDefault();
+            const draft = state.formDraft;
+            const name = draft.name.trim();
+            if (!name) {
+                showToast('Digite o nome do shopping!', 'warn');
+                return;
+            }
+            if (draft.state !== 'SP' && !draft.city.trim()) {
+                showToast('Digite o nome da cidade!', 'warn');
+                return;
+            }
+
+            play8BitSound('save');
+
+            const record = {
+                name,
+                state: draft.state,
+                spRegion: draft.state === 'SP' ? draft.spRegion || 'São Paulo (Capital)' : null,
+                city: draft.city.trim(),
+                visitDate: draft.visitDate || '',
+                note: draft.note.trim(),
+                hasCinema: Boolean(draft.hasCinema),
+                lucas: { ...draft.lucas },
+                grazi: { ...draft.grazi }
+            };
+
+            if (state.editingMallId) {
+                const editId = state.editingMallId;
+                state.editingMallId = null;
+                const idx = state.shoppings.findIndex((m) => m.id === editId);
+                if (idx !== -1) {
+                    state.shoppings[idx] = { ...state.shoppings[idx], ...record, updatedAt: Date.now() };
+                }
+                saveShoppingsToStorage(state.shoppings);
+                showToast('Shopping atualizado! ♥', 'success');
+                navigateTo('detalhe', editId);
+            } else {
+                const newId = 'mall-' + Date.now();
+                state.shoppings.unshift({
+                    id: newId,
+                    ...record,
+                    createdAt: Date.now()
+                });
+                saveShoppingsToStorage(state.shoppings);
+                triggerHeartConfetti();
+                showToast('Shopping cadastrado com sucesso! ♥', 'success');
+                navigateTo('detalhe', newId);
+            }
+        };
+
+        // ---------------------------------------------------------
+        // SCREEN 4: SHOPPING DETAIL SCREEN (LUCAS vs GRAZI RPG VIEW)
+        // ---------------------------------------------------------
+        function renderDetailScreen(container) {
+            const mall = state.shoppings.find((m) => m.id === state.selectedMallId);
+            if (!mall) {
+                navigateTo('mapa');
+                return;
+            }
+
+            const scores = calculateScores(mall);
+
+            const locationSubtitle =
+                mall.state === 'SP'
+                    ? `${mall.spRegion || 'São Paulo (Capital)'}${mall.city ? ' • ' + mall.city : ''} - SP`
+                    : `${mall.city ? mall.city + ' - ' : ''}${mall.state} (${getMacroRegionForUF(mall.state)})`;
+
+            const criteriaList = [
+                { key: 'tamanho', label: 'Tamanho', icon: '📏', desc: 'Espaço, lojas e corredores' },
+                { key: 'decoracao', label: 'Decoração', icon: '✨', desc: 'Detalhes, luzes e ambientação' },
+                { key: 'bonito', label: 'Bonito', icon: '😍', desc: 'Visual geral e beleza do lugar' }
+            ];
+
+            const renderPersonHearts = (person, criterionKey, currentVal, disabled = false) => {
+                let btns = '';
+                for (let val = 1; val <= 5; val++) {
+                    const isFilled = val <= currentVal;
+                    btns += `
+                        <button
+                            type="button"
+                            ${disabled ? 'disabled' : `onclick="rateCriterionLive('${mall.id}', '${person}', '${criterionKey}', ${val}, this)"`}
+                            class="p-0.5 transition-transform ${disabled ? 'opacity-40 cursor-not-allowed' : 'hover:scale-110 active:scale-95 cursor-pointer'}"
+                            aria-label="${person} nota ${val}"
+                        >
+                            ${getPixelHeartSVG(isFilled ? 'full' : 'empty', 20)}
+                        </button>
+                    `;
+                }
+                return `<div class="flex items-center justify-center gap-0.5">${btns}</div>`;
+            };
+
+            const coreCriteriaHTML = criteriaList
+                .map((crit) => {
+                    const lucasVal = (mall.lucas && mall.lucas[crit.key]) || 3;
+                    const graziVal = (mall.grazi && mall.grazi[crit.key]) || 3;
+                    return `
+                        <div class="bg-white rounded-2xl pixel-box p-3">
+                            <div class="flex items-center gap-1.5 mb-2">
+                                <span class="text-base">${crit.icon}</span>
+                                <div>
+                                    <h4 class="font-bold text-sm text-[#3b324a] leading-none">${crit.label}</h4>
+                                    <span class="text-[11px] text-[#645878]">${crit.desc}</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t-2 border-dashed border-[#3b324a]/15">
+                                <div class="bg-[#e0f2fe]/60 rounded-xl p-2 text-center">
+                                    <div class="text-[11px] font-bold text-[#3b324a] mb-1">Lucas (${lucasVal}/5)</div>
+                                    ${renderPersonHearts('lucas', crit.key, lucasVal, false)}
+                                </div>
+                                <div class="bg-[#ffe4e6]/60 rounded-xl p-2 text-center">
+                                    <div class="text-[11px] font-bold text-[#3b324a] mb-1">Grazi (${graziVal}/5)</div>
+                                    ${renderPersonHearts('grazi', crit.key, graziVal, false)}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                })
+                .join('');
+
+            const lucasCinema = (mall.lucas && mall.lucas.cinema) || 3;
+            const graziCinema = (mall.grazi && mall.grazi.cinema) || 3;
+
+            container.innerHTML = `
+                <div class="p-3.5 space-y-3.5">
+                    <!-- Top Action Bar -->
+                    <div class="flex items-center justify-between gap-2">
+                        <button onclick="navigateTo('mapa')" class="px-3 py-1.5 rounded-xl bg-[#f3e8ff] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">
+                            ◀ MAPA
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openEditShoppingForm('${mall.id}')" class="px-2.5 py-1.5 rounded-xl bg-[#e0f2fe] pixel-btn-sm text-xs font-bold text-[#3b324a]">
+                                ✏️ Editar Notas / Info
+                            </button>
+                            <button onclick="confirmDeleteMall('${mall.id}')" class="px-2.5 py-1.5 rounded-xl bg-[#ffe4e6] pixel-btn-sm text-xs font-bold text-[#9f1239]" title="Excluir">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Shopping Location & Metadata Card -->
+                    <div class="bg-[#fef9c3] rounded-2xl pixel-box p-3.5">
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                            <span class="bg-white border border-[#3b324a] rounded px-2 py-0.5 text-[11px] font-bold text-[#3b324a]">
+                                📍 ${escapeHTML(locationSubtitle)}
+                            </span>
+                            ${
+                                mall.visitDate
+                                    ? `<span class="bg-[#e0f2fe] border border-[#3b324a] rounded px-2 py-0.5 text-[10px] font-bold text-[#3b324a]">📅 ${formatDateBR(mall.visitDate)}</span>`
+                                    : ''
+                            }
+                        </div>
+                        <h2 class="font-bold text-lg text-[#3b324a] leading-tight">${escapeHTML(mall.name)}</h2>
+                        ${
+                            mall.note
+                                ? `<p class="mt-2 text-xs font-medium text-[#5a4e6e] bg-white/80 rounded-xl p-2 border border-[#3b324a]/20">💬 "${escapeHTML(mall.note)}"</p>`
+                                : ''
+                        }
+                    </div>
+
+                    <!-- RPG PARTY SCOREBOARD: LUCAS (LEFT) vs OVERALL vs GRAZI (RIGHT) -->
+                    <div class="bg-gradient-to-b from-[#e0f2fe] via-[#fdfbf7] to-[#ffe4e6] rounded-2xl pixel-box p-3.5">
+                        <div class="grid grid-cols-3 items-center gap-1 text-center">
+                            <!-- Lucas (Left) -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 rounded-2xl bg-[#e0f2fe] pixel-box-sm flex items-center justify-center mb-1.5 animate-sprite">
+                                    ${getLucasAvatarSVG(54, 54)}
+                                </div>
+                                <span class="font-bold text-sm text-[#3b324a] leading-none">Lucas</span>
+                                <div class="mt-1 flex items-center gap-1 bg-white border-2 border-[#3b324a] rounded-lg px-2 py-0.5">
+                                    ${getPixelHeartSVG('full', 13)}
+                                    <span class="font-pixel-title text-[10px] text-[#3b324a]">${scores.lucasAvg.toFixed(1)}</span>
+                                </div>
+                            </div>
+
+                            <!-- Overall Couple Score (Center) -->
+                            <div class="flex flex-col items-center justify-center px-1">
+                                <div class="bg-[#fef9c3] pixel-box-sm rounded-2xl px-2 py-2.5 w-full">
+                                    <div class="font-pixel-title text-[7.5px] text-[#854d0e] tracking-tighter mb-1">NOTA GERAL</div>
+                                    <div class="font-pixel-title text-xl text-[#3b324a] leading-none my-1">
+                                        ${scores.overallAvg.toFixed(1)}
+                                    </div>
+                                    <div class="mt-1 flex justify-center">
+                                        ${renderHeartBar(scores.overallAvg, 12)}
+                                    </div>
+                                    <div class="text-[9px] font-bold text-[#713f12] mt-1">
+                                        ${scores.criteriaCount} critérios
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Grazi (Right) -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 rounded-2xl bg-[#ffe4e6] pixel-box-sm flex items-center justify-center mb-1.5 animate-sprite-delay">
+                                    ${getGraziAvatarSVG(54, 54)}
+                                </div>
+                                <span class="font-bold text-sm text-[#3b324a] leading-none">Grazi</span>
+                                <div class="mt-1 flex items-center gap-1 bg-white border-2 border-[#3b324a] rounded-lg px-2 py-0.5">
+                                    ${getPixelHeartSVG('full', 13)}
+                                    <span class="font-pixel-title text-[10px] text-[#3b324a]">${scores.graziAvg.toFixed(1)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INTERACTIVE CRITERIA HEARTS -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between px-1">
+                            <h3 class="font-pixel-title text-[9.5px] text-[#3b324a]">AVALIAÇÃO POR CRITÉRIO</h3>
+                            <span class="text-[11px] font-bold text-[#645878]">Toque nos corações ♥</span>
+                        </div>
+
+                        ${coreCriteriaHTML}
+
+                        <!-- Optional Cinema Criterion -->
+                        <div class="${mall.hasCinema ? 'bg-white' : 'bg-[#f1f5f9]'} rounded-2xl pixel-box p-3 transition-colors">
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-base">🎬</span>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-[#3b324a] leading-none">Cinema (Opcional)</h4>
+                                        <span class="text-[11px] text-[#645878]">Fomos ao cinema neste shopping?</span>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onclick="toggleCinemaLive('${mall.id}')"
+                                    class="px-2.5 py-1.5 rounded-xl pixel-btn-sm font-pixel-title text-[9px] ${
+                                        mall.hasCinema ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#e2e8f0] text-[#475569]'
+                                    }"
+                                >
+                                    ${mall.hasCinema ? '✅ SIM' : '⬜ NÃO'}
+                                </button>
+                            </div>
+
+                            ${
+                                !mall.hasCinema
+                                    ? `
+                                        <div class="bg-[#f3e8ff] border-2 border-dashed border-[#3b324a]/40 rounded-xl p-2 text-center mb-2">
+                                            <span class="text-xs font-bold text-[#5a4e6e]">
+                                                Não visitado (calculando média apenas nos 3 critérios principais)
+                                            </span>
+                                        </div>
+                                    `
+                                    : ''
+                            }
+
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t-2 border-dashed border-[#3b324a]/15">
+                                <div class="bg-[#e0f2fe]/50 rounded-xl p-2 text-center">
+                                    <div class="text-[11px] font-bold text-[#3b324a] mb-1">
+                                        Lucas ${mall.hasCinema ? `(${lucasCinema}/5)` : '(-)'}
+                                    </div>
+                                    ${renderPersonHearts('lucas', 'cinema', lucasCinema, !mall.hasCinema)}
+                                </div>
+                                <div class="bg-[#ffe4e6]/50 rounded-xl p-2 text-center">
+                                    <div class="text-[11px] font-bold text-[#3b324a] mb-1">
+                                        Grazi ${mall.hasCinema ? `(${graziCinema}/5)` : '(-)'}
+                                    </div>
+                                    ${renderPersonHearts('grazi', 'cinema', graziCinema, !mall.hasCinema)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Save Celebration Button -->
+                    <button
+                        type="button"
+                        onclick="celebrateSavedRatings()"
+                        class="w-full py-3.5 px-4 rounded-2xl bg-[#ffe4e6] hover:bg-[#fecdd3] pixel-btn font-pixel-title text-xs text-[#3b324a] flex items-center justify-center gap-2"
+                    >
+                        <span>💖</span>
+                        <span>NOTAS SALVAS AUTOMATICAMENTE</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        window.rateCriterionLive = function (mallId, person, criterionKey, val, btnEl) {
+            const mall = state.shoppings.find((m) => m.id === mallId);
+            if (!mall) return;
+
+            play8BitSound('heart');
+            if (btnEl) {
+                btnEl.classList.remove('heart-pop');
+                void btnEl.offsetWidth;
+                btnEl.classList.add('heart-pop');
+            }
+
+            if (!mall[person]) {
+                mall[person] = { tamanho: 3, decoracao: 3, bonito: 3, cinema: 3 };
+            }
+            mall[person][criterionKey] = val;
+            saveShoppingsToStorage(state.shoppings);
+            renderApp();
+        };
+
+        window.toggleCinemaLive = function (mallId) {
+            const mall = state.shoppings.find((m) => m.id === mallId);
+            if (!mall) return;
+
+            play8BitSound('toggle');
+            mall.hasCinema = !mall.hasCinema;
+            saveShoppingsToStorage(state.shoppings);
+            showToast(
+                mall.hasCinema
+                    ? '🎬 Cinema ativado! Avaliem de 1 a 5 corações.'
+                    : '🚶 Cinema marcado como não visitado.',
+                'info'
+            );
+            renderApp();
+        };
+
+        window.celebrateSavedRatings = function () {
+            play8BitSound('save');
+            triggerHeartConfetti();
+            showToast('Notas de Lucas & Grazi atualizadas! ♥', 'success');
+        };
+
+        // Delete Confirmation Modal
+        window.confirmDeleteMall = function (mallId) {
+            const mall = state.shoppings.find((m) => m.id === mallId);
+            if (!mall) return;
+
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-emoji').textContent = '🗑️';
+            document.getElementById('modal-title').textContent = 'EXCLUIR SHOPPING?';
+            document.getElementById('modal-message').textContent = `Tem certeza que deseja remover "${mall.name}" da lista de vocês?`;
+
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = () => {
+                closeModal();
+                play8BitSound('toggle');
+                state.shoppings = state.shoppings.filter((m) => m.id !== mallId);
+                saveShoppingsToStorage(state.shoppings);
+                showToast('Shopping excluído!', 'info');
+                navigateTo('mapa');
+            };
+
+            modal.classList.remove('hidden');
+        };
+
+        window.closeModal = function () {
+            document.getElementById('custom-modal').classList.add('hidden');
+        };
+
+        // =========================================================
+        // 9. TOASTS, CONFETTI & FORMATTING HELPERS
+        // =========================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const bgMap = {
+                success: 'bg-[#dcfce7]',
+                warn: 'bg-[#fef9c3]',
+                info: 'bg-[#e0f2fe]'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `${bgMap[type] || 'bg-[#fef9c3]'} pixel-box-sm rounded-xl px-3.5 py-2 text-xs font-bold text-[#3b324a] text-center shadow-md transition-opacity duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2300);
+        }
+
+        function triggerHeartConfetti() {
+            const symbols = ['♥', '★', '💖', '✨'];
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece font-pixel-title text-sm text-[#f43f5e]';
+                el.textContent = symbols[i % symbols.length];
+                el.style.left = Math.random() * 90 + 5 + 'vw';
+                el.style.top = Math.random() * 25 + 15 + 'vh';
+                el.style.animationDelay = Math.random() * 0.22 + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1550);
+            }
+        }
+
+        function formatDateBR(isoDate) {
+            if (!isoDate || !isoDate.includes('-')) return isoDate;
+            const [y, m, d] = isoDate.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // =========================================================
+        // 10. INITIALIZE APP
+        // =========================================================
+        function initApp() {
+            state.shoppings = loadShoppingsFromStorage();
+            if (state.shoppings.length > 0) {
+                state.selectedMallId = state.shoppings[0].id;
+            }
+
+            // Render couple avatars in top header
+            const headerLucas = document.getElementById('header-lucas-avatar');
+            const headerGrazi = document.getElementById('header-grazi-avatar');
+            if (headerLucas) headerLucas.innerHTML = getLucasAvatarSVG(26, 26);
+            if (headerGrazi) headerGrazi.innerHTML = getGraziAvatarSVG(26, 26);
+
+            updateHeaderBadge();
+            updateBottomNav();
+            renderApp();
+            startSync();
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
