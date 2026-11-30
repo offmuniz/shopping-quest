@@ -809,84 +809,22 @@
         };
 
         // =========================================================
-        // 4. CLASSIC 16x16 FULL-BODY CHIBI 8-BIT SPRITES (NO MOUTH)
+        // 4. COUPLE SPRITES (PIXEL ART PNG)
         // =========================================================
+        // Bonecos novos (PNG pixel art embutido, sem arquivos externos)
+        const LUCAS_SPRITE_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAcCAYAAABh2p9gAAADaElEQVR42n2WzXIbRRSFv9sjI0vxj2xZlpQUP4VjswL2ECoPAAuq7KycFCueImGRmCqqeASWpthAKs9AMC6WPAAU7Gy54sS/siRb7sOiZ1oztsxspqZ/zr19zzm3x7jhaTfmBSA8ZhYGZXF+99UbG7evdHXg9mJdkpicmkVSYc7MkISZ0QaNA3ZXwd55f5nJqdmxWWdgZkZlusa7SyvcaS5oLOCdVl3v3f0A50ImrVZrdNQxwFnGk1OzsTwRsLk4r4nJaTqdDuBoNpvs7e0hiXa7PRYsC9hoNAqgpYCqmFUABe897XY7fl8F7XQ6YwM6gHI1ELC7u4skzo4PAOImgP7pUTxm//QISUhiZ2cHSZRvzRRrmC06Oz6IpPRODgvv7BTVmbk4BjA4OyrKZtA9pjozR/foDZXpGj98+WFc8OjHLcyMzUefYZbw9Ys/6Z0c4pyjd3JIZbpGuTrLoHscgmYizo62/XQtVxHPP3+/QhJLKw2cJbkZz79/7fNw87c41tk/MNduzOvl09WRFJzHTIDHGSwtL3J3pYnhUh0maa0cS8uLmAskbW08oFmvyQV7XbK5fj+ApvYyM9a/fwFWdMv6d8/xwSR4hDz89NV98B6XWCDFOYcZbG88KEjj49sN5IuS+ejteoxhCnskYUmCfFrD5sKskLG9sRqspZyIXYLJg0vAXyJZKImzdI3xyZOfAdh7fVj0VrNeUwaaQqJ0rzAchsfjcFymtbv3+Dl7rw9tbHPIjG8KBOhSmEiPEoRsSkmRw8ldc9E197cW5uRN/PFsDe89JnCJIcBSwmSOT7/5JUrlRsDWwpwmKlNIYtjvIonNh/di5pKC0B2UylOYGcN+t9ATrQhWLWgNiMDZkwXMt7bzs5NYx9LVbjzs9yhN3opZJeUqzrkImn8P+924ttgP6zX9/myNl4+/KGzIMslnmN8siV+ffM7Wt6u0FuYUAV1iwWpptx6cdwvZgL/G5mDQCxn5SxIsBioVG2cYTHyo3dXs8pklljJvBspdC3lSMgCfGBOlStok3JhbxXN+0ceGwb/IItNjdejeqkRSLnqno+vTQalcjUEueqcFl3BD+LRZhLrKGZ39Aws+dcWaJu7/L/rs5rocnI1Y9cUaDvNz6YnybimGMI3k4sJvSFDAaD6QYDfe2f8B727T6DsEFfIAAAAASUVORK5CYII=';
+        const GRAZI_SPRITE_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAcCAYAAABlL09dAAAE7klEQVR42oWWX4hcZxnGf893JkVtOjvbyey/xOLqpjGkit2sLZFqNE2q2OiFiH/qxcaQFJQgaKQqAVHBNqxVFGsuxNrihYL3gmJMWoqiXbMEwUJIjbKa2cnMTrY7qRd257yPF2d2djdZ67k553yc7/me93mf932PeJ1rdNuggwACGfIEyhPIQNBsv6r/tVebA5Zti/MzDwBBcgIgBAojiTwFH3jsD9im2e7o/wIPbxvwxZ98lE67ScJYCUlE3tuQTI7JEDixdXiQyelf0Wi/sgErrX/ZXq147scfwYaUEuXaGJKwTcpAKvZmzvqHpJWM5598L2N3Vrwp8Eit4rNP7OPV60vgYGulSmexBWEGqkMQBkWPdnG/o1KDJO4oD3B+Zh9Dg+U+eGn1IWel+HhwkH8vtwkSsilXa3TabSyw3WcN0FlqIomtg8PYJrLYyHikVvELj7+fgWqNG0ttIgKFKVer3Lh+Hds4hJOIiH4iHYVMciCJFx5/H0NDW90Hlowd3HjlGkomBOVqleV2owDqhX613iBLWwo18o3MUeAE4rY1xrZxT53IIUWic72FlKFkFq61uNpssmfPZ5hfWOBfjRZK7pNYwyjYb9A4ZEoSysAB8/UFpKzP6p7dj/CmsbeyOz7JSy/9nH8uNEmI0bEakYO0heTAyeuBE8ki70L9Wh0rSGRMHfwayZBjksHOuX1snPtHT4GC2bMzXK03kWH7yGgB1dWaFIX4sOOeI9jmvkNfZ+rQKazEQx87RiL6IUsZH/r4UayMvQe/ytShrxARjO35dOH5tA6YVCysWikisIqW8I7tAzh6BSFhwTt3bMO9pMglLMgl4Ca72QaL3//m23StolzDBDkzP5zp6xZRRHf6BzN99oGJ3Pzp1zOEErBOY0nkeY5XafbWCqsUQSkr0uE8AK9LbBSOIEi+qaTz3P2PViNQmLQuNDuHWNnQCQp7pT4Rrav6NDo04PNPPADKC5Yhxg8fZ/zwMWQKV2gLacPhQXKw8+GjTHx4GufQTYEVnDt9PyO1skuEyR3U6y1yic8+dYUHH3uGKxdmuevwcTLDX5/+FitptbN12X30m0jmzQdO8LZ7J5n+7jF+duItzNcb3DU21tM4qZfh4MiP/s7BL/8UlLDNB08+y6W5F6k8/Ll+uDkr7DjQYOfke3j5zy8iif1feppHvneUX3xhnG6v8pJtkiA3OEpYGWe/c4SJvffxt7lZkgQkpAxbiNtIZFy5eIGd797Lc08e7zEU4d4AAEqNVkcHTv3RqMtDJ5+lG10yiWSYmJri8uxsv9kXvi2SdffkvcWailZ68OQzTH9/GvsftFo3VAJoLS5rpFbxy3MXcBJ5N1DPO04qHNF3wzrnyDgS8xfnyMlJLtFoFSOq34Qk8buTU9hm4nzG5bkLOASCialPFXI4IImhXW/n8txsbzwFv/3iJDlm17kzmw/T4W0DBuiGGX/w8yxeukRgwOROZBLmNdTjU7t7F/PnzpBSumVabzr+h2oVv2F4f1/b/9Sfw72KtBJvHNkPqSj71xaev2VC3zKl16rMKBOWsUxKotnuqNnuSBKRFdqTIOhu+sNSunlhpFbxL5/6CxFmqbVMSiUe/ca+Ne3c5cyjp8kxg3fejhR84sS7fG1xWa/7wzJSKzu3eqEERctPNBaXtHrwakGFoIQxa25Yvf4LYSF9vHSujfQAAAAASUVORK5CYII=';
+
+        function spriteImg(uri, alt, width, height) {
+            return `<img src="${uri}" alt="${alt}" width="${width}" height="${height}" draggable="false" class="shrink-0 block" style="width:${width}px;height:${height}px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;">`;
+        }
+
         function getLucasAvatarSVG(width = 52, height = 52) {
-            return `
-                <svg width="${width}" height="${height}" viewBox="0 0 16 16" shape-rendering="crispEdges" class="shrink-0 block">
-                    <!-- Standard Simple Black Hair (#1e222b) -->
-                    <rect x="4" y="0" width="8" height="1" fill="#1e222b"/>
-                    <rect x="3" y="1" width="10" height="2" fill="#1e222b"/>
-                    <rect x="5" y="1" width="4" height="1" fill="#334155"/>
-                    <rect x="3" y="3" width="1" height="3" fill="#1e222b"/>
-                    <rect x="12" y="3" width="1" height="3" fill="#1e222b"/>
-                    <rect x="4" y="3" width="2" height="1" fill="#1e222b"/>
-
-                    <!-- Chibi Head Skin (#ecab93) -->
-                    <rect x="4" y="3" width="8" height="4" fill="#ecab93"/>
-                    <rect x="5" y="7" width="6" height="1" fill="#ecab93"/>
-
-                    <!-- Simple 8-Bit Eyes (No Glasses, No Mouth) -->
-                    <rect x="5" y="4" width="1" height="2" fill="#111827"/>
-                    <rect x="10" y="4" width="1" height="2" fill="#111827"/>
-
-                    <!-- Chibi Torso & Arms (Black Outfit #1f242d + Tiny Blue Detail #60a5fa) -->
-                    <rect x="4" y="8" width="8" height="4" fill="#1f242d"/>
-                    <rect x="7" y="9" width="2" height="2" fill="#60a5fa"/>
-                    <rect x="2" y="8" width="2" height="3" fill="#1f242d"/>
-                    <rect x="12" y="8" width="2" height="3" fill="#1f242d"/>
-                    <rect x="2" y="11" width="2" height="1" fill="#ecab93"/>
-                    <rect x="12" y="11" width="2" height="1" fill="#ecab93"/>
-
-                    <!-- Chibi Legs & Sneakers -->
-                    <rect x="4" y="12" width="3" height="3" fill="#111827"/>
-                    <rect x="9" y="12" width="3" height="3" fill="#111827"/>
-                    <rect x="4" y="15" width="3" height="1" fill="#475569"/>
-                    <rect x="9" y="15" width="3" height="1" fill="#475569"/>
-                </svg>
-            `;
+            return spriteImg(LUCAS_SPRITE_URI, 'Lucas', width, height);
         }
 
         function getGraziAvatarSVG(width = 52, height = 52) {
-            return `
-                <svg width="${width}" height="${height}" viewBox="0 0 16 16" shape-rendering="crispEdges" class="shrink-0 block">
-                    <!-- Straight Blonde Hair Top (#f3c65f + #fae08c highlight) -->
-                    <rect x="4" y="0" width="8" height="1" fill="#f3c65f"/>
-                    <rect x="3" y="1" width="10" height="2" fill="#f3c65f"/>
-                    <rect x="5" y="1" width="6" height="1" fill="#fae08c"/>
-
-                    <!-- Chibi Head Skin (#fde4d6) -->
-                    <rect x="4" y="3" width="8" height="4" fill="#fde4d6"/>
-                    <rect x="5" y="7" width="6" height="1" fill="#fde4d6"/>
-
-                    <!-- Simple 8-Bit Eyes (No Glasses, No Mouth) -->
-                    <rect x="5" y="4" width="1" height="2" fill="#111827"/>
-                    <rect x="10" y="4" width="1" height="2" fill="#111827"/>
-
-                    <!-- Chibi Torso: Navy-Blue Jacket (#1e3a5f) Over White Shirt (#ffffff) -->
-                    <rect x="6" y="8" width="4" height="4" fill="#ffffff"/>
-                    <rect x="4" y="8" width="2" height="4" fill="#1e3a5f"/>
-                    <rect x="10" y="8" width="2" height="4" fill="#1e3a5f"/>
-                    <rect x="2" y="9" width="2" height="2" fill="#1e3a5f"/>
-                    <rect x="12" y="9" width="2" height="2" fill="#1e3a5f"/>
-                    <rect x="2" y="11" width="2" height="1" fill="#fde4d6"/>
-                    <rect x="12" y="11" width="2" height="1" fill="#fde4d6"/>
-
-                    <!-- Long Straight Blonde Hair Flowing Over Shoulders -->
-                    <rect x="2" y="2" width="1" height="9" fill="#f3c65f"/>
-                    <rect x="3" y="3" width="1" height="6" fill="#eab308"/>
-                    <rect x="13" y="2" width="1" height="9" fill="#f3c65f"/>
-                    <rect x="12" y="3" width="1" height="6" fill="#eab308"/>
-
-                    <!-- Chibi Legs & Pastel Sneakers -->
-                    <rect x="4" y="12" width="3" height="3" fill="#1e293b"/>
-                    <rect x="9" y="12" width="3" height="3" fill="#1e293b"/>
-                    <rect x="4" y="15" width="3" height="1" fill="#ffffff"/>
-                    <rect x="5" y="15" width="1" height="1" fill="#f9a8d4"/>
-                    <rect x="9" y="15" width="3" height="1" fill="#ffffff"/>
-                    <rect x="10" y="15" width="1" height="1" fill="#f9a8d4"/>
-                </svg>
-            `;
+            return spriteImg(GRAZI_SPRITE_URI, 'Grazi', width, height);
         }
 
         // =========================================================
