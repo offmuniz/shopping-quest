@@ -656,12 +656,14 @@
                     pushAgain = false;
                     const local = listToMap(state.shoppings);
                     const jobs = [];
+                    const logs = [];
 
                     Object.keys(local).forEach((id) => {
                         const mall = local[id];
                         const remote = lastRemote[id];
                         if (!remote) {
                             jobs.push(() => dbRequest('shoppings/' + id, 'PUT', mall));
+                            logs.push({ a: 'add', m: trimVal(mall.name) });
                             return;
                         }
                         const patch = {};
@@ -675,10 +677,24 @@
                         });
                         if (Object.keys(patch).length) {
                             jobs.push(() => dbRequest('shoppings/' + id, 'PATCH', patch));
+                            const changes = Object.keys(patch)
+                                .filter((k) => !/^movies\/[^/]+\/(at|lucas|grazi)$/.test(k))
+                                .map((k) => {
+                                    const c = { p: k, f: trimVal(rm[k]), t: trimVal(lm[k]) };
+                                    if (k.startsWith('movies/')) {
+                                        const mid = k.split('/')[1];
+                                        c.n = trimVal(lm['movies/' + mid + '/name'] || rm['movies/' + mid + '/name']);
+                                    }
+                                    return c;
+                                });
+                            if (changes.length) logs.push({ a: 'edit', m: trimVal(mall.name), c: changes });
                         }
                     });
                     Object.keys(lastRemote).forEach((id) => {
-                        if (!local[id]) jobs.push(() => dbRequest('shoppings/' + id, 'DELETE'));
+                        if (!local[id]) {
+                            jobs.push(() => dbRequest('shoppings/' + id, 'DELETE'));
+                            logs.push({ a: 'del', m: trimVal((lastRemote[id] || {}).name) });
+                        }
                     });
 
                     if (!jobs.length) { needsPush = false; continue; }
@@ -689,6 +705,7 @@
                         lastRemote = deepClone(local);
                         needsPush = false;
                         setSyncStatus('ok');
+                        logActivity(logs);
                     } catch (e) {
                         needsPush = true;
                         setSyncStatus('err');
@@ -759,12 +776,14 @@
                 setSyncStatus('err');
                 syncStarted = true;   // tenta de novo no proximo ciclo
             }
+            maybeLogOpen();
             pullMood();
+            pullOutfits();
             pullChat(true);
-            setInterval(() => { if (!document.hidden) { pullChanges(false); pullMood(); } }, SYNC_INTERVAL_MS);
+            setInterval(() => { if (!document.hidden) { pullChanges(false); pullMood(); pullOutfits(); } }, SYNC_INTERVAL_MS);
             setInterval(() => { if (!document.hidden) pullChat(false); }, 2500);
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) { pullChanges(false); pullMood(); pullChat(true); }
+                if (!document.hidden) { pullChanges(false); pullMood(); pullOutfits(); pullChat(true); }
             });
         }
 
@@ -861,16 +880,16 @@
         const LUCAS_SPRITE_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAcCAYAAABh2p9gAAADaElEQVR42n2WzXIbRRSFv9sjI0vxj2xZlpQUP4VjswL2ECoPAAuq7KycFCueImGRmCqqeASWpthAKs9AMC6WPAAU7Gy54sS/siRb7sOiZ1oztsxspqZ/zr19zzm3x7jhaTfmBSA8ZhYGZXF+99UbG7evdHXg9mJdkpicmkVSYc7MkISZ0QaNA3ZXwd55f5nJqdmxWWdgZkZlusa7SyvcaS5oLOCdVl3v3f0A50ImrVZrdNQxwFnGk1OzsTwRsLk4r4nJaTqdDuBoNpvs7e0hiXa7PRYsC9hoNAqgpYCqmFUABe897XY7fl8F7XQ6YwM6gHI1ELC7u4skzo4PAOImgP7pUTxm//QISUhiZ2cHSZRvzRRrmC06Oz6IpPRODgvv7BTVmbk4BjA4OyrKZtA9pjozR/foDZXpGj98+WFc8OjHLcyMzUefYZbw9Ys/6Z0c4pyjd3JIZbpGuTrLoHscgmYizo62/XQtVxHPP3+/QhJLKw2cJbkZz79/7fNw87c41tk/MNduzOvl09WRFJzHTIDHGSwtL3J3pYnhUh0maa0cS8uLmAskbW08oFmvyQV7XbK5fj+ApvYyM9a/fwFWdMv6d8/xwSR4hDz89NV98B6XWCDFOYcZbG88KEjj49sN5IuS+ejteoxhCnskYUmCfFrD5sKskLG9sRqspZyIXYLJg0vAXyJZKImzdI3xyZOfAdh7fVj0VrNeUwaaQqJ0rzAchsfjcFymtbv3+Dl7rw9tbHPIjG8KBOhSmEiPEoRsSkmRw8ldc9E197cW5uRN/PFsDe89JnCJIcBSwmSOT7/5JUrlRsDWwpwmKlNIYtjvIonNh/di5pKC0B2UylOYGcN+t9ATrQhWLWgNiMDZkwXMt7bzs5NYx9LVbjzs9yhN3opZJeUqzrkImn8P+924ttgP6zX9/myNl4+/KGzIMslnmN8siV+ffM7Wt6u0FuYUAV1iwWpptx6cdwvZgL/G5mDQCxn5SxIsBioVG2cYTHyo3dXs8pklljJvBspdC3lSMgCfGBOlStok3JhbxXN+0ceGwb/IItNjdejeqkRSLnqno+vTQalcjUEueqcFl3BD+LRZhLrKGZ39Aws+dcWaJu7/L/rs5rocnI1Y9cUaDvNz6YnybimGMI3k4sJvSFDAaD6QYDfe2f8B727T6DsEFfIAAAAASUVORK5CYII=';
         const GRAZI_SPRITE_URI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAcCAYAAABlL09dAAAE7klEQVR42oWWX4hcZxnGf893JkVtOjvbyey/xOLqpjGkit2sLZFqNE2q2OiFiH/qxcaQFJQgaKQqAVHBNqxVFGsuxNrihYL3gmJMWoqiXbMEwUJIjbKa2cnMTrY7qRd257yPF2d2djdZ67k553yc7/me93mf932PeJ1rdNuggwACGfIEyhPIQNBsv6r/tVebA5Zti/MzDwBBcgIgBAojiTwFH3jsD9im2e7o/wIPbxvwxZ98lE67ScJYCUlE3tuQTI7JEDixdXiQyelf0Wi/sgErrX/ZXq147scfwYaUEuXaGJKwTcpAKvZmzvqHpJWM5598L2N3Vrwp8Eit4rNP7OPV60vgYGulSmexBWEGqkMQBkWPdnG/o1KDJO4oD3B+Zh9Dg+U+eGn1IWel+HhwkH8vtwkSsilXa3TabSyw3WcN0FlqIomtg8PYJrLYyHikVvELj7+fgWqNG0ttIgKFKVer3Lh+Hds4hJOIiH4iHYVMciCJFx5/H0NDW90Hlowd3HjlGkomBOVqleV2owDqhX613iBLWwo18o3MUeAE4rY1xrZxT53IIUWic72FlKFkFq61uNpssmfPZ5hfWOBfjRZK7pNYwyjYb9A4ZEoSysAB8/UFpKzP6p7dj/CmsbeyOz7JSy/9nH8uNEmI0bEakYO0heTAyeuBE8ki70L9Wh0rSGRMHfwayZBjksHOuX1snPtHT4GC2bMzXK03kWH7yGgB1dWaFIX4sOOeI9jmvkNfZ+rQKazEQx87RiL6IUsZH/r4UayMvQe/ytShrxARjO35dOH5tA6YVCysWikisIqW8I7tAzh6BSFhwTt3bMO9pMglLMgl4Ca72QaL3//m23StolzDBDkzP5zp6xZRRHf6BzN99oGJ3Pzp1zOEErBOY0nkeY5XafbWCqsUQSkr0uE8AK9LbBSOIEi+qaTz3P2PViNQmLQuNDuHWNnQCQp7pT4Rrav6NDo04PNPPADKC5Yhxg8fZ/zwMWQKV2gLacPhQXKw8+GjTHx4GufQTYEVnDt9PyO1skuEyR3U6y1yic8+dYUHH3uGKxdmuevwcTLDX5/+FitptbN12X30m0jmzQdO8LZ7J5n+7jF+duItzNcb3DU21tM4qZfh4MiP/s7BL/8UlLDNB08+y6W5F6k8/Ll+uDkr7DjQYOfke3j5zy8iif1feppHvneUX3xhnG6v8pJtkiA3OEpYGWe/c4SJvffxt7lZkgQkpAxbiNtIZFy5eIGd797Lc08e7zEU4d4AAEqNVkcHTv3RqMtDJ5+lG10yiWSYmJri8uxsv9kXvi2SdffkvcWailZ68OQzTH9/GvsftFo3VAJoLS5rpFbxy3MXcBJ5N1DPO04qHNF3wzrnyDgS8xfnyMlJLtFoFSOq34Qk8buTU9hm4nzG5bkLOASCialPFXI4IImhXW/n8txsbzwFv/3iJDlm17kzmw/T4W0DBuiGGX/w8yxeukRgwOROZBLmNdTjU7t7F/PnzpBSumVabzr+h2oVv2F4f1/b/9Sfw72KtBJvHNkPqSj71xaev2VC3zKl16rMKBOWsUxKotnuqNnuSBKRFdqTIOhu+sNSunlhpFbxL5/6CxFmqbVMSiUe/ca+Ne3c5cyjp8kxg3fejhR84sS7fG1xWa/7wzJSKzu3eqEERctPNBaXtHrwakGFoIQxa25Yvf4LYSF9vHSujfQAAAAASUVORK5CYII=';
 
-        function spriteImg(uri, alt, width, height) {
-            return `<img src="${uri}" alt="${alt}" width="${width}" height="${height}" draggable="false" class="shrink-0 block" style="width:${width}px;height:${height}px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;">`;
+        function spriteImg(uri, alt, width, height, person) {
+            return `<img src="${uri}" alt="${alt}" ${person ? `data-sprite="${person}"` : ''} width="${width}" height="${height}" draggable="false" class="shrink-0 block" style="width:${width}px;height:${height}px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;">`;
         }
 
         function getLucasAvatarSVG(width = 52, height = 52) {
-            return spriteImg(LUCAS_SPRITE_URI, 'Lucas', width, height);
+            return spriteImg(outfitSpriteURI('lucas'), 'Lucas', width, height, 'lucas');
         }
 
         function getGraziAvatarSVG(width = 52, height = 52) {
-            return spriteImg(GRAZI_SPRITE_URI, 'Grazi', width, height);
+            return spriteImg(outfitSpriteURI('grazi'), 'Grazi', width, height, 'grazi');
         }
 
         // =========================================================
@@ -1366,6 +1385,10 @@
                 renderChatScreen(container);
             } else if (state.currentScreen === 'mapa') {
                 renderMapScreen(container);
+            } else if (state.currentScreen === 'historico') {
+                renderHistoryScreen(container);
+            } else if (state.currentScreen === 'roupas') {
+                renderWardrobeScreen(container);
             } else if (state.currentScreen === 'lista') {
                 renderListScreen(container);
             } else if (state.currentScreen === 'novo') {
@@ -1723,6 +1746,9 @@
                     <div class="space-y-3">
                         ${cardsHTML}
                     </div>
+
+                    <button type="button" onclick="navigateTo('historico')"
+                        class="w-full mt-4 py-2.5 rounded-xl bg-[#f3e8ff] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">📜 HISTÓRICO DE ALTERAÇÕES</button>
                 </div>
             `;
         }
@@ -2413,6 +2439,8 @@
 
         window.closeModal = function () {
             document.getElementById('custom-modal').classList.add('hidden');
+            const cb = document.getElementById('modal-confirm-btn');
+            if (cb) cb.textContent = 'SIM, EXCLUIR';
         };
 
         // =========================================================
@@ -2480,6 +2508,8 @@
             const typing = ae && ae.hasAttribute && ae.hasAttribute('data-movie-input');
             return state.currentScreen !== 'novo' &&
                 state.currentScreen !== 'chat' &&
+                state.currentScreen !== 'historico' &&
+                state.currentScreen !== 'roupas' &&
                 !typing &&
                 Date.now() - lastSliderTouch > 2500;
         }
@@ -2949,6 +2979,7 @@
                 const seen = new Set();
                 chat.messages = chat.messages.filter((m) => (seen.has(m.key) ? false : (seen.add(m.key), true)));
                 play8BitSound('heart');
+                logActivity([{ a: 'chat', x: tmp.who }]);
                 markChatSeen(tmp.key);
                 paintChat(true);
             } catch (e) {
@@ -3059,6 +3090,8 @@
                         ${moodPersonHTML('lucas')}
                         ${moodPersonHTML('grazi')}
                     </div>
+                    <button type="button" onclick="openWardrobe()"
+                        class="w-full mt-2.5 py-2 rounded-xl bg-white pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">👕 TROCAR ROUPAS</button>
                 </div>`;
         }
 
@@ -3140,6 +3173,7 @@
             paintMood();
             closeMoodPicker();
             play8BitSound('heart');
+            logActivity([{ a: 'mood', x: person, to: val.e }]);
             if (syncStarted && roomCode) {
                 moodBusy++;
                 try {
@@ -3332,12 +3366,877 @@
         };
 
         // =========================================================
+        // 13. HISTORICO DE ALTERACOES (quem/qual aparelho mexeu no que)
+        // =========================================================
+        const DEVICE_KEY = 'sq_dev';
+        const DEVNAME_KEY = 'sq_devname';
+        let historyCache = [];
+
+        function getDeviceId() {
+            let id = null;
+            try { id = localStorage.getItem(DEVICE_KEY); } catch (e) {}
+            if (!id) {
+                id = Math.random().toString(36).slice(2, 8);
+                try { localStorage.setItem(DEVICE_KEY, id); } catch (e) {}
+            }
+            return id;
+        }
+
+        function guessDeviceLabel() {
+            const ua = navigator.userAgent || '';
+            let os = 'Aparelho';
+            if (/iPhone/.test(ua)) os = 'iPhone';
+            else if (/iPad/.test(ua)) os = 'iPad';
+            else if (/Android/.test(ua)) {
+                const m = ua.match(/Android[^;]*;\s*([^;)]+)/);
+                const model = m ? m[1].trim() : '';
+                os = model && model !== 'K' && !/^Build/.test(model) ? 'Android ' + model : 'Android';
+            } else if (/Windows/.test(ua)) os = 'Windows';
+            else if (/Macintosh/.test(ua)) os = 'Mac';
+            else if (/Linux/.test(ua)) os = 'Linux';
+            let br = 'navegador';
+            if (/EdgA|Edg\//.test(ua)) br = 'Edge';
+            else if (/OPR\/|Opera/.test(ua)) br = 'Opera';
+            else if (/FxiOS|Firefox/.test(ua)) br = 'Firefox';
+            else if (/CriOS|Chrome/.test(ua)) br = 'Chrome';
+            else if (/Safari/.test(ua)) br = 'Safari';
+            return `${os} (${br})`;
+        }
+
+        function getDeviceName() {
+            let custom = null;
+            try { custom = localStorage.getItem(DEVNAME_KEY); } catch (e) {}
+            return custom || guessDeviceLabel();
+        }
+
+        function trimVal(v) {
+            if (v === undefined || v === null) return null;
+            return typeof v === 'string' ? v.slice(0, 80) : v;
+        }
+
+        async function logActivity(entries) {
+            if (!syncStarted || !roomCode || !entries || !entries.length) return;
+            const base = { t: Date.now(), d: getDeviceId(), dn: getDeviceName() };
+            try {
+                for (const e of entries) await dbRequest('log', 'POST', { ...base, ...e });
+            } catch (err) {
+                // o historico e "extra": se falhar, a alteracao em si ja foi salva
+            }
+        }
+
+        function maybeLogOpen() {
+            let last = 0;
+            try { last = Number(localStorage.getItem('sq_lastopen')) || 0; } catch (e) {}
+            if (Date.now() - last < 30 * 60 * 1000) return;
+            try { localStorage.setItem('sq_lastopen', String(Date.now())); } catch (e) {}
+            logActivity([{ a: 'open' }]);
+        }
+
+        const FIELD_LABELS = {
+            name: 'nome', region: 'região', city: 'cidade', state: 'estado', spRegion: 'região de SP',
+            note: 'observação', visitDate: 'data da visita'
+        };
+        const CRIT_LABELS = { tamanho: 'Tamanho', decoracao: 'Decoração', bonito: 'Bonito', cinema: 'Cinema' };
+        const personLabel = (p) => (p === 'grazi' ? 'Grazi' : 'Lucas');
+        const fmtLogVal = (v) => (v === null || v === undefined ? '—' : String(v).replace('.', ','));
+
+        function describeChange(c) {
+            const parts = String(c.p).split('/');
+            const f = c.f, t = c.t;
+            if ((parts[0] === 'lucas' || parts[0] === 'grazi') && parts.length === 2) {
+                return `nota de ${personLabel(parts[0])} em ${CRIT_LABELS[parts[1]] || parts[1]}: ${fmtLogVal(f)} → ${fmtLogVal(t)}`;
+            }
+            if (parts[0] === 'lazerLucas' || parts[0] === 'lazerGrazi') {
+                return `aproveitamento de ${parts[0] === 'lazerGrazi' ? 'Grazi' : 'Lucas'}: ${fmtLogVal(f)}% → ${fmtLogVal(t)}%`;
+            }
+            if (parts[0] === 'hasCinema') return t ? 'cinema ativado' : 'cinema desativado';
+            if (parts[0] === 'photosRev') return 'fotos alteradas';
+            if (parts[0] === 'movies' && parts[2] === 'name') {
+                if (f === null || f === undefined) return `filme adicionado: “${t}”`;
+                if (t === null || t === undefined) return `filme removido: “${f}”`;
+                return `filme renomeado: “${f}” → “${t}”`;
+            }
+            if (parts[0] === 'movies' && parts[2] === 'rating') {
+                return `estrelas de “${c.n || 'filme'}”: ${fmtLogVal(f)} → ${fmtLogVal(t)}`;
+            }
+            const label = FIELD_LABELS[parts[0]] || c.p;
+            return `${label}: “${fmtLogVal(f)}” → “${fmtLogVal(t)}”`;
+        }
+
+        function describeLog(e) {
+            const m = e.m ? `“${e.m}”` : '';
+            switch (e.a) {
+                case 'open': return 'Abriu o app';
+                case 'add': return `Cadastrou o shopping ${m}`;
+                case 'del': return `Excluiu o shopping ${m}`;
+                case 'chat': return `Enviou mensagem no chat (como ${personLabel(e.x)})`;
+                case 'mood': return `Humor de ${personLabel(e.x)}: ${e.to || ''}`;
+                case 'outfit': return `Trocou a roupa de ${personLabel(e.x)}`;
+                case 'edit': return `${m}: ` + (e.c || []).map(describeChange).join('; ');
+                default: return e.a || '';
+            }
+        }
+
+        const pad2 = (n) => String(n).padStart(2, '0');
+        function fmtLogDate(t) {
+            const d = new Date(t);
+            return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+        }
+
+        async function fetchHistory() {
+            const data = await dbRequest('log', 'GET', undefined,
+                '?orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=500');
+            return Object.entries(data || {})
+                .map(([key, v]) => ({ key, ...v }))
+                .sort((a, b) => (a.key < b.key ? 1 : -1));   // mais recentes primeiro
+        }
+
+        function csvCell(v) {
+            return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
+        }
+
+        function buildLogCsv(entries) {
+            const rows = [['data_hora', 'aparelho', 'id_aparelho', 'acao', 'shopping', 'descricao']];
+            entries.forEach((e) => {
+                const d = new Date(e.t);
+                const when = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+                rows.push([when, e.dn || '', e.d || '', e.a || '', e.m || '', describeLog(e)]);
+            });
+            return '\ufeff' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
+        }
+
+        window.downloadLogCsv = function () {
+            if (!historyCache.length) { showToast('Nada para baixar ainda.', 'warn'); return; }
+            const blob = new Blob([buildLogCsv(historyCache)], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'historico-shopping-quest.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+        };
+
+        window.renameThisDevice = function () {
+            const cur = getDeviceName();
+            const name = (prompt('Nome deste aparelho (ex: iPhone do Lucas):', cur) || '').trim().slice(0, 40);
+            if (!name) return;
+            try { localStorage.setItem(DEVNAME_KEY, name); } catch (e) {}
+            showToast('Aparelho renomeado! Vale para as próximas ações.');
+            renderApp();
+        };
+
+        function devicesSummaryHTML(entries) {
+            const map = {};
+            entries.forEach((e) => {
+                if (!e.d) return;
+                const cur = map[e.d] || (map[e.d] = { name: e.dn, last: 0, n: 0, lastName: 0 });
+                cur.n++;
+                if (e.t > cur.last) cur.last = e.t;
+                if (e.t >= cur.lastName) { cur.name = e.dn; cur.lastName = e.t; }
+            });
+            const list = Object.entries(map).sort((a, b) => b[1].last - a[1].last);
+            if (!list.length) return '';
+            return list.map(([id, d]) => `
+                <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#3b324a]/15 last:border-b-0">
+                    <div class="min-w-0">
+                        <div class="text-[12px] font-bold text-[#3b324a] truncate">📱 ${escapeHTML(d.name || 'Aparelho')}</div>
+                        <div class="text-[10px] text-[#645878]">id ${escapeHTML(id)} • ${d.n} registro(s)</div>
+                    </div>
+                    <div class="text-[10px] font-bold text-[#645878] text-right shrink-0">último uso<br/>${fmtLogDate(d.last)}</div>
+                </div>`).join('');
+        }
+
+        async function renderHistoryScreen(container) {
+            container.innerHTML = `
+                <div class="p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <button type="button" onclick="navigateTo('lista')" class="px-2.5 py-1.5 rounded-xl bg-[#f3e8ff] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">← VOLTAR</button>
+                        <h2 class="font-pixel-title text-[10px] text-[#3b324a]">📜 HISTÓRICO</h2>
+                        <span class="w-[62px]"></span>
+                    </div>
+                    <div class="bg-white rounded-2xl pixel-box p-3">
+                        <div class="flex items-center justify-between mb-1">
+                            <h4 class="font-bold text-sm text-[#3b324a]">Aparelhos</h4>
+                            <button type="button" onclick="renameThisDevice()" class="px-2 py-1 rounded-lg bg-[#fef9c3] pixel-btn-sm font-pixel-title text-[8px] text-[#3b324a]">✏️ NOMEAR ESTE</button>
+                        </div>
+                        <div class="text-[10px] text-[#645878] mb-1.5">Este aparelho: <strong>${escapeHTML(getDeviceName())}</strong> (id ${getDeviceId()})</div>
+                        <div id="hist-devices"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl pixel-box p-3">
+                        <div class="flex items-center justify-between mb-1">
+                            <h4 class="font-bold text-sm text-[#3b324a]">Alterações</h4>
+                            <button type="button" onclick="downloadLogCsv()" class="px-2 py-1 rounded-lg bg-[#dcfce7] pixel-btn-sm font-pixel-title text-[8px] text-[#166534]">⬇ BAIXAR CSV</button>
+                        </div>
+                        <div id="hist-body" class="text-[12px] text-[#645878]">Carregando…</div>
+                    </div>
+                </div>`;
+            if (!syncStarted) {
+                document.getElementById('hist-body').textContent = 'Sem conexão com o banco.';
+                return;
+            }
+            try {
+                const entries = await fetchHistory();
+                historyCache = entries;
+                if (state.currentScreen !== 'historico') return;
+                const dev = document.getElementById('hist-devices');
+                if (dev) dev.innerHTML = devicesSummaryHTML(entries) || '<div class="text-[11px] text-[#645878]">Nenhum registro ainda.</div>';
+                const body = document.getElementById('hist-body');
+                if (!body) return;
+                body.innerHTML = entries.length ? entries.map((e) => `
+                    <div class="py-2 border-b border-[#3b324a]/15 last:border-b-0">
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-[#645878]">
+                            <span>${fmtLogDate(e.t)}</span>
+                            <span class="truncate">📱 ${escapeHTML(e.dn || '?')}</span>
+                        </div>
+                        <div class="text-[12px] font-medium text-[#3b324a] mt-0.5" style="overflow-wrap:anywhere">${escapeHTML(describeLog(e))}</div>
+                    </div>`).join('') : 'Nenhum registro ainda. As próximas alterações aparecem aqui.';
+            } catch (err) {
+                const body = document.getElementById('hist-body');
+                if (body) body.textContent = 'Não consegui carregar o histórico. Tente de novo.';
+            }
+        }
+
+        // =========================================================
+        // 14. GUARDA-ROUPA (troca de roupas e cores dos bonecos)
+        // =========================================================
+        // A cabeca vem do PNG original (convertido em grade de pixels abaixo);
+        // o corpo e desenhado por pecas, cada uma com a cor escolhida.
+        // Firebase: rooms/<codigo>/outfits/lucas | outfits/grazi
+        const SPRITE_BASE = {
+            lucas: { w: 20, h: 28,
+                pal: '#e09967,#de9867,#de9865,#df9765,#de9763,#de9666,#de9664,#df9663,#dc9965,#dc9867,#db9864,#dd9766,#dd9764,#dd9763,#db9766,#dc9665,#dc9663,#dd9662,#da9664,#dd9565,#dd9563,#db9563,#dc9462,#bc724f,#bb7251,#bb714e,#ba714e,#ba704d,#ba6f4e,#b96e4f,#693b27,#3a3a3a,#3a3a38,#393939,#383838,#232323,#222222,#3b2013,#212121,#202020,#1e1e1e,#1d1d1d,#1d1d1b,#1c1c1c,#1c1c1a,#1b1b1b,#1a1a1a,#1b1813,#1b1713,#161712,#1a1613,#191611,#171612,#151611,#191512,#181510,#161512,#161510,#181411,#17140f,#171310'.split(','),
+                rows: [
+                    '......SSTPPSSS......',
+                    '....OSCDDDDCDCSS....',
+                    '...OyCCDDDDDCAAyM...',
+                    '..LvwAxCDDDDCCAxzS..',
+                    '.QDAvxADxDDDDCvvyCS.',
+                    '.PCvAADxCDDDDDACvCS.',
+                    '.DDCCWDCDDWDCWCDDDD.',
+                    '.DWDYDDWDYWCxAWDDPD.',
+                    '.SAYDrrrYWqoDYSYDDS.',
+                    '.SWWjjjkprh333dnWWW.',
+                    'SiYW46k766660333PYeY',
+                    'SitY666B4666Bc3cWnlP',
+                    'Sasf66kuk666u636bp9W',
+                    '.XYgc66kb616j622bYY.',
+                    '...Ygccdg4c3d38aY...',
+                    '...Wc5gmkk46531bY...',
+                    '....WVclm4d66bWW....',
+                    '...WFHWYrrprYTHFS...',
+                    '..WGIFFFSWWWFHFFFY..',
+                    '..SIWHFEHEFFHHHWHW..',
+                    '.YbbYHHFFFFFFHHY9aW.',
+                    '.Pc0WRHHFGFFFHUY62S.',
+                    '.Pc1WWWSWWWWWYWY33W.',
+                    '..WSWNJIHHHHHINYPS..',
+                    '....WKJHYWYTIHHY....',
+                    '....WHHIU..SIIHQ....',
+                    '...SSSSSY..STTTTW...',
+                    '...PWWMTP..PPWPTW...'
+                ] },
+            grazi: { w: 22, h: 28,
+                pal: '#fafafa,#fafaf8,#f2caac,#f2c9ad,#f2c9ab,#f2c9a9,#f0c9ac,#f3c8a9,#f1c8ac,#f1c8aa,#f1c8a8,#f0c8a5,#f3c7aa,#f0c7aa,#ecba86,#e8b06b,#e7af6b,#db9f49,#d89f48,#db9e4b,#da9e48,#d79e48,#da9d4a,#d99c4b,#d99c49,#da9d47,#d79c49,#d89b49,#d79a49,#d69a49,#bd8532,#bd832f,#b9812f,#7e8baf,#5987ac,#5686ac,#b87f2f,#b6802e,#b67d2e,#355578,#335578,#335477,#3a3b4e,#1d3050,#1e2e50,#18160f,#181510,#18150e,#19150c,#16150f,#19140f,#17140f,#17140d,#171310,#16130e,#16130c,#14140f,#16120e'.split(','),
+                rows: [
+                    '.......KPQQNVST.......',
+                    '.....OOqqnnqrnlPS.....',
+                    '....PfppkhooklkmfR....',
+                    '...OgghfhkhmkmkhgjO...',
+                    '..KsnggjpfpkkkkgfgoV..',
+                    '..TsghjmfjkpkkkkhfrT..',
+                    '.KngopmfjmoipkiokgosQ.',
+                    '.JspklfpokoujkookkpqK.',
+                    '.LtprokkkuueuukkikptK.',
+                    '.Ltkkovuuue3evuuirnsJ.',
+                    '.Ktsvvv4c9c49c7uuunsR.',
+                    '.Oscv442M7943M495vbrN.',
+                    '.Jqcvd23Gc922G993vbrN.',
+                    '.Ltwwc99a99849936wwqN.',
+                    '.JtAwc49992289339ABrN.',
+                    '.StAwcc7992588388AArR.',
+                    'JttwAUU7c6c599cSTCBrtL',
+                    'OtABSzDUVeeeeVTEzSAwrL',
+                    'JtANyyFyF1111FzFzzUwtL',
+                    'LtCUyUzDD0000FDzRzSBsL',
+                    '.UTyzKyyF0000FyyPzyQN.',
+                    '..KDDVyyD1100FyyRDDK..',
+                    '..KccNDEDIIIIDFFPcdQ..',
+                    '...PPUDIIIIIIIIFVPS...',
+                    '.....NIIIVSSUIIIR.....',
+                    '.....UIIIO..NHHIT.....',
+                    '....K66xxP..Qxx66P....',
+                    '....LUPQUK..KPQNMK....'
+                ] }
+        };
+
+        const PAL_CHARS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const OUTLINE = '#191512';
+        const SKIN_COLORS = { lucas: '#dd9764', grazi: '#f2cbae' };
+
+        // Linhas 16 a 27 do corpo. H = pixel original (queixo/cabelo), # = contorno,
+        // n = pescoco, A = ombro/braco, a = antebraco, h = mao, T = tronco,
+        // W = cintura, U = coxa, L/K = canela, F = pe
+        const BODY_TEMPLATE = {
+            lucas: {
+                cx0: 5, cx1: 14, eyes: [7, 12], eyeY: 11,
+                rows: [
+                    'HHHHHHHHHHHHHHHHHHHH',
+                    '...#ATTTnnnnTTTA#...',
+                    '..#AATTTTTTTTTTAA#..',
+                    '.#AA#TTTTTTTTTT#AA#.',
+                    '.#aa#TTTTTTTTTT#aa#.',
+                    '.#hh#TTTTTTTTTT#hh#.',
+                    '..###WWWWWWWWWW###..',
+                    '....#UUUU##UUUU#....',
+                    '....#LLLL##LLLL#....',
+                    '....#KKKK##KKKK#....',
+                    '...#FFFFF##FFFFF#...',
+                    '...######..######...'
+                ]
+            },
+            grazi: {
+                cx0: 6, cx1: 15, eyes: [8, 13], eyeY: 11,
+                rows: [
+                    'HHHHHHHHHHHHHHHHHHHHHH',
+                    'HHHH#ATTTnnnnTTTA#HHHH',
+                    'HHH#AATTTTTTTTTTAA#HHH',
+                    'HH#AA#TTTTTTTTTT#AA#HH',
+                    '.H#aa#TTTTTTTTTT#aa#H.',
+                    '..#hh#TTTTTTTTTT#hh#..',
+                    '...###WWWWWWWWWW###...',
+                    '.....#UUUU##UUUU#.....',
+                    '.....#LLLL##LLLL#.....',
+                    '.....#KKKK##KKKK#.....',
+                    '....#FFFFF##FFFFF#....',
+                    '....######..######....'
+                ]
+            }
+        };
+
+        const OUTFIT_SLOTS = [
+            { key: 'top', label: 'PARTE DE CIMA', icon: '👕', options: [
+                ['camiseta', 'Camiseta'], ['listrada', 'Listrada'], ['regata', 'Regata'], ['mangalonga', 'Manga longa'],
+                ['moletom', 'Moletom'], ['camisa', 'Camisa'], ['cropped', 'Cropped'], ['vestido', 'Vestido']
+            ] },
+            { key: 'jacket', label: 'JAQUETA', icon: '🧥', options: [
+                ['nenhuma', 'Nenhuma'], ['jaqueta', 'Jaqueta'], ['blazer', 'Blazer'], ['colete', 'Colete'], ['casaco', 'Casaco']
+            ] },
+            { key: 'bottom', label: 'PARTE DE BAIXO', icon: '👖', options: [
+                ['calca', 'Calça'], ['bermuda', 'Bermuda'], ['short', 'Short'], ['saia', 'Saia'], ['saialonga', 'Saia longa']
+            ] },
+            { key: 'shoes', label: 'CALÇADO', icon: '👟', options: [
+                ['tenis', 'Tênis'], ['sapato', 'Sapato'], ['bota', 'Bota'], ['chinelo', 'Chinelo']
+            ] },
+            { key: 'acc', label: 'ACESSÓRIO', icon: '🧢', options: [
+                ['nenhum', 'Nenhum'], ['bone', 'Boné'], ['touca', 'Touca'], ['oculos', 'Óculos'], ['oculosdesol', 'Óculos de sol'],['laco', 'Laço'], ['tiara', 'Tiara']
+            ] }
+        ];
+
+        const OUTFIT_COLORS = [
+            '#26262c', '#f4f4f4', '#9ca3af', '#ef4444', '#f97316', '#facc15', '#22c55e', '#166534', '#5eead4',
+            '#38bdf8', '#2563eb', '#1f2f55', '#4a7fb0', '#a855f7', '#c4b5fd', '#f472b6', '#fda4af', '#92400e', '#d6b98c'
+        ];
+
+        const DEFAULT_OUTFITS = {
+            lucas: {
+                top: { t: 'camiseta', c: '#26262c' }, jacket: { t: 'nenhuma', c: '#4a7fb0' },
+                bottom: { t: 'calca', c: '#1e1e24' }, shoes: { t: 'sapato', c: '#1a1714' }, acc: { t: 'nenhum', c: '#ef4444' }
+            },
+            grazi: {
+                top: { t: 'camiseta', c: '#f4f4f4' }, jacket: { t: 'jaqueta', c: '#4a7fb0' },
+                bottom: { t: 'calca', c: '#1f2f55' }, shoes: { t: 'sapato', c: '#b9a3e3' }, acc: { t: 'nenhum', c: '#f472b6' }
+            }
+        };
+
+        state.outfits = { lucas: deepClone(DEFAULT_OUTFITS.lucas), grazi: deepClone(DEFAULT_OUTFITS.grazi) };
+        state.wardrobePerson = 'lucas';
+        const outfitPending = {};
+        let outfitRev = 0;
+        let outfitBusy = 0;
+        const outfitSaveTimers = {};
+        const spriteCache = {};
+
+        function sanitizeOutfit(person, o) {
+            const def = DEFAULT_OUTFITS[person];
+            const out = {};
+            OUTFIT_SLOTS.forEach((slot) => {
+                const v = o && o[slot.key];
+                const okT = v && slot.options.some((op) => op[0] === v.t);
+                const okC = v && /^#[0-9a-f]{6}$/i.test(v.c || '');
+                out[slot.key] = { t: okT ? v.t : def[slot.key].t, c: okC ? v.c.toLowerCase() : def[slot.key].c };
+            });
+            return out;
+        }
+
+        function loadOutfitsLocal() {
+            try {
+                const r = JSON.parse(localStorage.getItem('sq_outfits') || 'null');
+                if (r && typeof r === 'object') {
+                    ['lucas', 'grazi'].forEach((p) => { if (r[p]) state.outfits[p] = sanitizeOutfit(p, r[p]); });
+                }
+            } catch (e) {}
+        }
+
+        function saveOutfitsLocal() {
+            try { localStorage.setItem('sq_outfits', JSON.stringify(state.outfits)); } catch (e) {}
+        }
+
+        // ---- cores ----
+        function hexToRgb(h) {
+            const n = parseInt(h.slice(1), 16);
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+        }
+        function mixColor(h, target, amt) {
+            const a = hexToRgb(h);
+            const b = hexToRgb(target);
+            return rgbToHex(a[0] + (b[0] - a[0]) * amt, a[1] + (b[1] - a[1]) * amt, a[2] + (b[2] - a[2]) * amt);
+        }
+        function luminance(h) {
+            const [r, g, b] = hexToRgb(h);
+            return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        }
+        const shadeOf = (h) => mixColor(h, luminance(h) < 0.2 ? '#000000' : '#1a1020', luminance(h) < 0.2 ? 0.35 : 0.28);
+        const lightOf = (h) => mixColor(h, '#ffffff', luminance(h) < 0.2 ? 0.18 : 0.35);
+        const contrastOf = (h) => (luminance(h) > 0.6 ? mixColor(h, '#000000', 0.45) : mixColor(h, '#ffffff', 0.7));
+
+        // ---- montagem do boneco (grade de cores) ----
+        function buildOutfitGrid(person, outfit) {
+            const base = SPRITE_BASE[person];
+            const tpl = BODY_TEMPLATE[person];
+            const W = base.w;
+            const H = base.h;
+            const skin = SKIN_COLORS[person];
+            const grid = [];      // cor de cada pixel (null = transparente)
+            const piece = [];     // qual peca pintou o pixel (para a sombra)
+            const region = [];    // letra do molde
+            for (let y = 0; y < H; y++) {
+                grid.push([]); piece.push([]); region.push([]);
+                for (let x = 0; x < W; x++) {
+                    const ch = y >= 16 ? tpl.rows[y - 16][x] : 'H';
+                    region[y][x] = ch;
+                    piece[y][x] = null;
+                    let col = null;
+                    if (ch === 'H') {
+                        const pc = base.rows[y][x];
+                        col = pc === '.' ? null : base.pal[PAL_CHARS.indexOf(pc)];
+                    } else if (ch === '#') col = OUTLINE;
+                    else if (ch !== '.') col = skin;
+                    grid[y][x] = col;
+                }
+            }
+            const cx0 = tpl.cx0;
+            const cx1 = tpl.cx1;
+            const mid = (cx0 + cx1) / 2;
+            const put = (x, y, col, p) => {
+                if (y < 0 || y >= H || x < 0 || x >= W) return;
+                grid[y][x] = col;
+                piece[y][x] = p || null;
+            };
+            const each = (letters, fn) => {
+                for (let y = 16; y < H; y++) for (let x = 0; x < W; x++) if (letters.includes(region[y][x])) fn(x, y);
+            };
+            const paint = (letters, col, p, filter) => each(letters, (x, y) => { if (!filter || filter(x, y)) put(x, y, col, p); });
+            const skirt = (col, rowsDown) => {
+                paint('W', col, 'skirt');
+                for (let i = 0; i < rowsDown; i++) {
+                    const y = 23 + i;
+                    for (let x = cx0 - 1; x <= cx1 + 1; x++) put(x, y, col, 'skirt');
+                    put(cx0 - 2, y, OUTLINE);
+                    put(cx1 + 2, y, OUTLINE);
+                }
+            };
+
+            const o = outfit;
+            const top = o.top;
+            const bottom = o.bottom;
+            const isDress = top.t === 'vestido';
+
+            // PARTE DE BAIXO
+            if (!isDress) {
+                const b = bottom.c;
+                if (bottom.t === 'calca') paint('WULK', b, 'bottom');
+                else if (bottom.t === 'bermuda') paint('WUL', b, 'bottom');
+                else if (bottom.t === 'short') paint('WU', b, 'bottom');
+                else if (bottom.t === 'saia') skirt(b, 1);
+                else if (bottom.t === 'saialonga') skirt(b, 2);
+            }
+
+            // PARTE DE CIMA
+            const tc = top.c;
+            if (top.t === 'camiseta') paint('TA', tc, 'top');
+            else if (top.t === 'listrada') {
+                paint('TA', tc, 'top');
+                const stripe = contrastOf(tc);
+                each('TA', (x, y) => { if (y % 2 === 0 && y > 17) put(x, y, stripe, 'top'); });
+            } else if (top.t === 'regata') {
+                paint('T', tc, 'top');
+            } else if (top.t === 'mangalonga') paint('TAa', tc, 'top');
+            else if (top.t === 'moletom') {
+                paint('TAa', tc, 'top');
+                const pocket = shadeOf(tc);
+                for (let x = Math.floor(mid) - 1; x <= Math.ceil(mid) + 1; x++) put(x, 20, pocket, 'top');
+                const cord = contrastOf(tc);
+                put(Math.floor(mid) - 1, 18, cord, 'top');
+                put(Math.ceil(mid) + 1, 18, cord, 'top');
+            } else if (top.t === 'camisa') {
+                paint('TA', tc, 'top');
+                const collar = lightOf(tc);
+                put(cx0 + 2, 17, collar, 'top');
+                put(cx1 - 2, 17, collar, 'top');
+                const btn = shadeOf(tc);
+                for (let y = 18; y <= 21; y += 1) put(Math.floor(mid), y, btn, 'top');
+            } else if (top.t === 'cropped') {
+                paint('TA', tc, 'top', (x, y) => y <= 19);
+            } else if (isDress) {
+                paint('T', tc, 'top');
+                skirt(tc, 2);
+                each('W', (x, y) => put(x, y, tc, 'top'));
+            }
+
+            // JAQUETA (por cima)
+            const j = o.jacket;
+            const sideCols = (x) => x <= cx0 + 2 || x >= cx1 - 2;
+            if (j.t === 'jaqueta' || j.t === 'blazer') {
+                paint('TAa', j.c, 'jacket', (x, y) => region[y][x] !== 'T' || sideCols(x));
+                if (j.t === 'blazer') {
+                    const lap = lightOf(j.c);
+                    put(cx0 + 2, 17, lap, 'jacket'); put(cx0 + 2, 18, lap, 'jacket');
+                    put(cx1 - 2, 17, lap, 'jacket'); put(cx1 - 2, 18, lap, 'jacket');
+                    put(cx0 + 2, 20, shadeOf(j.c), 'jacket');
+                }
+            } else if (j.t === 'colete') {
+                paint('T', j.c, 'jacket', (x) => sideCols(x));
+            } else if (j.t === 'casaco') {
+                paint('TAa', j.c, 'jacket');
+                const q = shadeOf(j.c);
+                each('TAa', (x, y) => { if (y === 19 || y === 21) put(x, y, q, 'jacket'); });
+                for (let y = 17; y <= 21; y++) put(Math.floor(mid), y, q, 'jacket');
+            }
+
+            // CALCADO
+            const s = o.shoes;
+            if (s.t === 'tenis') {
+                paint('F', s.c, 'shoes');
+                put(cx0 - 1, 26, '#f4f4f4', 'shoes');
+                put(cx1 + 1, 26, '#f4f4f4', 'shoes');
+            } else if (s.t === 'sapato') paint('F', s.c, 'shoes');
+            else if (s.t === 'bota') paint('FK', s.c, 'shoes');
+            else if (s.t === 'chinelo') {
+                paint('F', skin, null);
+                put(cx0 + 1, 26, s.c, 'shoes');
+                put(cx1 - 1, 26, s.c, 'shoes');
+            }
+
+            // ACESSORIO (na cabeca)
+            const a = o.acc;
+            const rowSpan = (y) => {
+                let l = -1, r = -1;
+                for (let x = 0; x < W; x++) if (grid[y][x]) { if (l < 0) l = x; r = x; }
+                return [l, r];
+            };
+            if (a.t === 'bone' || a.t === 'touca') {
+                const last = a.t === 'bone' ? 4 : 5;
+                for (let y = 1; y <= last; y++) {
+                    const [l, r] = rowSpan(y);
+                    for (let x = l + 1; x < r; x++) put(x, y, y === 1 ? lightOf(a.c) : a.c, 'acc');
+                }
+                if (a.t === 'bone') {
+                    const [l, r] = rowSpan(5);
+                    for (let x = l + 1; x < r; x++) put(x, 5, shadeOf(a.c), 'acc');
+                    put(Math.floor(W / 2), 1, shadeOf(a.c), 'acc');
+                } else {
+                    const [l, r] = rowSpan(5);
+                    for (let x = l + 1; x < r; x++) put(x, 5, lightOf(a.c), 'acc');
+                }
+            } else if (a.t === 'oculos' || a.t === 'oculosdesol') {
+                const [e1, e2] = tpl.eyes;
+                const y = tpl.eyeY;
+                [e1, e2].forEach((e) => {
+                    // armacao em volta do olho (o olho continua aparecendo)
+                    for (let x = e - 1; x <= e + 1; x++) { put(x, y - 1, a.c, 'acc'); put(x, y + 2, a.c, 'acc'); }
+                    for (let dy = 0; dy <= 1; dy++) { put(e - 1, y + dy, a.c, 'acc'); put(e + 1, y + dy, a.c, 'acc'); }
+                    if (a.t === 'oculosdesol') {
+                        const lens = a.c === OUTLINE || luminance(a.c) < 0.25 ? '#3a3440' : shadeOf(a.c);
+                        put(e, y, lens, 'acc'); put(e, y + 1, lens, 'acc');
+                        put(e - 1, y, lightOf(lens), 'acc');
+                    }
+                });
+                for (let x = e1 + 2; x <= e2 - 2; x++) put(x, y, a.c, 'acc');
+            } else if (a.t === 'laco') {
+                const bx = W - 7;
+                const bow = ['#...#', '#R#R#', '#RKR#', '#R#R#', '#...#'];
+                bow.forEach((row, dy) => [...row].forEach((c, dx) => {
+                    if (c === '.') return;
+                    put(bx + dx, 1 + dy, c === '#' ? OUTLINE : (c === 'K' ? shadeOf(a.c) : a.c), 'acc');
+                }));
+            } else if (a.t === 'tiara') {
+                const [l, r] = rowSpan(3);
+                for (let x = l + 1; x < r; x++) put(x, 3, a.c, 'acc');
+                put(Math.floor(W / 2), 3, lightOf(a.c), 'acc');
+            }
+
+            // SOMBRA: lado direito e barra de baixo de cada peca de roupa
+            const shaded = grid.map((r) => r.slice());
+            for (let y = 16; y < H; y++) {
+                for (let x = 0; x < W; x++) {
+                    const p = piece[y][x];
+                    if (!p || p === 'acc') continue;
+                    const below = y + 1 < H ? piece[y + 1][x] : null;
+                    const right = x + 1 < W ? piece[y][x + 1] : null;
+                    if ((below !== p && y >= 21) || (x > mid && right !== p && grid[y][x + 1] === OUTLINE)) {
+                        shaded[y][x] = shadeOf(grid[y][x]);
+                    }
+                }
+            }
+            return shaded;
+        }
+
+        function outfitSpriteURI(person) {
+            const outfit = state.outfits[person];
+            const key = person + '|' + stableStringify(outfit);
+            if (spriteCache[key]) return spriteCache[key];
+            let uri = person === 'grazi' ? GRAZI_SPRITE_URI : LUCAS_SPRITE_URI;
+            try {
+                const grid = buildOutfitGrid(person, outfit);
+                const base = SPRITE_BASE[person];
+                const canvas = document.createElement('canvas');
+                canvas.width = base.w;
+                canvas.height = base.h;
+                const ctx = canvas.getContext('2d');
+                grid.forEach((row, y) => row.forEach((col, x) => {
+                    if (!col) return;
+                    ctx.fillStyle = col;
+                    ctx.fillRect(x, y, 1, 1);
+                }));
+                uri = canvas.toDataURL('image/png');
+            } catch (e) {
+                // se der erro, usa o boneco original
+            }
+            spriteCache[key] = uri;
+            return uri;
+        }
+
+        // Atualiza todos os bonecos que ja estao na tela, sem redesenhar a pagina
+        function refreshSprites() {
+            ['lucas', 'grazi'].forEach((p) => {
+                const uri = outfitSpriteURI(p);
+                document.querySelectorAll('img[data-sprite="' + p + '"]').forEach((img) => {
+                    if (img.getAttribute('src') !== uri) img.setAttribute('src', uri);
+                });
+            });
+        }
+
+        // ---- salvar / sincronizar ----
+        function queueOutfitSave(person) {
+            outfitRev++;
+            saveOutfitsLocal();
+            refreshSprites();
+            outfitPending[person] = outfitRev;
+            clearTimeout(outfitSaveTimers[person]);
+            outfitSaveTimers[person] = setTimeout(() => {
+                outfitSaveTimers[person] = null;
+                flushOutfit(person, true);
+            }, 900);
+        }
+
+        async function flushOutfit(person, withLog) {
+            const mark = outfitPending[person];
+            if (!mark) return;
+            if (!syncStarted || !roomCode) return;
+            outfitBusy++;
+            try {
+                await dbRequest('outfits/' + person, 'PUT', state.outfits[person]);
+                // so limpa se nada mudou durante o envio
+                if (outfitPending[person] === mark) delete outfitPending[person];
+                if (withLog) logActivity([{ a: 'outfit', x: person }]);
+            } catch (e) {
+                // fica pendente; tenta no proximo ciclo
+            } finally {
+                outfitBusy--;
+            }
+        }
+
+        async function pullOutfits() {
+            if (!syncStarted || !roomCode || outfitBusy > 0) return;
+            const rev = outfitRev;
+            try {
+                for (const p of Object.keys(outfitPending)) {
+                    if (!outfitSaveTimers[p]) await flushOutfit(p, false);
+                }
+                const data = await dbRequest('outfits', 'GET');
+                if (rev !== outfitRev || outfitBusy > 0) return;
+                if (data && typeof data === 'object') {
+                    let changed = false;
+                    ['lucas', 'grazi'].forEach((p) => {
+                        if (outfitPending[p] || !data[p]) return;
+                        const inc = sanitizeOutfit(p, data[p]);
+                        if (stableStringify(inc) !== stableStringify(state.outfits[p])) {
+                            state.outfits[p] = inc;
+                            changed = true;
+                        }
+                    });
+                    if (changed) {
+                        saveOutfitsLocal();
+                        refreshSprites();
+                        if (state.currentScreen === 'roupas') paintWardrobeControls();
+                    }
+                }
+            } catch (e) {
+                // tenta de novo no proximo ciclo
+            }
+        }
+
+        // ---- tela do guarda-roupa ----
+        window.openWardrobe = function (person) {
+            if (person) state.wardrobePerson = person;
+            play8BitSound('portal');
+            navigateTo('roupas');
+        };
+
+        window.selectWardrobePerson = function (person) {
+            state.wardrobePerson = person;
+            play8BitSound('tab');
+            renderApp();
+        };
+
+        window.setOutfitPiece = function (slotKey, type) {
+            const p = state.wardrobePerson;
+            const o = state.outfits[p];
+            if (o[slotKey].t === type) return;
+            o[slotKey].t = type;
+            if (slotKey === 'top' && type === 'vestido') showToast('Vestido substitui a parte de baixo 👗', 'info');
+            play8BitSound('heart');
+            queueOutfitSave(p);
+            paintWardrobeControls();
+        };
+
+        window.setOutfitColor = function (slotKey, color) {
+            if (!/^#[0-9a-f]{6}$/i.test(color || '')) return;
+            const p = state.wardrobePerson;
+            state.outfits[p][slotKey].c = color.toLowerCase();
+            queueOutfitSave(p);
+            paintWardrobeControls();
+        };
+
+        window.resetOutfit = function () {
+            const p = state.wardrobePerson;
+            document.getElementById('modal-emoji').textContent = '👕';
+            document.getElementById('modal-title').textContent = 'ROUPA ORIGINAL?';
+            document.getElementById('modal-message').textContent = `Voltar ${chatName(p)} para a roupa original?`;
+            const btn = document.getElementById('modal-confirm-btn');
+            btn.textContent = 'SIM, VOLTAR';
+            btn.onclick = () => {
+                closeModal();
+                state.outfits[p] = deepClone(DEFAULT_OUTFITS[p]);
+                play8BitSound('save');
+                queueOutfitSave(p);
+                paintWardrobeControls();
+            };
+            document.getElementById('custom-modal').classList.remove('hidden');
+        };
+
+        window.randomOutfit = function () {
+            const p = state.wardrobePerson;
+            const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+            const o = {};
+            OUTFIT_SLOTS.forEach((slot) => {
+                let opts = slot.options.map((op) => op[0]);
+                if (slot.key === 'top') opts = opts.filter((t) => t !== 'vestido' || Math.random() < 0.3);
+                if (slot.key === 'acc' || slot.key === 'jacket') opts = Math.random() < 0.5 ? [opts[0]] : opts;
+                o[slot.key] = { t: pick(opts), c: pick(OUTFIT_COLORS) };
+            });
+            state.outfits[p] = sanitizeOutfit(p, o);
+            play8BitSound('portal');
+            queueOutfitSave(p);
+            paintWardrobeControls();
+        };
+
+        function wardrobeSlotHTML(slot) {
+            const p = state.wardrobePerson;
+            const cur = state.outfits[p][slot.key];
+            const off = (slot.key === 'jacket' && cur.t === 'nenhuma') || (slot.key === 'acc' && cur.t === 'nenhum') ||
+                (slot.key === 'bottom' && state.outfits[p].top.t === 'vestido');
+            const chips = slot.options.map(([id, name]) => {
+                const on = cur.t === id;
+                return `<button type="button" onclick="setOutfitPiece('${slot.key}','${id}')"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border-2 border-[#3b324a] ${on ? 'bg-[#fef9c3] -translate-y-0.5 shadow-[0_2px_0_#3b324a]' : 'bg-white opacity-80'}">${name}</button>`;
+            }).join('');
+            const swatches = OUTFIT_COLORS.map((c) => {
+                const on = cur.c === c;
+                return `<button type="button" onclick="setOutfitColor('${slot.key}','${c}')" aria-label="Cor ${c}"
+                    class="w-7 h-7 rounded-md border-2 ${on ? 'border-[#3b324a] ring-2 ring-[#f43f5e] ring-offset-1' : 'border-[#3b324a]/40'}" style="background:${c}"></button>`;
+            }).join('');
+            return `
+                <div class="bg-white rounded-2xl pixel-box p-3 ${off ? 'opacity-90' : ''}">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="font-pixel-title text-[9px] text-[#3b324a]">${slot.icon} ${slot.label}</div>
+                        ${slot.key === 'bottom' && state.outfits[p].top.t === 'vestido' ? '<span class="text-[10px] font-bold text-[#645878]">vestido já cobre</span>' : ''}
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mb-2.5">${chips}</div>
+                    <div class="${off ? 'hidden' : ''}">
+                        <div class="flex flex-wrap gap-1.5 items-center">
+                            ${swatches}
+                            <label class="w-7 h-7 rounded-md border-2 border-[#3b324a] flex items-center justify-center text-xs cursor-pointer relative overflow-hidden"
+                                style="background:conic-gradient(#ef4444,#facc15,#22c55e,#38bdf8,#a855f7,#ef4444)" title="Outra cor">
+                                <span class="bg-white/90 rounded px-0.5 leading-none text-[10px] font-bold">+</span>
+                                <input type="color" value="${cur.c}" onchange="setOutfitColor('${slot.key}', this.value)"
+                                    class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+                            </label>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function paintWardrobeControls() {
+            const box = document.getElementById('wardrobe-slots');
+            if (box) box.innerHTML = OUTFIT_SLOTS.map(wardrobeSlotHTML).join('');
+            refreshSprites();
+        }
+
+        function renderWardrobeScreen(container) {
+            const p = state.wardrobePerson;
+            const personBtn = (who) => {
+                const on = p === who;
+                const bg = who === 'lucas' ? 'bg-[#e0f2fe]' : 'bg-[#ffe4e6]';
+                return `<button type="button" onclick="selectWardrobePerson('${who}')"
+                    class="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl ${bg} pixel-btn-sm ${on ? '' : 'opacity-50'}">
+                    ${chatSprite(who, 30)}<span class="font-pixel-title text-[9px] text-[#3b324a]">${chatName(who).toUpperCase()}</span></button>`;
+            };
+            const W = SPRITE_BASE[p].w;
+            container.innerHTML = `
+                <div class="p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <button type="button" onclick="navigateTo('mapa')" class="px-3 py-1.5 rounded-xl bg-white pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">◀ VOLTAR</button>
+                        <h2 class="font-pixel-title text-[10px] text-[#3b324a]">👕 GUARDA-ROUPA</h2>
+                    </div>
+                    <div class="flex gap-2">${personBtn('lucas')}${personBtn('grazi')}</div>
+                    <div class="rounded-2xl pixel-box p-3 flex items-center gap-3 ${p === 'lucas' ? 'bg-gradient-to-b from-[#e0f2fe] to-white' : 'bg-gradient-to-b from-[#ffe4e6] to-white'}">
+                        <div class="w-[124px] h-[156px] shrink-0 bg-white/70 rounded-xl border-2 border-dashed border-[#3b324a]/30 flex items-end justify-center pb-1">
+                            ${spriteImg(outfitSpriteURI(p), chatName(p), Math.round(W * 5), 140, p)}
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <p class="text-[11px] font-medium text-[#5a4e6e] leading-snug">Escolha as peças e as cores. Salva sozinho e aparece no celular dos dois.</p>
+                            <button type="button" onclick="randomOutfit()" class="w-full py-2 rounded-xl bg-[#fef9c3] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">🎲 SORTEAR LOOK</button>
+                            <button type="button" onclick="resetOutfit()" class="w-full py-2 rounded-xl bg-[#f3e8ff] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">↺ ROUPA ORIGINAL</button>
+                        </div>
+                    </div>
+                    <div id="wardrobe-slots" class="space-y-3">${OUTFIT_SLOTS.map(wardrobeSlotHTML).join('')}</div>
+                </div>`;
+        }
+
+        // =========================================================
         // 10. INITIALIZE APP
         // =========================================================
         function initApp() {
             injectLoveRangeStyle();
             loadChatPrefs();
             loadMoodLocal();
+            loadOutfitsLocal();
             state.shoppings = loadShoppingsFromStorage();
             if (state.shoppings.length > 0) {
                 state.selectedMallId = state.shoppings[0].id;
