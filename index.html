@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Shopping Quest: Lucas & Grazi</title>
+    <!-- Icone do navegador, da tela de inicio e miniatura do link -->
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#e0f2fe">
+    <meta property="og:title" content="Shopping Quest: Lucas &amp; Grazi">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://offmuniz.github.io/shopping-quest/">
+    <meta property="og:image" content="https://offmuniz.github.io/shopping-quest/icon-576.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Press Start 2P & Pixelify Sans -->
@@ -780,6 +789,7 @@
             pullMood();
             pullOutfits();
             pullChat(true);
+            refreshPush();
             setInterval(() => { if (!document.hidden) { pullChanges(false); pullMood(); pullOutfits(); } }, SYNC_INTERVAL_MS);
             setInterval(() => { if (!document.hidden) pullChat(false); }, 2500);
             document.addEventListener('visibilitychange', () => {
@@ -1389,6 +1399,8 @@
                 renderHistoryScreen(container);
             } else if (state.currentScreen === 'roupas') {
                 renderWardrobeScreen(container);
+            } else if (state.currentScreen === 'avisos') {
+                renderNoticeScreen(container);
             } else if (state.currentScreen === 'lista') {
                 renderListScreen(container);
             } else if (state.currentScreen === 'novo') {
@@ -2510,6 +2522,7 @@
                 state.currentScreen !== 'chat' &&
                 state.currentScreen !== 'historico' &&
                 state.currentScreen !== 'roupas' &&
+                state.currentScreen !== 'avisos' &&
                 !typing &&
                 Date.now() - lastSliderTouch > 2500;
         }
@@ -2980,6 +2993,7 @@
                 chat.messages = chat.messages.filter((m) => (seen.has(m.key) ? false : (seen.add(m.key), true)));
                 play8BitSound('heart');
                 logActivity([{ a: 'chat', x: tmp.who }]);
+                sendNotice('mensagem', tmp.who);
                 markChatSeen(tmp.key);
                 paintChat(true);
             } catch (e) {
@@ -3092,6 +3106,8 @@
                     </div>
                     <button type="button" onclick="openWardrobe()"
                         class="w-full mt-2.5 py-2 rounded-xl bg-white pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">👕 TROCAR ROUPAS</button>
+                    ${PUSH_URL ? `<button type="button" onclick="navigateTo('avisos')"
+                        class="w-full mt-2 py-2 rounded-xl bg-white pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">🔔 AVISOS NO CELULAR</button>` : ''}
                 </div>`;
         }
 
@@ -3178,6 +3194,7 @@
                 moodBusy++;
                 try {
                     await dbRequest('mood/' + person, 'PUT', val);
+                    sendNotice('humor', person);
                 } catch (e) {
                     moodPending[person] = val;
                 } finally {
@@ -3200,6 +3217,7 @@
                 for (const p of Object.keys(moodPending)) {
                     await dbRequest('mood/' + p, 'PUT', moodPending[p]);
                     delete moodPending[p];
+                    sendNotice('humor', p);
                 }
                 const data = await dbRequest('mood', 'GET');
                 if (rev !== moodRev || moodBusy > 0) return;
@@ -4053,6 +4071,7 @@
                 await dbRequest('outfits/' + person, 'PUT', state.outfits[person]);
                 // so limpa se nada mudou durante o envio
                 if (outfitPending[person] === mark) delete outfitPending[person];
+                queueOutfitNotice(person);
                 if (withLog) logActivity([{ a: 'outfit', x: person }]);
             } catch (e) {
                 // fica pendente; tenta no proximo ciclo
@@ -4226,6 +4245,164 @@
                         </div>
                     </div>
                     <div id="wardrobe-slots" class="space-y-3">${OUTFIT_SLOTS.map(wardrobeSlotHTML).join('')}</div>
+                </div>`;
+        }
+
+        // =========================================================
+        // 15. AVISOS NO CELULAR (notificacoes do proprio site - Web Push)
+        // =========================================================
+        // O site avisa o servidor (Cloudflare Worker), que manda a notificacao para
+        // todos os aparelhos inscritos em rooms/<codigo>/push/<aparelho>.
+        // O texto do chat e o emoji nunca vao no aviso. Chave publica: nao e segredo.
+        const PUSH_URL = '';   // endereco do Worker; vazio = avisos desligados
+        const PUSH_PUBLIC_KEY = 'BMr3EIitMYFbjAiOhCx4tHhYh4snaaIyLHhjj1tzC5RzooG_lp-z6BDzy1F5IlDRCWhW9ceIRi77jDTJK7RRO10';
+        const OUTFIT_NOTICE_MS = 20000;   // espera terminar de montar o look
+        const outfitNoticeTimers = {};
+
+        async function sendNotice(tipo, quem, retry = true) {
+            if (!PUSH_URL || !roomCode) return null;
+            try {
+                const res = await fetch(PUSH_URL, {
+                    method: 'POST',
+                    keepalive: true,      // termina o envio mesmo se a pagina fechar
+                    body: JSON.stringify({ room: roomCode, tipo, quem, aparelho: getDeviceId() })
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return await res.json();
+            } catch (e) {
+                if (retry) setTimeout(() => sendNotice(tipo, quem, false), 6000);
+                return null;
+            }
+        }
+
+        function fireOutfitNotice(person) {
+            clearTimeout(outfitNoticeTimers[person]);
+            delete outfitNoticeTimers[person];
+            sendNotice('roupa', person);
+        }
+
+        // Varios toques seguidos viram um aviso so
+        function queueOutfitNotice(person) {
+            clearTimeout(outfitNoticeTimers[person]);
+            if (document.hidden) { fireOutfitNotice(person); return; }
+            outfitNoticeTimers[person] = setTimeout(() => fireOutfitNotice(person), OUTFIT_NOTICE_MS);
+        }
+
+        // Saiu do app antes dos 20 s: salva a roupa e avisa agora
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) return;
+            ['lucas', 'grazi'].forEach((p) => {
+                if (outfitSaveTimers[p]) {
+                    clearTimeout(outfitSaveTimers[p]);
+                    outfitSaveTimers[p] = null;
+                    flushOutfit(p, true);     // ao salvar, o aviso sai na hora
+                } else if (outfitNoticeTimers[p]) {
+                    fireOutfitNotice(p);
+                }
+            });
+        });
+
+        const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+        function pushKeyBytes() {
+            const s = PUSH_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/');
+            return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+        }
+
+        async function savePushSubscription(sub) {
+            const j = sub.toJSON();
+            await dbRequest('push/' + getDeviceId(), 'PUT', {
+                endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, dn: getDeviceName()
+            });
+        }
+
+        async function currentPushSubscription() {
+            if (!pushSupported() || Notification.permission !== 'granted') return null;
+            const reg = await navigator.serviceWorker.getRegistration();
+            return reg ? reg.pushManager.getSubscription() : null;
+        }
+
+        // O navegador pode trocar o endereco da inscricao: regrava ao abrir o app
+        async function refreshPush() {
+            if (!PUSH_URL || !roomCode) return;
+            try {
+                const sub = await currentPushSubscription();
+                if (sub) await savePushSubscription(sub);
+            } catch (e) {}
+        }
+
+        window.enablePush = async function () {
+            try {
+                // o pedido de permissao precisa vir direto do toque
+                const perm = await Notification.requestPermission();
+                if (perm !== 'granted') {
+                    showToast('Permissão negada. Libere as notificações nos ajustes do celular.', 'warn');
+                    return;
+                }
+                await navigator.serviceWorker.register('sw.js');
+                const reg = await navigator.serviceWorker.ready;
+                const sub = (await reg.pushManager.getSubscription()) ||
+                    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes() }));
+                await savePushSubscription(sub);
+                play8BitSound('save');
+                showToast('Avisos ligados neste celular! 🔔', 'success');
+            } catch (e) {
+                showToast('Não deu para ligar os avisos. Tente de novo.', 'warn');
+            }
+            if (state.currentScreen === 'avisos') renderApp();
+        };
+
+        window.disablePush = async function () {
+            try {
+                const sub = await currentPushSubscription();
+                if (sub) await sub.unsubscribe();
+                await dbRequest('push/' + getDeviceId(), 'DELETE');
+                showToast('Avisos desligados neste celular.', 'info');
+            } catch (e) {
+                showToast('Não deu para desligar. Tente de novo.', 'warn');
+            }
+            if (state.currentScreen === 'avisos') renderApp();
+        };
+
+        window.testNotice = async function () {
+            const r = await sendNotice('teste', null, false);
+            if (r && r.enviados > 0) showToast('Teste enviado! Veja a notificação.', 'success');
+            else showToast('O teste não saiu. Desligue e ligue os avisos de novo.', 'warn');
+        };
+
+        async function renderNoticeScreen(container) {
+            const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+            const btn = 'w-full py-2.5 rounded-xl pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]';
+            const card = (html) => `<div class="bg-white rounded-2xl pixel-box p-3 text-sm font-medium text-[#3b324a] space-y-2">${html}</div>`;
+            let body;
+            if (!pushSupported()) {
+                body = isIOS
+                    ? card(`<p class="font-bold">No iPhone, primeiro coloque o app na Tela de Início:</p>
+                        <p>1. No Safari, toque em <b>Compartilhar</b> (quadrado com a seta para cima).</p>
+                        <p>2. Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</p>
+                        <p>3. Abra o Shopping Quest pelo ícone novo, digite o código do casal e volte nesta tela.</p>
+                        <p class="text-[11px] text-[#645878]">Precisa do iOS 16.4 ou mais novo.</p>`)
+                    : card('<p>Este navegador não aceita notificações. No Android, abra o site pelo Chrome.</p>');
+            } else {
+                let on = false;
+                try { on = !!(await currentPushSubscription()); } catch (e) {}
+                if (state.currentScreen !== 'avisos') return;
+                body = on
+                    ? card(`<p class="font-bold">🟢 Avisos ligados neste celular</p>
+                        <button type="button" onclick="testNotice()" class="${btn} bg-[#dcfce7]">ENVIAR TESTE</button>
+                        <button type="button" onclick="disablePush()" class="${btn} bg-[#f3e8ff]">DESLIGAR AVISOS</button>`)
+                    : card(`<p>Toque no botão e depois em <b>Permitir</b>. Faça isso uma vez em cada celular.</p>
+                        <button type="button" onclick="enablePush()" class="${btn} bg-[#dcfce7]">🔔 LIGAR AVISOS</button>`);
+            }
+            container.innerHTML = `
+                <div class="p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <button type="button" onclick="navigateTo('mapa')" class="px-3 py-1.5 rounded-xl bg-white pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">◀ VOLTAR</button>
+                        <h2 class="font-pixel-title text-[10px] text-[#3b324a]">🔔 AVISOS</h2>
+                    </div>
+                    <p class="text-sm font-medium text-[#5a4e6e] leading-snug">Receba uma notificação quando um de vocês trocar de roupa, mandar mensagem ou mudar o humor.</p>
+                    ${body}
+                    <p class="text-[11px] text-[#645878] leading-snug">O aviso diz só quem fez o quê. O texto das mensagens não aparece nele.</p>
                 </div>`;
         }
 
