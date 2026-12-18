@@ -4254,8 +4254,8 @@
         // O site avisa o servidor (Cloudflare Worker), que manda a notificacao para
         // todos os aparelhos inscritos em rooms/<codigo>/push/<aparelho>.
         // O texto do chat e o emoji nunca vao no aviso. Chave publica: nao e segredo.
-        const PUSH_URL = '';   // endereco do Worker; vazio = avisos desligados
-        const PUSH_PUBLIC_KEY = 'BMr3EIitMYFbjAiOhCx4tHhYh4snaaIyLHhjj1tzC5RzooG_lp-z6BDzy1F5IlDRCWhW9ceIRi77jDTJK7RRO10';
+        const PUSH_URL = 'https://shopping-quest-avisos.shopping-quest.workers.dev';   // servidor de avisos (Cloudflare Worker)
+        const PUSH_PUBLIC_KEY = 'BG9Z_jgOkv1FbwvtrYVPFK2S28xhGp5W7iFTPa6CDFC7VtJyJdCjTNgZazbhZdxUER-89ojqyrvIVCIFrFnTRig';
         const OUTFIT_NOTICE_MS = 20000;   // espera terminar de montar o look
         const outfitNoticeTimers = {};
 
