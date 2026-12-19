@@ -9,6 +9,10 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#e0f2fe">
+    <script>
+        // So no iPhone/iPad, aberto pelo icone da Tela de Inicio (Android nao entra aqui)
+        if (window.navigator.standalone === true) document.documentElement.classList.add('ios-app');
+    </script>
     <meta property="og:title" content="Shopping Quest: Lucas &amp; Grazi">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://offmuniz.github.io/shopping-quest/">
@@ -84,6 +88,26 @@
                 border: none;
                 box-shadow: none;
             }
+        }
+
+        /* iOS 26+: o sistema borra o topo do app, a menos que exista um elemento fixo,
+           de largura total e cor solida encostado no topo. O cabecalho cumpre esse papel. */
+        .ios-app #app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 62px;
+            background: #e0f2fe;
+        }
+        .ios-app #app-shell { padding-top: 62px; }
+        @media (max-width: 639px) {
+            .ios-app #app-shell { max-width: none; }
+        }
+
+        /* Celular estreito: so a bolinha do status, para caberem os 3 botoes */
+        @media (max-width: 419px) {
+            #sync-status { width: 1.35em; overflow: hidden; white-space: nowrap; }
         }
 
         .pixel-btn {
@@ -214,7 +238,7 @@
     <div id="app-shell" class="w-full max-w-[440px] min-h-screen sm:min-h-[820px] sm:max-h-[880px] bg-[#fdfbf7] sm:rounded-3xl pixel-frame flex flex-col relative overflow-hidden">
 
         <!-- TOP RETRO CONSOLE HEADER WITH LUCAS & GRAZI SPRITES -->
-        <header class="bg-gradient-to-r from-[#e0f2fe] via-[#fdfbf7] to-[#ffe4e6] border-b-[3px] border-[#3b324a] px-3 py-2 flex items-center justify-between shrink-0 z-20">
+        <header id="app-header" class="bg-gradient-to-r from-[#e0f2fe] via-[#fdfbf7] to-[#ffe4e6] border-b-[3px] border-[#3b324a] px-3 py-2 flex items-center justify-between shrink-0 z-20">
             <div class="flex items-center gap-2 cursor-pointer min-w-0" onclick="navigateTo('mapa')">
                 <!-- Mini Couple Avatar Frame -->
                 <div class="flex items-end bg-white/90 rounded-xl pixel-box-sm px-1.5 pt-1 pb-0.5 shrink-0">
@@ -240,6 +264,10 @@
             <button id="chat-btn" onclick="toggleChatScreen()" title="Chat do casal" aria-label="Chat do casal" class="relative w-9 h-9 rounded-xl bg-[#e0f2fe] pixel-btn-sm flex items-center justify-center text-[#3b324a] shrink-0">
                 <span class="text-base">💬</span>
                 <span id="chat-badge" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#f43f5e] border-2 border-[#3b324a]"></span>
+            </button>
+            <!-- Avisos (notificacoes) -->
+            <button id="notice-btn" onclick="navigateTo(state.currentScreen === 'avisos' ? 'mapa' : 'avisos')" title="Avisos no celular" aria-label="Avisos no celular" class="w-9 h-9 rounded-xl bg-[#ffe4e6] pixel-btn-sm flex items-center justify-center text-[#3b324a] shrink-0">
+                <span class="text-base">🔔</span>
             </button>
             <!-- Sound Toggle Button -->
             <button id="sound-toggle-btn" onclick="toggleSound()" title="Som 8-bit" class="w-9 h-9 rounded-xl bg-[#fef9c3] pixel-btn-sm flex items-center justify-center text-[#3b324a] shrink-0" aria-label="Alternar som 8-bit">
@@ -1415,12 +1443,6 @@
         // ---------------------------------------------------------
         function renderMapScreen(container) {
             const totalMalls = state.shoppings.length;
-            let coupleAvg = '0.0';
-            if (totalMalls > 0) {
-                const sumAll = state.shoppings.reduce((acc, m) => acc + calculateScores(m).overallAvg, 0);
-                coupleAvg = (sumAll / totalMalls).toFixed(1);
-            }
-
             // Filter shoppings shown below the map based on active tab & selected zone
             let filteredMalls = [];
             let filterLabel = '';
@@ -1443,6 +1465,11 @@
                     filterLabel = 'Todo o Brasil';
                 }
             }
+
+            // Media do casal: so dos shoppings da regiao escolhida (0.0 se nao houver nenhum)
+            const coupleAvg = (filteredMalls.length
+                ? filteredMalls.reduce((acc, m) => acc + calculateScores(m).overallAvg, 0) / filteredMalls.length
+                : 0).toFixed(1);
 
             // Sort filtered list by score descending
             filteredMalls.sort((a, b) => calculateScores(b).overallAvg - calculateScores(a).overallAvg);
@@ -3106,8 +3133,6 @@
                     </div>
                     <button type="button" onclick="openWardrobe()"
                         class="w-full mt-2.5 py-2 rounded-xl bg-white pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">👕 TROCAR ROUPAS</button>
-                    ${PUSH_URL ? `<button type="button" onclick="navigateTo('avisos')"
-                        class="w-full mt-2 py-2 rounded-xl bg-white pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">🔔 AVISOS NO CELULAR</button>` : ''}
                 </div>`;
         }
 
@@ -4302,6 +4327,26 @@
             });
         });
 
+        // Android: instalado como app, a notificacao sai com nome e icone do Shopping Quest
+        let installPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            installPrompt = e;
+            if (state.currentScreen === 'avisos') renderApp();
+        });
+        window.addEventListener('appinstalled', () => {
+            installPrompt = null;
+            if (state.currentScreen === 'avisos') renderApp();
+        });
+
+        window.installApp = async function () {
+            if (!installPrompt) return;
+            const p = installPrompt;
+            installPrompt = null;
+            await p.prompt();
+            renderApp();
+        };
+
         const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
         function pushKeyBytes() {
@@ -4393,6 +4438,13 @@
                         <button type="button" onclick="disablePush()" class="${btn} bg-[#f3e8ff]">DESLIGAR AVISOS</button>`)
                     : card(`<p>Toque no botão e depois em <b>Permitir</b>. Faça isso uma vez em cada celular.</p>
                         <button type="button" onclick="enablePush()" class="${btn} bg-[#dcfce7]">🔔 LIGAR AVISOS</button>`);
+            }
+            if (/Android/i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches) {
+                body += card(`<p class="font-bold">✨ Deixe a notificação mais bonita</p>
+                    <p>Instale o Shopping Quest como app. O aviso passa a sair com o nome e o ícone dele, sem o endereço do site.</p>` +
+                    (installPrompt
+                        ? `<button type="button" onclick="installApp()" class="${btn} bg-[#fef9c3]">INSTALAR O APP</button>`
+                        : '<p>No Chrome, toque nos <b>três pontinhos</b> → <b>Adicionar à tela inicial</b> → <b>Instalar</b>. Depois abra pelo ícone novo.</p>'));
             }
             container.innerHTML = `
                 <div class="p-3.5 space-y-3">

@@ -5,10 +5,24 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
     let d = {};
     try { d = e.data.json(); } catch (err) {}
-    e.waitUntil(self.registration.showNotification(d.title || 'Shopping Quest', {
-        body: d.body || 'Tem novidade no app!',
-        icon: 'icon-192.png'
-    }));
+    const text = d.body || 'Tem novidade no app!';
+    let title = d.title || 'Shopping Quest';
+    let options = { body: text, icon: 'icon-192.png' };
+
+    // Android: o aviso vira o titulo, com o rosto de quem fez e um coracao na barra.
+    // O iPhone continua igual (o iOS ja mostra nome e icone do app).
+    if (/Android/i.test(self.navigator.userAgent)) {
+        const who = text.startsWith('Grazi') ? 'grazi' : (text.startsWith('Lucas') ? 'lucas' : null);
+        title = text;
+        options = {
+            body: 'Toque para ver',
+            icon: who ? `aviso-${who}.png` : 'icon-192.png',
+            badge: 'badge.png',
+            tag: text,          // avisos iguais se juntam em um so...
+            renotify: true      // ...mas tocam de novo
+        };
+    }
+    e.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener('notificationclick', (e) => {
