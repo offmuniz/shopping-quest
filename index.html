@@ -105,6 +105,12 @@
             .ios-app #app-shell { max-width: none; }
         }
 
+        /* Celular (Android tambem): topo de cor unica, que emenda com a barra de status (theme-color) */
+        @media (max-width: 639px) {
+            #app-header { height: 62px; background: #e0f2fe; }
+            #app-shell { max-width: none; }
+        }
+
         /* Celular estreito: so a bolinha do status, para caberem os 3 botoes */
         @media (max-width: 419px) {
             #sync-status { width: 1.35em; overflow: hidden; white-space: nowrap; }
