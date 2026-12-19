@@ -817,6 +817,9 @@
                 await pullChanges(true);
             } catch (e) {
                 setSyncStatus('err');
+                // Abriu sem conexao: compara com a copia deste aparelho, para enviar SO o que
+                // for editado agora e nunca a lista antiga por cima da mais nova.
+                lastRemote = listToMap(state.shoppings);
                 syncStarted = true;   // tenta de novo no proximo ciclo
             }
             maybeLogOpen();
