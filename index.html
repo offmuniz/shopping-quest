@@ -3786,8 +3786,109 @@
             }
         };
 
+        // Penteados da Grazi (linhas 0 a 20), nos mesmos tons do cabelo original.
+        // _ = mantem o desenho original, # contorno, h/l/d cabelo (medio/claro/escuro), s/e pele, E elastico
+        const HAIR_TONES = { h: '#da9e48', l: '#e7af6b', d: '#bd8532', s: '#f2cbae', e: '#ecba86' };
+        const HAIR_STYLES = {
+            enrolado: [
+                '______________________',
+                '______________________',
+                '______________________',
+                '______________________',
+                '______________________',
+                '______________________',
+                '______________________',
+                '______________________',
+                '.#hlhh__________hhlh#.',
+                '#hlhhd__________dhhlh#',
+                '#lhhd____________dhhl#',
+                '.#hhd____________dhh#.',
+                '.#hhld__________dlhh#.',
+                '#hhlhd__________dhlhh#',
+                '#hlhd____________dhlh#',
+                '.#hhd____________dhh#.',
+                '#hhhd____________dhhh#',
+                '#hlh..............hlh#',
+                '#hh................hh#',
+                '#d..................d#',
+                '.#..................#.'
+            ],
+            cacheado: [
+                '.....###.####.###.....',
+                '...##hhd#hhdl#hdl##...',
+                '..#hhddhhddhhddhhdd#..',
+                '.#hlhdhlhdhlhdhlhdhl#.',
+                '.#lhhdlhhdlhhdlhhdlh#.',
+                '#hhddhhddhhddhhddhhdd#',
+                '#lhdhlhdhlhdhlhdhlhdh#',
+                '#hhdlhhdlhhdlhhdlhhdl#',
+                '.#dhhddhhddhhddhhddh#.',
+                '#dhlhdhlhdsshdhlhdhlh#',
+                '#dlhhdlsssssssshhdlhh#',
+                '#hhdd____________hhdd#',
+                '.#hdh____________lhd#.',
+                '#hhdl____________hhdl#',
+                '#ddhh____________ddhh#',
+                '#dhlhd__________hdhlh#',
+                '#dlhh____________dlhh#',
+                '#hhd..............hdd#',
+                '#lh................dh#',
+                '#h..................l#',
+                '.#..................#.'
+            ],
+            coque: [
+                '.......########.......',
+                '......#hlhhhhlh#......',
+                '.....#hlhhddhhlh#.....',
+                '.....#hhddhhddhh#.....',
+                '......##EEEEEE##......',
+                '....##hhlhhhhlhh##....',
+                '...#hhlhhhhhhhhlhh#...',
+                '..#hhlhhhhhhhhhhlhh#..',
+                '..#hhhhddddddddhhhh#..',
+                '..#hhddssssssssddhh#..',
+                '..#hdssssssssssssdh#..',
+                '..#se____________es#..',
+                '..#se____________es#..',
+                '...#s____________s#...',
+                '...#s____________s#...',
+                '....#____________#....',
+                '.....____________.....',
+                '......................',
+                '......................',
+                '......................',
+                '......................'
+            ],
+            rabo: [
+                '.......#######........',
+                '.....##hhhhhhh###.....',
+                '....#hhlhhhhhhhEE###..',
+                '...#hhlhhhhhhhhhEElhh#',
+                '...#hlhhhhhhhhhhEEhhh#',
+                '..#hhlhhhhhhhhhhh#lhh#',
+                '..#hlhhhhhhhhhhhhh#hh#',
+                '..#hhhhhhhhhhhhhhh#lh#',
+                '..#hhhhddddddddhhh#hh#',
+                '..#hhddssssssssddh#hh#',
+                '..#hdssssssssssssd#hd#',
+                '..#se____________e#hh#',
+                '..#se____________e#lh#',
+                '...#s____________#lhh#',
+                '...#s____________#hhd#',
+                '....#____________#hhd#',
+                '.....____________#lhh#',
+                '..................hhd#',
+                '...................hd#',
+                '....................h#',
+                '....................#.'
+            ]
+        };
+
         // Opcao = [id, nome, pessoa]: com pessoa, so aparece para ela
         const OUTFIT_SLOTS = [
+            { key: 'hair', only: 'grazi', label: 'CABELO', icon: '💇‍♀️', options: [
+                ['liso', 'Liso'], ['enrolado', 'Enrolado'], ['cacheado', 'Cacheado'], ['coque', 'Coque'], ['rabo', 'Rabo de cavalo']
+            ] },
             { key: 'top', label: 'PARTE DE CIMA', icon: '👕', options: [
                 ['camiseta', 'Camiseta'], ['listrada', 'Listrada'], ['regata', 'Regata'], ['mangalonga', 'Manga longa'],
                 ['moletom', 'Moletom'], ['camisa', 'Camisa'], ['cropped', 'Cropped'], ['vestido', 'Vestido'],
@@ -3809,7 +3910,8 @@
         ];
 
         const slotOptions = (slot, person) => slot.options.filter((op) => !op[2] || op[2] === person);
-        const NO_COLOR = ['nenhuma', 'nenhum', 'semcamisa', 'descalco'];   // sem peca, sem cor
+        const slotsFor = (person) => OUTFIT_SLOTS.filter((slot) => !slot.only || slot.only === person);
+        const NO_COLOR = ['nenhuma', 'nenhum', 'semcamisa', 'descalco', 'liso', 'enrolado', 'cacheado'];   // sem peca, sem cor
 
         const OUTFIT_COLORS = [
             '#26262c', '#f4f4f4', '#9ca3af', '#ef4444', '#f97316', '#facc15', '#22c55e', '#166534', '#5eead4',
@@ -3822,6 +3924,7 @@
                 bottom: { t: 'calca', c: '#1e1e24' }, shoes: { t: 'sapato', c: '#1a1714' }, acc: { t: 'nenhum', c: '#ef4444' }
             },
             grazi: {
+                hair: { t: 'liso', c: '#f472b6' },   // a cor e a do elastico
                 top: { t: 'camiseta', c: '#f4f4f4' }, jacket: { t: 'jaqueta', c: '#4a7fb0' },
                 bottom: { t: 'calca', c: '#1f2f55' }, shoes: { t: 'sapato', c: '#b9a3e3' }, acc: { t: 'nenhum', c: '#f472b6' }
             }
@@ -3838,7 +3941,7 @@
         function sanitizeOutfit(person, o) {
             const def = DEFAULT_OUTFITS[person];
             const out = {};
-            OUTFIT_SLOTS.forEach((slot) => {
+            slotsFor(person).forEach((slot) => {
                 const v = o && o[slot.key];
                 const okT = v && slotOptions(slot, person).some((op) => op[0] === v.t);
                 const okC = v && /^#[0-9a-f]{6}$/i.test(v.c || '');
@@ -3929,6 +4032,22 @@
             };
 
             const o = outfit;
+
+            // CABELO (antes da roupa; nunca cobre o corpo)
+            const hairType = o.hair ? o.hair.t : 'liso';
+            const style = person === 'grazi' ? HAIR_STYLES[hairType] : null;
+            const hat = o.acc.t === 'bone' || o.acc.t === 'touca';
+            if (style) {
+                style.forEach((row, y) => [...row].forEach((c, x) => {
+                    if (c === '_' || (region[y][x] !== 'H' && region[y][x] !== '.') || (hat && y <= 5)) return;
+                    grid[y][x] = c === '.' ? null : (c === '#' ? OUTLINE : (c === 'E' ? o.hair.c : HAIR_TONES[c]));
+                }));
+                if (hat && hairType === 'rabo') {   // com bone/touca o rabo sai por baixo
+                    grid[5][20] = OUTLINE;
+                    grid[6][19] = grid[6][20] = o.hair.c;
+                }
+            }
+
             const top = o.top;
             const bottom = o.bottom;
             const isDress = top.t === 'vestido';
@@ -4058,15 +4177,18 @@
                 for (let x = e1 + 2; x <= e2 - 2; x++) put(x, y, a.c, 'acc');
             } else if (a.t === 'laco') {
                 const bx = W - 7;
+                const by = hairType === 'coque' ? 4 : 1;
                 const bow = ['#...#', '#R#R#', '#RKR#', '#R#R#', '#...#'];
                 bow.forEach((row, dy) => [...row].forEach((c, dx) => {
                     if (c === '.') return;
-                    put(bx + dx, 1 + dy, c === '#' ? OUTLINE : (c === 'K' ? shadeOf(a.c) : a.c), 'acc');
+                    put(bx + dx, by + dy, c === '#' ? OUTLINE : (c === 'K' ? shadeOf(a.c) : a.c), 'acc');
                 }));
             } else if (a.t === 'tiara') {
-                const [l, r] = rowSpan(3);
-                for (let x = l + 1; x < r; x++) put(x, 3, a.c, 'acc');
-                put(Math.floor(W / 2), 3, lightOf(a.c), 'acc');
+                const ty = hairType === 'coque' ? 6 : 3;
+                const [l, r] = rowSpan(ty);
+                const end = hairType === 'rabo' ? 16 : r;
+                for (let x = l + 1; x < end; x++) put(x, ty, a.c, 'acc');
+                put(Math.floor(W / 2), ty, lightOf(a.c), 'acc');
             }
 
             // SOMBRA: lado direito e barra de baixo de cada peca de roupa
@@ -4222,7 +4344,9 @@
             btn.textContent = 'SIM, VOLTAR';
             btn.onclick = () => {
                 closeModal();
+                const hair = state.outfits[p].hair;
                 state.outfits[p] = deepClone(DEFAULT_OUTFITS[p]);
+                if (hair) state.outfits[p].hair = hair;   // volta a roupa, nao o penteado
                 play8BitSound('save');
                 queueOutfitSave(p);
                 paintWardrobeControls();
@@ -4234,7 +4358,8 @@
             const p = state.wardrobePerson;
             const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
             const o = {};
-            OUTFIT_SLOTS.forEach((slot) => {
+            slotsFor(p).forEach((slot) => {
+                if (slot.key === 'hair') { o.hair = state.outfits[p].hair; return; }   // o sorteio nao mexe no cabelo
                 let opts = slot.options.filter((op) => !op[2]).map((op) => op[0]);   // sorteio so com roupa do dia a dia
                 if (slot.key === 'top') opts = opts.filter((t) => t !== 'vestido' || Math.random() < 0.3);
                 if (slot.key === 'acc' || slot.key === 'jacket') opts = Math.random() < 0.5 ? [opts[0]] : opts;
@@ -4266,6 +4391,7 @@
                     <div class="flex items-center justify-between mb-2">
                         <div class="font-pixel-title text-[9px] text-[#3b324a]">${slot.icon} ${slot.label}</div>
                         ${slot.key === 'bottom' && state.outfits[p].top.t === 'vestido' ? '<span class="text-[10px] font-bold text-[#645878]">vestido já cobre</span>' : ''}
+                        ${slot.key === 'hair' && !off ? '<span class="text-[10px] font-bold text-[#645878]">cor do elástico</span>' : ''}
                     </div>
                     <div class="flex flex-wrap gap-1.5 mb-2.5">${chips}</div>
                     <div class="${off ? 'hidden' : ''}">
@@ -4284,7 +4410,7 @@
 
         function paintWardrobeControls() {
             const box = document.getElementById('wardrobe-slots');
-            if (box) box.innerHTML = OUTFIT_SLOTS.map(wardrobeSlotHTML).join('');
+            if (box) box.innerHTML = slotsFor(state.wardrobePerson).map(wardrobeSlotHTML).join('');
             refreshSprites();
         }
 
@@ -4315,7 +4441,7 @@
                             <button type="button" onclick="resetOutfit()" class="w-full py-2 rounded-xl bg-[#f3e8ff] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">↺ ROUPA ORIGINAL</button>
                         </div>
                     </div>
-                    <div id="wardrobe-slots" class="space-y-3">${OUTFIT_SLOTS.map(wardrobeSlotHTML).join('')}</div>
+                    <div id="wardrobe-slots" class="space-y-3">${slotsFor(state.wardrobePerson).map(wardrobeSlotHTML).join('')}</div>
                 </div>`;
         }
 
