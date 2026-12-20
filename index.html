@@ -3798,7 +3798,7 @@
             ] },
             { key: 'bottom', label: 'PARTE DE BAIXO', icon: '👖', options: [
                 ['calca', 'Calça'], ['bermuda', 'Bermuda'], ['short', 'Short'], ['saia', 'Saia'], ['saialonga', 'Saia longa'],
-                ['cueca', 'Cueca', 'lucas'], ['calcinha', 'Calcinha', 'grazi']
+                ['cueca', 'Cueca boxer', 'lucas'], ['calcinha', 'Calcinha', 'grazi']
             ] },
             { key: 'shoes', label: 'CALÇADO', icon: '👟', options: [
                 ['tenis', 'Tênis'], ['sapato', 'Sapato'], ['bota', 'Bota'], ['chinelo', 'Chinelo'], ['descalco', 'Descalço']
@@ -3942,7 +3942,10 @@
                 else if (bottom.t === 'saia') skirt(b, 1);
                 else if (bottom.t === 'saialonga') skirt(b, 2);
                 else if (bottom.t === 'cueca') {
-                    paint('WU', b, 'bottom', (x, y) => y === 22 || (x > cx0 && x < cx1));
+                    // boxer: elastico na cintura e perna ate a coxa
+                    paint('UL', b, 'bottom');
+                    for (let x = cx0; x <= cx1; x++) put(x, 23, b, 'bottom');
+                    paint('W', contrastOf(b), 'waist');
                 } else if (bottom.t === 'calcinha') {
                     paint('W', b, 'bottom');
                     for (let x = cx0 + 3; x <= cx1 - 3; x++) put(x, 23, b, 'bottom');
