@@ -3814,27 +3814,27 @@
                 '.#..................#.'
             ],
             cacheado: [
-                '.....###.####.###.....',
-                '...##hhd#hhdl#hdl##...',
-                '..#hhddhhddhhddhhdd#..',
-                '.#hlhdhlhdhlhdhlhdhl#.',
-                '.#lhhdlhhdlhhdlhhdlh#.',
-                '#hhddhhddhhddhhddhhdd#',
-                '#lhdhlhdhlhdhlhdhlhdh#',
-                '#hhdlhhdlhhdlhhdlhhdl#',
-                '.#dhhddhhddhhddhhddh#.',
-                '#dhlhdhlhdsshdhlhdhlh#',
-                '#dlhhdlsssssssshhdlhh#',
-                '#hhdd____________hhdd#',
-                '.#hdh____________lhd#.',
-                '#hhdl____________hhdl#',
-                '#ddhh____________ddhh#',
-                '#dhlhd__________hdhlh#',
-                '#dlhh____________dlhh#',
-                '#hhd..............hdd#',
-                '#lh................dh#',
-                '#h..................l#',
-                '.#..................#.'
+                '.......########.......',
+                '.....##hlhhdhlh##.....',
+                '....#hhhdhhdhdhhh#....',
+                '...#hlhdhhhdhhdhlh#...',
+                '..#hhhdhlhhdhlhdhhh#..',
+                '..#hldhhhdhddhhhdlh#..',
+                '.#hhdhlhdhsshdhlhdhh#.',
+                '.#hdhhhdhsssshdhhhdh#.',
+                '.#lhhldhsssssshdlhhl#.',
+                '.#hhdhhdssssssdhhdhh#.',
+                '.#hdhldssssssssdlhdh#.',
+                '.#dhhd__________dhhd#.',
+                '.#hhdh__________hdhh#.',
+                '#hldhd__________dhdlh#',
+                '#hhhld__________dlhhh#',
+                '#dhhdh__________hdhhd#',
+                '#hldhhd________dhhdlh#',
+                '#hdhdhl________lhdhdh#',
+                '#hhdhhd________dhhdhh#',
+                '#h___hl________lh___h#',
+                '.#____d________d____#.'
             ],
             coque: [
                 '.......########.......',
@@ -4033,7 +4033,7 @@
 
             const o = outfit;
 
-            // CABELO (antes da roupa; nunca cobre o corpo)
+            // CABELO (antes da roupa)
             const hairType = o.hair ? o.hair.t : 'liso';
             const style = person === 'grazi' ? HAIR_STYLES[hairType] : null;
             const hat = o.acc.t === 'bone' || o.acc.t === 'touca';
@@ -4138,6 +4138,13 @@
                 paint('F', skin, null);
                 put(cx0 + 1, 26, s.c, 'shoes');
                 put(cx1 - 1, 26, s.c, 'shoes');
+            }
+
+            // Mechas que caem na frente dos ombros (por cima da roupa)
+            if (style) {
+                style.slice(17).forEach((row, i) => [...row].forEach((c, x) => {
+                    if ('hld'.includes(c) && region[17 + i][x] !== 'H') put(x, 17 + i, HAIR_TONES[c], null);
+                }));
             }
 
             // ACESSORIO (na cabeca)
