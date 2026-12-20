@@ -111,6 +111,16 @@
             #app-shell { max-width: none; }
         }
 
+        /* Cards da sinastria: o card aberto ocupa a linha inteira */
+        .sin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; grid-auto-flow: dense; }
+        .sin-card { background: #ffffff; border-radius: 14px; }
+        .sin-card[open] { grid-column: 1 / -1; background: #fffdf5; }
+        .sin-card summary { list-style: none; cursor: pointer; padding: 10px 8px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+        .sin-card summary::-webkit-details-marker { display: none; }
+        .sin-more::after { content: '+ ler'; }
+        .sin-card[open] .sin-more::after { content: '− fechar'; }
+        .sin-bar { display: block; width: 26px; height: 6px; border-radius: 3px; margin: 2px auto; }
+
         /* Celular estreito: so a bolinha do status, para caberem os 3 botoes */
         @media (max-width: 419px) {
             #sync-status { width: 1.35em; overflow: hidden; white-space: nowrap; }
@@ -4325,9 +4335,101 @@
             } catch (e) {}
         }
 
+        // ---- Sinastria (fixa, na aba "Nos dois") ----
+        // rooms/<codigo>/sinastria = { geral, intro, aspectos: [{t,n,a,s,c,x}], afinidades: [{t,l,n,s,d,x}], numero }
+        // Os textos ficam so no banco (o GitHub e publico). Gravados por publicar-sinastria.py.
+        const SIN_CATS = ['🤝 Cooperação e negócios', '🧠 Comunicação', '✨ Intuição', '🎉 Interesses e social', '💰 Finanças', '🏡 Emocional e família', '💜 Amor e atração'];
+        const SIN_GROUPS = [
+            ['💎 Supremo', (n) => n === 4], ['Muito bom', (n) => n === 3], ['Bom', (n) => n === 2],
+            ['Levemente bom', (n) => n === 1], ['Ruim', (n) => n === -1], ['Muito ruim', (n) => n <= -2]
+        ];
+        const sin = { data: null, open: '', loading: false };
+
+        // 4 = diamante; 1 a 3 barras verdes (bom) ou vermelhas (ruim)
+        function sinMeter(n) {
+            if (n === 4) return '<span class="text-2xl leading-none" aria-hidden="true">💎</span>';
+            const on = n > 0 ? '#16a34a' : '#f43f5e';
+            return `<span aria-hidden="true">${[3, 2, 1].map((i) => `<span class="sin-bar" style="background:${Math.abs(n) >= i ? on : '#dfe3ea'}"></span>`).join('')}</span>`;
+        }
+
+        const sinText = (x) => `<p class="text-[13px] text-[#3b324a] leading-relaxed whitespace-pre-wrap">${escapeHTML(x || '')}</p>`;
+
+        function sinCard(meter, title, sub, body) {
+            return `<details class="sin-card pixel-box-sm">
+                <summary>${meter}<span class="text-[13px] font-bold text-[#3b324a] leading-tight">${escapeHTML(title)}</span>${sub}<span class="sin-more text-[11px] text-[#645878]"></span></summary>
+                <div class="px-3 pb-3 space-y-2">${body}</div>
+            </details>`;
+        }
+
+        function sinAspectsHTML(d) {
+            return (d.intro ? `<p class="text-[12px] text-[#645878] leading-relaxed">${escapeHTML(d.intro)}</p>` : '') +
+                SIN_GROUPS.map(([label, test]) => {
+                    const list = (d.aspectos || []).filter((a) => test(a.n));
+                    return !list.length ? '' : `<section class="space-y-2">
+                        <h3 class="text-[13px] font-bold" style="color:${list[0].n > 0 ? '#166534' : '#be123c'}">${label} (${list.length})</h3>
+                        <div class="sin-grid">${list.map((a) => sinCard(sinMeter(a.n), a.t, '', `
+                            <div class="text-[11px] text-[#645878]"><strong>${escapeHTML(a.a)}</strong><br>${escapeHTML(a.s)}</div>
+                            ${sinText(a.x)}
+                            <div class="flex flex-wrap gap-1">${[...String(a.c || '')].map((c) => `<span class="rounded px-1.5 text-[10px] font-bold bg-[#f3e8ff] text-[#3b324a]">${SIN_CATS[c] || ''}</span>`).join('')}</div>`)).join('')}</div>
+                    </section>`;
+                }).join('');
+        }
+
+        function sinAffinityHTML(d) {
+            return `<div class="sin-grid">${(d.afinidades || []).map((a) => sinCard(
+                `<span class="text-[15px] font-bold text-[#3b324a]">${escapeHTML(a.t)}</span>`, a.l,
+                `<span class="flex gap-1" aria-hidden="true">${`<span style="width:14px;height:6px;border-radius:3px;background:${a.n >= 4 ? '#16a34a' : '#d97706'}"></span>`.repeat(Math.max(0, Math.min(7, a.n)))}</span>`,
+                `<div class="text-[11px] text-[#645878]"><strong>${escapeHTML(a.s)}</strong><br>${escapeHTML(a.d)}</div>${sinText(a.x)}`)).join('')}</div>`;
+        }
+
+        function sinNumberHTML(d) {
+            const m = d.numero || {};
+            const pct = Math.max(0, Math.min(100, Number(m.n) || 0));
+            return `<div class="bg-white rounded-2xl pixel-box-sm p-4 space-y-3 text-center">
+                <div class="mx-auto flex items-center justify-center rounded-full" style="width:112px;height:112px;background:conic-gradient(#16a34a ${pct}%, #dfe3ea 0)">
+                    <div class="flex items-center justify-center rounded-full bg-white font-pixel-title text-[22px] text-[#3b324a]" style="width:86px;height:86px">${pct}</div></div>
+                <div class="text-[15px] font-bold text-[#3b324a]">${escapeHTML(m.t || '')}</div>
+                <div class="text-left">${sinText(m.x)}</div></div>`;
+        }
+
+        window.toggleSin = function (key) {
+            sin.open = sin.open === key ? '' : key;
+            paintSin();
+        };
+
+        function paintSin() {
+            const box = document.getElementById('horo-sin');
+            if (!box) return;
+            const d = sin.data;
+            const show = horo.filter === 'casal' && d;
+            box.classList.toggle('hidden', !show);
+            if (!show) { box.innerHTML = ''; return; }
+            const menu = [['aspectos', '🪐', 'Aspectos planetários'], ['afinidades', '💞', 'Afinidades básicas'], ['numero', '🔢', 'Número astral']];
+            const body = { aspectos: sinAspectsHTML, afinidades: sinAffinityHTML, numero: sinNumberHTML }[sin.open];
+            const g = d.geral || {};
+            box.innerHTML = `
+                <div class="bg-[#f3e8ff] rounded-2xl pixel-box p-3">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div><div class="text-sm font-bold text-[#3b324a]">💜 Nossa sinastria</div><div class="text-[12px] text-[#645878]">${escapeHTML(g.t || '')}</div></div>
+                        <div class="rounded-xl bg-[#dcfce7] pixel-box-sm px-2.5 py-1.5 font-pixel-title text-[13px] text-[#166534]" aria-label="Compatibilidade ${escapeHTML(String(g.n || ''))}">${escapeHTML(String(g.n || ''))}</div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">${menu.map(([k, ic, n]) => `<button type="button" onclick="toggleSin('${k}')" aria-expanded="${sin.open === k}" class="rounded-xl pixel-btn-sm px-1 py-2 text-[12px] font-bold leading-tight text-[#3b324a]" style="background:${sin.open === k ? '#fef9c3' : '#ffffff'}"><span class="block text-lg">${ic}</span>${n}</button>`).join('')}</div>
+                </div>
+                ${body ? `<div class="space-y-3">${body(d)}</div>` : ''}`;
+        }
+
+        async function loadSin() {
+            if (sin.data || sin.loading || !syncStarted) return;
+            sin.loading = true;
+            try { sin.data = await dbRequest('sinastria', 'GET'); } catch (e) {}
+            sin.loading = false;
+            paintSin();
+        }
+
         window.setHoroFilter = function (p) {
             horo.filter = p;
             paintHoroPosts();
+            paintSin();
         };
 
         window.moreHoro = function () {
@@ -4388,8 +4490,11 @@
                         <h2 class="font-pixel-title text-[10px] text-[#3b324a]">🔮 HORÓSCOPO</h2>
                     </div>
                     <div class="flex gap-2">${[['', 'Tudo'], ...Object.entries(HORO_WHO)].map(([p, n]) => `<button type="button" data-horo-filter="${p}" onclick="setHoroFilter('${p}')" class="${pill}">${n}</button>`).join('')}</div>
+                    <div id="horo-sin" class="space-y-3 hidden"></div>
                     <div id="horo-posts" class="space-y-3"><p class="text-center text-sm text-[#645878] py-4">Carregando…</p></div>
                 </div>`;
+            paintSin();
+            loadSin();
             loadHoro();
         }
 
