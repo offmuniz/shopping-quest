@@ -3905,7 +3905,7 @@
                 ['tenis', 'Tênis'], ['sapato', 'Sapato'], ['bota', 'Bota'], ['chinelo', 'Chinelo'], ['descalco', 'Descalço']
             ] },
             { key: 'acc', label: 'ACESSÓRIO', icon: '🧢', options: [
-                ['nenhum', 'Nenhum'], ['bone', 'Boné'], ['touca', 'Touca'], ['oculos', 'Óculos'], ['oculosdesol', 'Óculos de sol'],['laco', 'Laço'], ['tiara', 'Tiara']
+                ['nenhum', 'Nenhum'], ['bone', 'Boné'], ['touca', 'Touca'], ['oculos', 'Óculos clássico'], ['oculosquadrado', 'Óculos quadrado'], ['oculosredondo', 'Óculos redondo'], ['oculosdesol', 'Óculos de sol'],['laco', 'Laço'], ['tiara', 'Tiara']
             ] }
         ];
 
@@ -4168,7 +4168,7 @@
                     const [l, r] = rowSpan(5);
                     for (let x = l + 1; x < r; x++) put(x, 5, lightOf(a.c), 'acc');
                 }
-            } else if (a.t === 'oculos' || a.t === 'oculosdesol') {
+            } else if (a.t === 'oculos') {   // classico: o desenho original
                 const [e1, e2] = tpl.eyes;
                 const y = tpl.eyeY;
                 [e1, e2].forEach((e) => {
@@ -4182,6 +4182,25 @@
                     }
                 });
                 for (let x = e1 + 2; x <= e2 - 2; x++) put(x, y, a.c, 'acc');
+            } else if (a.t === 'oculosquadrado' || a.t === 'oculosredondo' || a.t === 'oculosdesol') {
+                // Lente 4x4 (olho + 1 pixel de folga), ponte no nariz e haste ate o cabelo
+                const [e1, e2] = tpl.eyes;
+                const y = tpl.eyeY;
+                const round = a.t === 'oculosredondo';
+                const sun = a.t === 'oculosdesol';
+                const lens = sun ? (luminance(a.c) < 0.25 ? '#3a3440' : shadeOf(shadeOf(a.c))) : null;
+                [[e1 - 2, e1 + 1], [e2 - 1, e2 + 2]].forEach(([x0, x1], side) => {
+                    for (let x = x0; x <= x1; x++) for (let yy = y - 1; yy <= y + 2; yy++) {
+                        const edge = x === x0 || x === x1 || yy === y - 1 || yy === y + 2;
+                        const corner = (x === x0 || x === x1) && (yy === y - 1 || yy === y + 2);
+                        if (corner && round) continue;
+                        if (edge) put(x, yy, a.c, 'acc');
+                        else if (sun) put(x, yy, lens, 'acc');
+                    }
+                    if (sun) put(side === 0 ? x0 + 1 : x1 - 1, y, lightOf(lens), 'acc');   // brilho na lente escura
+                    put(side === 0 ? x0 - 1 : x1 + 1, y, a.c, 'acc');   // haste
+                });
+                for (let x = e1 + 2; x <= e2 - 2; x++) put(x, y, a.c, 'acc');   // ponte
             } else if (a.t === 'laco') {
                 const bx = W - 7;
                 const by = hairType === 'coque' ? 4 : 1;
