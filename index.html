@@ -4984,7 +4984,7 @@
          hud();
         }
         function hud(){const r=run,g=r.g;$('pts').textContent=g==='memoria'?`${r.miss} ${r.miss===1?'erro':'erros'}`:g==='tenis'?`${r.sc[0]} x ${r.sc[1]}`:r.pts;
-         $('clock').textContent=g==='memoria'?`${r.found}/${r.total}`:g==='nuvens'?(r.lives===1?'1 vida':r.lives+' vidas'):g==='tenis'?(r.bot?'treino':'a dois'):Math.ceil(r.left)+' s';
+         $('clock').textContent=g==='memoria'?`${r.found}/${r.total}`:g==='nuvens'?(r.lives===1?'1 vida':r.lives+' vidas'):g==='tenis'?(r.bot?'treino':r.net?'online':'a dois'):Math.ceil(r.left)+' s';
          if(GAMES[g].t)$('time').firstChild.style.width=r.left/GAMES[g].t*100+'%'}
         function add(n,x,y){const r=run;r.pts=Math.max(0,r.pts+n);r.pops.push({x,y,n,a:1});beep(n>0?(n>=30?880:620):140,n>0?.09:.2,n>0?'square':'sawtooth')}
 
@@ -5051,20 +5051,91 @@
         // ---------- tenis ----------
         // lado 0 = quem esta com o celular (embaixo), lado 1 = o outro (em cima)
         const LINE=[346,82];
-        function court(){const r=run;Object.assign(r,{sc:[0,0],px:[W/2,W/2],pt:[W/2,W/2],sw:[0,0],bot:true,hits:0,wait:.6,b:null,to:Math.random()<.5?0:1,own:{},err:0})}
-        function shoot(from,x,y,tx){const r=run,T=Math.max(.8,1.55-r.hits*.045)/slow(),to=1-from;r.b={x,y,vx:(tx-x)/T,vy:(LINE[to]-y)/T,to,T,t:0};r.err=rnd(-1,1)*(26+r.hits*3)}
+        function court(){const r=run;Object.assign(r,{sc:[0,0],px:[W/2,W/2],pt:[W/2,W/2],sw:[0,0],bot:true,hits:0,wait:.6,b:null,to:Math.random()<.5?0:1,own:{},err:0,net:null})}
+        function shoot(from,x,y,tx,T0){const r=run,to=1-from;let T=T0||Math.max(.8,1.55-r.hits*.045)/slow();
+         if(r.net&&from===0){const q=r.net;q.T=T;q.saiu=performance.now();envia2({k:'b',x,tx,T,h:r.hits});T+=q.lag}
+         r.b={x,y,vx:(tx-x)/T,vy:(LINE[to]-y)/T,to,T,t:0};r.err=rnd(-1,1)*(26+r.hits*3)}
         function rally(dt){const r=run;
          if(r.bot){const g=r.b&&r.b.to===1?r.b.x+r.err:W/2,d=g-r.px[1],m=(r.calm?105:140)*dt;r.pt[1]=r.px[1]+Math.max(-m,Math.min(m,d))}
          for(const i of[0,1]){r.px[i]+=(r.pt[i]-r.px[i])*Math.min(1,dt*18);r.sw[i]=Math.max(0,r.sw[i]-dt)}
-         if(!r.b){if((r.wait-=dt)<=0){r.hits=0;shoot(1-r.to,W/2,LINE[1-r.to],rnd(90,230))}return}
+         if(!r.b){if((r.wait-=dt)<=0&&(!r.net||r.to===1)){r.hits=0;shoot(1-r.to,W/2,LINE[1-r.to],rnd(90,230))}return}
+         // a distancia: quem decide se o outro acertou e o celular dele; aqui a bola espera na raquete
+         if(r.net&&r.b.to===1&&!r.b.fora&&r.b.y+r.b.vy*dt<=LINE[1]){r.b.x+=(r.px[1]-r.b.x)*Math.min(1,dt*3);r.b.y=LINE[1];return}
          const b=r.b,y0=b.y;b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;const L=LINE[b.to],o=b.x-r.px[b.to];
-         if((y0-L)*(b.y-L)<=0&&y0!==L&&Math.abs(o)<(r.calm?54:44)){r.hits++;r.sw[b.to]=.22;beep(b.to?560:480,.08);shoot(b.to,b.x,L,Math.max(40,Math.min(W-40,b.x+o*3+rnd(-50,50))))}
-         else if(b.y>H+14||b.y<-14){const w=1-b.to;r.sc[w]++;r.pops.push({x:W/2,y:w?130:300,n:1,a:1.4});beep(w?300:700,.25);r.to=b.to;r.b=null;r.wait=1;if(r.sc[w]>=5)r.end=true}}
+         if((y0-L)*(b.y-L)<=0&&y0!==L&&!b.fora&&Math.abs(o)<(r.calm?54:44)){r.hits++;r.sw[b.to]=.22;beep(b.to?560:480,.08);shoot(b.to,b.x,L,Math.max(40,Math.min(W-40,b.x+o*3+rnd(-50,50))))}
+         else if(b.y>H+14||b.y<-14)ponto(1-b.to);
+         // passou da linha sem rebater: ja avisa, enquanto a bola sai da quadra
+         else if(r.net&&b.to===0&&b.y>L&&!b.fora){b.fora=1;envia2({k:'p',sc:[r.sc[0],r.sc[1]+1]})}}
+        function ponto(w){const r=run;r.sc[w]++;r.pops.push({x:W/2,y:w?130:300,n:1,a:1.4});beep(w?300:700,.25);r.to=1-w;r.b=null;r.wait=1;if(r.sc[w]>=5)r.end=true}
         function match(){const r=run;r.done=true;const w=r.sc[0]>r.sc[1]?S.me:other(S.me),won=!r.bot||w===S.me;
-         if(!r.bot){const t=Date.now();guarda({k:['tenis',t+'-'+Math.random().toString(36).slice(2,7)],v:{p:w,t}})}
+         if(!r.bot){const t=Date.now();guarda({k:['tenis',r.net?r.net.id:t+'-'+Math.random().toString(36).slice(2,7)],v:{p:w,t}})}
          beep(880,.3);const hi=Math.max(...r.sc),lo=Math.min(...r.sc);
          $('over').innerHTML=(r.bot?`<img src="${SPR[S.me]}" alt=""><h2>${won?'Você venceu o treino!':'O computador venceu'}</h2>`:`<img src="${SPR[w]}" alt=""><h2>${NAME[w]} venceu!</h2>`)+`<div class="big">${hi} x ${lo}</div><p>${r.bot?'Treino não conta no ranking. Para jogar a dois, alguém toca na metade de cima.':`Vitórias: Lucas ${best('tenis','lucas')}, Grazi ${best('tenis','grazi')}`}</p><div class="row"><button id="jg-back">Ranking</button><button id="jg-go">Revanche</button></div>`;
-         over(r.g)}
+         over(r.g);if(r.net)$('go').onclick=espera}
+
+        // ---------- tenis a distancia ----------
+        // rooms/<codigo>/live: pos/<pessoa> = {s,x,w,c,k} (presenca) e m = ultimo lance {id,n,by,k,...}.
+        // Cada celular decide so as proprias rebatidas. O atraso e somado ao voo da bola que vai, e nao aparece.
+        let N=null;
+        const vivo=q=>q&&N===q;
+        function painel(h){const o=$('over');o.innerHTML=h;o.hidden=false}
+        function menuTenis(){
+         fecha();start('tenis');cancelAnimationFrame(raf);run.done=true;run.ready=0;run.bot=false;draw();$('clock').textContent='';
+         painel(`<h2>Tênis para dois</h2><div class="row" style="flex-direction:column;align-items:stretch;width:240px"><button id="jg-perto">No mesmo celular</button><button id="jg-longe">Cada um no seu</button></div><p>Sem ninguém por perto, o primeiro vira treino.</p>`);
+         $('perto').onclick=()=>start('tenis');$('longe').onclick=liga;
+        }
+        function liga(){
+         if(!syncStarted||!roomCode||!window.EventSource)return fim('Sem conexão','Confira a internet e tente de novo.');
+         const q=N={s:Math.random().toString(36).slice(2),lag:.3,n:0,k:0,eu:S.me,ot:other(S.me),id:null,visto:0,clone:0,x:W/2,wait:true,otw:false,otc:false};
+         q.es=new EventSource(dbUrl('live'));
+         const chegou=e=>{if(!vivo(q))return;let d;try{d=JSON.parse(e.data)}catch(_){return}if(!d)return;const v=d.data;
+          if(d.path==='/'){if(q.pronto)lance(v&&v.m);else{q.velho=v&&v.m&&v.m.id;q.pronto=true}}
+          else if(d.path==='/m')lance(v);else if(d.path.startsWith('/pos/'))presenca(d.path.slice(5),v)};
+         q.es.addEventListener('put',chegou);q.es.addEventListener('patch',chegou);
+         q.hb=setInterval(()=>pulso(q),120);q.desde=performance.now();
+         espera();
+        }
+        function espera(){
+         const q=N;if(!q)return menuTenis();
+         q.wait=true;q.id=null;q.otw=false;q.ult=0;
+         $('clock').textContent='';
+         painel(`<img src="${SPR[q.ot]}" alt=""><h2>Esperando ${NAME[q.ot]}...</h2><p>No outro celular, abra 🎮, toque em ${NAME[q.ot]}, Tênis para dois e “Cada um no seu”.</p><div class="row"><button id="jg-cancela">Cancelar</button></div>`);
+         $('cancela').onclick=leave;
+        }
+        async function pulso(q){
+         if(!vivo(q))return;if(!cv.isConnected)return fecha();
+         const t=performance.now(),jogo=run&&run.net===q&&!run.done;
+         if(!q.pronto){if(t-q.desde>12000)fim('Sem conexão','Confira a internet e tente de novo.');return}
+         if(jogo&&t-q.visto>9000)return fim(`${NAME[q.ot]} saiu`,'A conexão caiu ou o jogo foi fechado. Essa partida não valeu.');
+         const x=jogo?Math.round(run.pt[0]):q.x;
+         if(q.ocupado||(Math.abs(x-q.x)<3&&t-(q.ult||0)<1500))return;
+         q.ocupado=true;q.x=x;q.ult=t;
+         try{await dbRequest('live/pos/'+q.eu,'PUT',{s:q.s,x,w:q.wait,c:S.calm,k:++q.k})}catch(e){}finally{q.ocupado=false}
+        }
+        function presenca(p,v){const q=N;if(!v)return;
+         if(p===q.eu){if(v.s!==q.s&&++q.clone>2)fim(`Os dois estão como ${NAME[q.eu]}`,'Em um dos celulares, volte e toque no outro nome.');return}
+         if(p!==q.ot)return;
+         q.visto=performance.now();q.otx=W-v.x;q.otw=!!v.w;q.otc=!!v.c;
+         if(run&&run.net===q)run.pt[1]=Math.max(30,Math.min(W-30,q.otx));
+         // o celular do Lucas da a largada quando os dois estao esperando
+         if(q.wait&&q.otw&&q.eu==='lucas'){const id=Date.now()+'-'+q.s.slice(0,5),c=S.calm||q.otc,um=Math.random()<.5?'lucas':'grazi';comeca(id,c,um);envia2({k:'i',c,um})}
+        }
+        function comeca(id,calm,um){const q=N;q.id=id;q.n=0;q.wait=false;q.otw=false;q.visto=performance.now()+4000;q.ult=0;start('tenis');Object.assign(run,{net:q,bot:false,calm,to:um===q.eu?1:0})}
+        async function envia2(m){const q=N;if(!q)return;m={...m,id:q.id,n:++q.n,by:q.eu};
+         for(let i=0;i<8&&vivo(q)&&q.id===m.id;i++){try{await dbRequest('live/m','PUT',m);return}catch(e){await new Promise(ok=>setTimeout(ok,400))}}}
+        function lance(m){const q=N;if(!m||m.by===q.eu)return;
+         if(m.k==='i'){if(q.wait&&m.id!==q.velho){q.velho=m.id;comeca(m.id,!!m.c,m.um);q.n=m.n}return}
+         const r=run;if(m.id!==q.id||m.n<=q.n||!r||r.net!==q||r.done)return;q.n=m.n;q.visto=performance.now();r.ready=0;
+         if(r.b&&r.b.fora)ponto(1-r.b.to);
+         // mede o atraso de ida e volta: sobe rapido, desce devagar
+         if(r.b&&r.b.to===1){const a=(performance.now()-q.saiu)/1000-q.T;q.lag=Math.max(.05,Math.min(1.5,a>q.lag?a:q.lag*.75+a*.25))}
+         if(m.k==='b'){
+          r.hits=m.h;r.sw[1]=.22;beep(560,.08);r.px[1]=r.pt[1]=Math.max(30,Math.min(W-30,W-m.x));shoot(1,W-m.x,LINE[1],W-m.tx,m.T)}
+         else if(m.k==='p'){r.sc=[m.sc[1]-1,m.sc[0]];if(r.b)r.b.fora=1;else ponto(0)}
+        }
+        function fim(t,p){fecha();cancelAnimationFrame(raf);if(run)run.done=true;painel(`<h2>${t}</h2><p>${p}</p><div class="row"><button id="jg-back">Voltar</button><button id="jg-go">Tentar de novo</button></div>`);$('back').onclick=leave;$('go').onclick=menuTenis}
+        function fecha(){const q=N;N=null;if(!q)return;clearInterval(q.hb);q.es.close();dbRequest('live/pos/'+q.eu,'DELETE').catch(()=>{})}
+
 
         const box=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x,y,w,h)};
         function shops(){
@@ -5140,12 +5211,12 @@
          over(r.g);
         }
         function over(g){$('over').hidden=false;$('go').onclick=()=>start(g);$('back').onclick=()=>{leave();$('rank').scrollIntoView({block:'center'})};$('go').focus({preventScroll:true})}
-        function leave(){cancelAnimationFrame(raf);run=null;home()}
+        function leave(){fecha();cancelAnimationFrame(raf);run=null;home()}
         const topo=()=>{scrollTo(0,0);const e=document.getElementById('main-content');if(e)e.scrollTop=0};
         for(const p in who)who[p].onload=()=>covers();
 
         function renderGames(container){
-         cancelAnimationFrame(raf);run=null;
+         fecha();cancelAnimationFrame(raf);run=null;
          if(!NAME[S.me])S.me=chat.who==='grazi'?'grazi':'lucas';
          for(const p in who){SPR[p]=outfitSpriteURI(p);who[p].src=SPR[p]}
          container.innerHTML=`<div id="jogos">
@@ -5174,14 +5245,14 @@
          root=container.firstElementChild;cv=$('cv');cx=cv.getContext('2d');
          $('games').innerHTML=Object.entries(GAMES).map(([g,o])=>`<button class="game" id="jg-g-${g}"><canvas width="156" height="168"></canvas><span><b>${o.n}</b><small>${o.d}</small></span></button>`).join('');
          cv.addEventListener('pointerdown',e=>{if(!run)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pos(e);
-          if(run.g==='tenis'){const i=y<H/2?1:0;run.own[e.pointerId]=i;if(i&&run.bot){run.bot=false;run.sc=[0,0]}side(i,x);return}
+          if(run.g==='tenis'){const i=!run.net&&y<H/2?1:0;run.own[e.pointerId]=i;if(i&&run.bot){run.bot=false;run.sc=[0,0]}side(i,x);return}
           run.touch=true;aim(x);tap(x,y)});
          cv.addEventListener('pointermove',e=>{if(!run)return;const x=pos(e)[0];if(run.g==='tenis'){const i=run.own[e.pointerId];if(i!=null)side(i,x);else if(e.pointerType==='mouse')side(0,x);return}
           if(run.g==='nuvens'&&run.lean&&!run.touch)return;aim(x)});
          for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(run){run.touch=false;if(run.own)delete run.own[e.pointerId]}});
          $('quit').onclick=leave;$('tabw').onclick=()=>{period='w';rank()};$('taba').onclick=()=>{period='a';rank()};
          $('calm').onchange=e=>{S.calm=e.target.checked;save()};
-         for(const g in GAMES)$('g-'+g).onclick=()=>start(g);
+         for(const g in GAMES)$('g-'+g).onclick=()=>g==='tenis'?menuTenis():start(g);
          home();covers();busca();
         }
         window.renderGames=renderGames;
