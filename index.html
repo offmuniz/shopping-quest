@@ -3082,6 +3082,7 @@
         // ---------------------------------------------------------
         state.mood = { lucas: null, grazi: null };
         const moodPending = {};
+        const moodSilent = {};   // humor que subiu junto com o traje: sem aviso proprio
         let moodRev = 0;
         let moodBusy = 0;
         let moodPicking = null;
@@ -3112,6 +3113,7 @@
 
         function moodInnerHTML(person) {
             const m = state.mood[person];
+            if (m && m.x && isSpecial(m.x)) return moodGlyph(m, person, 36);
             if (m && m.e) return `<span class="text-3xl leading-none">${escapeHTML(m.e)}</span>`;
             return `<span class="text-2xl leading-none opacity-30">🙂</span>`;
         }
@@ -3187,9 +3189,10 @@
             const input = document.getElementById('emoji-input');
             input.value = '';
             const prev = state.mood[person];
-            document.getElementById('emoji-preview').textContent = prev && prev.e ? prev.e : '🙂';
+            document.getElementById('emoji-preview').innerHTML = moodGlyph(prev, person, 36);
             const grid = document.getElementById('emoji-grid');
-            grid.innerHTML = QUICK_EMOJIS.map((e) =>
+            const esp = specialOf(person);   // vestindo um traje: o desenho dele entra na cartela
+            grid.innerHTML = (esp ? `<button type="button" onclick="pickSpecialMood()" aria-label="${SPECIALS[esp].mood}" class="h-10 rounded-lg bg-[#fef9c3] border-2 border-[#3b324a] flex items-center justify-center active:translate-y-0.5">${spriteImg(moodArtURI(esp, person), '', 27, 27)}</button>` : '') + QUICK_EMOJIS.map((e) =>
                 `<button type="button" onclick="pickQuickEmoji('${e}')" class="h-10 rounded-lg bg-white border-2 border-[#3b324a]/30 text-xl leading-none active:translate-y-0.5">${e}</button>`
             ).join('');
             document.getElementById('emoji-modal').classList.remove('hidden');
@@ -3209,6 +3212,13 @@
             }
         };
 
+        window.pickSpecialMood = function () {
+            const id = moodPicking && specialOf(moodPicking);
+            if (!id) return;
+            moodDraft = SPECIALS[id].e;
+            saveMoodChoice(id);
+        };
+
         window.pickQuickEmoji = function (e) {
             moodDraft = e;
             document.getElementById('emoji-input').value = e;
@@ -3216,7 +3226,7 @@
             saveMoodChoice();
         };
 
-        window.saveMoodChoice = async function () {
+        window.saveMoodChoice = async function (special) {
             if (!moodPicking) return;
             if (!moodDraft) {
                 showToast('Escolha um emoji primeiro.', 'warn');
@@ -3224,6 +3234,9 @@
             }
             const person = moodPicking;
             const val = { e: moodDraft, t: Date.now() };
+            if (special) val.x = special;
+            delete moodPending[person];   // a escolha nova vale mais que a que estava na fila
+            delete moodSilent[person];
             state.mood[person] = val;
             moodRev++;
             saveMoodLocal();
@@ -3256,9 +3269,13 @@
             const rev = moodRev;
             try {
                 for (const p of Object.keys(moodPending)) {
-                    await dbRequest('mood/' + p, 'PUT', moodPending[p]);
+                    const sent = moodPending[p];
+                    if (!sent) continue;
+                    await dbRequest('mood/' + p, 'PUT', sent);
+                    if (moodPending[p] !== sent) continue;   // mudou durante o envio
                     delete moodPending[p];
-                    sendNotice('humor', p);
+                    if (moodSilent[p]) delete moodSilent[p];
+                    else sendNotice('humor', p);
                 }
                 const data = await dbRequest('mood', 'GET');
                 if (rev !== moodRev || moodBusy > 0) return;
@@ -3936,6 +3953,7 @@
                 const okC = v && /^#[0-9a-f]{6}$/i.test(v.c || '');
                 out[slot.key] = { t: okT ? v.t : def[slot.key].t, c: okC ? v.c.toLowerCase() : def[slot.key].c };
             });
+            if (o && o.esp && isSpecial(o.esp.t)) out.esp = { t: o.esp.t };
             return out;
         }
 
@@ -3950,6 +3968,214 @@
 
         function saveOutfitsLocal() {
             try { localStorage.setItem('sq_outfits', JSON.stringify(state.outfits)); } catch (e) {}
+        }
+
+        // ---- ROUPAS ESPECIAIS (filmes) ----
+        // Ficam em outfits/<pessoa>/esp = { t }; o look normal continua guardado por baixo.
+        // Cada uma traz um humor proprio (desenho): mood/<pessoa> = { e: emoji reserva, x: id, t }
+        const SPECIALS = {
+            doomsday: { name: 'Avengers: Doomsday', icon: '🦹', e: '🎭', mood: 'Máscara do Doom',
+                who: { lucas: 'Doutor Destino', grazi: 'Feiticeira Escarlate' } },
+            sunrise: { name: 'Before Sunrise', icon: '🌅', e: '🎡', mood: 'Roda-gigante de Viena',
+                who: { lucas: 'Jesse', grazi: 'Céline' } }
+        };
+        const isSpecial = (id) => Object.prototype.hasOwnProperty.call(SPECIALS, id);
+        const specialOf = (person) => { const e = state.outfits[person].esp; return e ? e.t : ''; };
+
+        const DOOM_ART = {
+            lucas: { pal: {'#': '#191512', 'k': '#0c0c10', 'M': '#a3adb8', 'm': '#66707c', 'w': '#d8dfe6', 'o': '#d9a63a', 'b': '#4a3222', 'h': '#da9e48', 'y': '#e7af6b', 'G': '#2f7d45', 'g': '#1d5630', 'L': '#4fa765'}, rows: [
+                '......########......',
+                '....##GGLLGGGG##....',
+                '...#GGLLGGGGGGgg#...',
+                '..#GGLGGGGGGGGGgg#..',
+                '..#GLGGggggggGGGg#..',
+                '.#GGGgg######ggGGg#.',
+                '.#GLg##MwwwwM##gGg#.',
+                '.#GG#MwwwwwwMMm#Gg#.',
+                '.#GG#wwwwwwMMMm#Gg#.',
+                '.#GG#mmwwwMMMmm#Gg#.',
+                '.#GG#wwmmwMmmMm#Gg#.',
+                '.#GG#wkkkwMkkkm#Gg#.',
+                '.#GG#wwkkwMkkMm#Gg#.',
+                '.#GG#wwwwmmMMMm#Gg#.',
+                '.#gG#wkMkMMkMkm#gg#.',
+                '..#gG#kMkMMkMk#gg#..',
+                '..#ggg#MMMMMm#ggg#..',
+                '.#GMMoogggggooMMmg#.',
+                '#GMwm#GGLLGGGG#MMmg#',
+                '#GMMm#GgGGgGGg#MMmg#',
+                '#GwMm#GGgGGgGG#wMmg#',
+                '#Gmmm#bbbooobb#mmmg#',
+                '#GG##GGGGGGGGGG##gg#',
+                '#GG#gGGGGGGGGGGg#gg#',
+                '#GG##mMMm##mMMm##gg#',
+                '#gg##mwMm##mwMm##gg#',
+                '#gg#mMMMm##mMMMm#gg#',
+                '####################'
+            ] },
+            grazi: { pal: {'#': '#191512', 'k': '#0c0c10', 'M': '#a3adb8', 'm': '#66707c', 'w': '#d8dfe6', 'o': '#d9a63a', 'b': '#4a3222', 'h': '#da9e48', 'y': '#e7af6b', 'G': '#c0202f', 'g': '#84121f', 'L': '#e5505a'}, rows: [
+                '.......########.......',
+                '.....##GGLLGGGG##.....',
+                '....#GGLLGGGGGGgg#....',
+                '...#GGLGGGGGGGGGgg#...',
+                '...#GLGGggggggGGGg#...',
+                '..#GGGgg######ggGGg#..',
+                '..#GLg##MwwwwM##gGg#..',
+                '..#GG#MwwwwwwMMm#Gg#..',
+                '..#GG#wwwwwwMMMm#Gg#..',
+                '..#GG#mmwwwMMMmm#Gg#..',
+                '..#GG#wwmmwMmmMm#Gg#..',
+                '..#GG#wkkkwMkkkm#Gg#..',
+                '..#GG#wwkkwMkkMm#Gg#..',
+                '..#GG#wwwwmmMMMm#Gg#..',
+                '..#gG#wkMkMMkMkm#gg#..',
+                '..#hgG#kMkMMkMk#ggh#..',
+                '..#hhgg#MMMMMm#gghy#..',
+                '..#hyhMogggggoMhhyh#..',
+                '.#GhhMm#GLLGGg#MmhyG#.',
+                '.#GhyMm#GgooGg#MmhygG#',
+                '.#GwMm##GGooGg##wMmgg#',
+                '#GGmmm#bbbooobb#mmmgg#',
+                '#GGG##GGLGGGGGGG##ggg#',
+                '#GGGgGGGLGGGgGGGggggg#',
+                '#GGGgGGLGGGGgGGGggggg#',
+                '#GGgGGGLGGGGGgGGGgggg#',
+                '#GGgGGLGGGGGGgGGGgggg#',
+                '######################'
+            ] }
+        };
+        const WHEEL_ART = { pal: {'#': '#3b324a', 'P': '#8b6fc9', 'R': '#f28ba8', 'O': '#fb9a4b', 'Y': '#fde047', 's': '#fff3d6', 'C': '#e11d48', 'c': '#9f1239', 'H': '#f43f5e', 'W': '#ffd3dc'}, rows: [
+                '........CC........',
+                '......##cc##......',
+                '...CC#PPsPPP#CC...',
+                '...ccPPPsPPPPcc...',
+                '...#PPPPsPPPPs#...',
+                '..#RRR##s##RssR#..',
+                '..#ss#WH#HH#sRR#..',
+                '.CCRR#HHHHH#RRRCC.',
+                '.ccOOO#HHH#OOOOcc.',
+                '.#OOOOO#H#sssOOO#.',
+                '..#OOsss#sOOsss#..',
+                '..#YssY#Ys#YYYY#..',
+                '...CCYY#Ys#YYCC...',
+                '...ccY#YYsY#Ycc...',
+                '....##YYYsYY##....',
+                '.....########.....',
+                '....#........#....',
+                '..##############..'
+        ] };
+
+        // Before Sunrise: usa as pecas do guarda-roupa; os detalhes sao pintados em buildOutfitGrid
+        const SUNRISE_LOOK = {
+            lucas: { top: { t: 'camiseta', c: '#a9adb5' }, jacket: { t: 'jaqueta', c: '#2b2b33' },
+                bottom: { t: 'calca', c: '#7fa3c7' }, shoes: { t: 'tenis', c: '#26262c' } },
+            grazi: { top: { t: 'camiseta', c: '#f6f3ea' }, jacket: { t: 'nenhuma', c: '#26262c' },
+                bottom: { t: 'saialonga', c: '#2f4a8a' }, shoes: { t: 'bota', c: '#3a2a26' } }
+        };
+
+        const moodArtCache = {};
+        function moodArtURI(id, person) {
+            const key = id + person;
+            if (moodArtCache[key]) return moodArtCache[key];
+            let art = WHEEL_ART;
+            if (id === 'doomsday') {   // so a cabeca do traje
+                const d = DOOM_ART[person];
+                const x0 = (d.rows[0].length - 18) / 2;
+                const head = d.rows.slice(0, 17).map((row) => row.slice(x0, x0 + 18));
+                head[14] = '#' + head[14].slice(1, 17) + '#';
+                head[15] = '.#' + head[15].slice(2, 16) + '#.';
+                head[16] = '..###' + head[16].slice(5, 13) + '###..';
+                art = { pal: d.pal, rows: head.concat('.....########.....') };
+            }
+            const cv = document.createElement('canvas');
+            cv.width = art.rows[0].length;
+            cv.height = art.rows.length;
+            const ctx = cv.getContext('2d');
+            art.rows.forEach((row, y) => [...row].forEach((c, x) => {
+                if (c === '.') return;
+                ctx.fillStyle = art.pal[c];
+                ctx.fillRect(x, y, 1, 1);
+            }));
+            return (moodArtCache[key] = cv.toDataURL('image/png'));
+        }
+
+        // Desenho do humor: figura dos filmes ou o emoji normal
+        function moodGlyph(m, person, px) {
+            if (m && m.x && isSpecial(m.x)) return spriteImg(moodArtURI(m.x, person), SPECIALS[m.x].mood, px, px);
+            return m && m.e ? escapeHTML(m.e) : '🙂';
+        }
+
+        // Vestir o traje sobe o humor junto. Sem aviso proprio: o aviso de roupa nova ja sai.
+        let moodAutoTimer = null;
+        function setSpecialMood(person, id) {
+            const val = { e: SPECIALS[id].e, x: id, t: Date.now() };
+            state.mood[person] = val;
+            moodRev++;
+            moodPending[person] = val;
+            moodSilent[person] = true;
+            saveMoodLocal();
+            paintMood();
+            clearTimeout(moodAutoTimer);
+            moodAutoTimer = setTimeout(pullMood, 900);
+        }
+
+        function dressSpecial(person, id) {
+            if (specialOf(person) === id) return;
+            state.outfits[person].esp = { t: id };
+            setSpecialMood(person, id);
+            queueOutfitSave(person);
+        }
+
+        window.wearSpecial = function (id, both) {
+            const p = state.wardrobePerson;
+            if (!id) {
+                if (!specialOf(p)) return;
+                delete state.outfits[p].esp;
+                queueOutfitSave(p);
+                play8BitSound('tab');
+            } else {
+                (both ? ['lucas', 'grazi'] : [p]).forEach((w) => dressSpecial(w, id));
+                play8BitSound('save');
+                showToast(both ? 'Os dois vestidos! O humor do dia mudou junto 🎬' : 'Traje vestido! O humor do dia mudou junto 🎬', 'success');
+            }
+            paintWardrobeControls();
+        };
+
+        // Mexeu em uma peca comum: sai do traje (cabelo e acessorio combinam com Before Sunrise)
+        function leaveSpecial(person, slotKey) {
+            const id = specialOf(person);
+            if (!id || (id === 'sunrise' && (slotKey === 'hair' || slotKey === 'acc'))) return false;
+            delete state.outfits[person].esp;
+            return true;
+        }
+
+        function specialSlotHTML() {
+            const p = state.wardrobePerson;
+            const cur = specialOf(p);
+            const cards = Object.keys(SPECIALS).map((id) => {
+                const sp = SPECIALS[id];
+                const on = cur === id;
+                const both = specialOf('lucas') === id && specialOf('grazi') === id;
+                return `
+                    <div class="rounded-xl border-2 border-[#3b324a] p-2 ${on ? 'bg-[#fef9c3]' : 'bg-[#fdfbf7]'}">
+                        <button type="button" onclick="wearSpecial('${id}')" class="w-full flex items-center gap-2.5 text-left">
+                            ${spriteImg(outfitSpriteURI(p, { ...state.outfits[p], esp: { t: id } }), '', SPRITE_BASE[p].w * 2, 56)}
+                            <span class="flex-1 min-w-0">
+                                <span class="block text-[14px] font-bold text-[#3b324a] leading-tight">${sp.name}</span>
+                                <span class="block text-[12px] font-medium text-[#5a4e6e] leading-tight mt-0.5">${sp.who[p]}${on ? ' · vestindo ✓' : ''}</span>
+                            </span>
+                            ${spriteImg(moodArtURI(id, p), sp.mood, 36, 36)}
+                        </button>
+                        ${both ? '' : `<button type="button" onclick="wearSpecial('${id}', true)" class="w-full mt-2 py-2 rounded-lg bg-[#ffe4e6] border-2 border-[#3b324a] text-[12px] font-bold text-[#3b324a]">💞 Vestir os dois</button>`}
+                    </div>`;
+            }).join('');
+            return `
+                <div class="bg-white rounded-2xl pixel-box p-3">
+                    <div class="font-pixel-title text-[9px] text-[#3b324a] mb-1.5">🎬 ROUPAS ESPECIAIS</div>
+                    <p class="text-[12px] font-medium text-[#5a4e6e] leading-snug mb-2">O traje muda o humor do dia junto. Depois dá para trocar o humor.</p>
+                    <div class="space-y-2">${cards}</div>
+                    ${cur ? '<button type="button" onclick="wearSpecial()" class="w-full mt-2 py-2 rounded-lg bg-white border-2 border-[#3b324a] text-[12px] font-bold text-[#3b324a]">Tirar o traje e voltar à roupa de antes</button>' : ''}
+                </div>`;
         }
 
         // ---- cores ----
@@ -3975,6 +4201,12 @@
 
         // ---- montagem do boneco (grade de cores) ----
         function buildOutfitGrid(person, outfit) {
+            const esp = outfit.esp ? outfit.esp.t : '';
+            if (esp === 'doomsday') {
+                const art = DOOM_ART[person];
+                return art.rows.map((row) => [...row].map((c) => (c === '.' ? null : art.pal[c])));
+            }
+            if (esp === 'sunrise') outfit = { ...outfit, ...SUNRISE_LOOK[person] };
             const base = SPRITE_BASE[person];
             const tpl = BODY_TEMPLATE[person];
             const W = base.w;
@@ -4115,6 +4347,18 @@
                 for (let y = 17; y <= 21; y++) put(Math.floor(mid), y, q, 'jacket');
             }
 
+            // BEFORE SUNRISE: vestido longo de alca sobre a camiseta / gola e brilho do couro
+            if (esp === 'sunrise' && person === 'grazi') {
+                const dress = bottom.c;
+                paint('T', dress, 'skirt', (x, y) => y >= 19 || (y === 18 && x > cx0 + 1 && x < cx1 - 1) || (y === 17 && (x === cx0 + 2 || x === cx1 - 2)));
+                skirt(dress, 3);
+                const fold = lightOf(dress);
+                [[cx0 + 3, 20], [cx0 + 3, 21], [cx0 + 2, 23], [cx0 + 2, 24], [cx1 - 3, 24], [cx1 - 3, 25]].forEach(([x, y]) => put(x, y, mixColor(dress, fold, 0.45), 'skirt'));
+            } else if (esp === 'sunrise') {
+                const shine = '#6b6b78';
+                [[cx0 + 2, 17], [cx1 - 2, 17], [cx0 + 1, 18], [cx1 - 1, 18], [cx0 - 2, 18], [cx0 - 3, 19], [cx0 - 3, 20], [cx0 + 2, 19], [cx0 + 2, 20]].forEach(([x, y]) => put(x, y, shine, 'jacket'));
+            }
+
             // CALCADO
             const s = o.shoes;
             if (s.t === 'tenis') {
@@ -4222,8 +4466,7 @@
             return shaded;
         }
 
-        function outfitSpriteURI(person) {
-            const outfit = state.outfits[person];
+        function outfitSpriteURI(person, outfit = state.outfits[person]) {
             const key = person + '|' + stableStringify(outfit);
             if (spriteCache[key]) return spriteCache[key];
             let uri = person === 'grazi' ? GRAZI_SPRITE_URI : LUCAS_SPRITE_URI;
@@ -4334,7 +4577,7 @@
         window.setOutfitPiece = function (slotKey, type) {
             const p = state.wardrobePerson;
             const o = state.outfits[p];
-            if (o[slotKey].t === type) return;
+            if (!leaveSpecial(p, slotKey) && o[slotKey].t === type) return;
             o[slotKey].t = type;
             if (slotKey === 'top' && type === 'vestido') showToast('Vestido substitui a parte de baixo 👗', 'info');
             play8BitSound('heart');
@@ -4345,6 +4588,7 @@
         window.setOutfitColor = function (slotKey, color) {
             if (!/^#[0-9a-f]{6}$/i.test(color || '')) return;
             const p = state.wardrobePerson;
+            leaveSpecial(p, slotKey);
             state.outfits[p][slotKey].c = color.toLowerCase();
             queueOutfitSave(p);
             paintWardrobeControls();
@@ -4425,7 +4669,7 @@
 
         function paintWardrobeControls() {
             const box = document.getElementById('wardrobe-slots');
-            if (box) box.innerHTML = slotsFor(state.wardrobePerson).map(wardrobeSlotHTML).join('');
+            if (box) box.innerHTML = slotsFor(state.wardrobePerson).map(wardrobeSlotHTML).join('') + specialSlotHTML();
             refreshSprites();
         }
 
@@ -4456,7 +4700,7 @@
                             <button type="button" onclick="resetOutfit()" class="w-full py-2 rounded-xl bg-[#f3e8ff] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">↺ ROUPA ORIGINAL</button>
                         </div>
                     </div>
-                    <div id="wardrobe-slots" class="space-y-3">${slotsFor(state.wardrobePerson).map(wardrobeSlotHTML).join('')}</div>
+                    <div id="wardrobe-slots" class="space-y-3">${slotsFor(state.wardrobePerson).map(wardrobeSlotHTML).join('')}${specialSlotHTML()}</div>
                 </div>`;
         }
 
@@ -4700,6 +4944,7 @@
         // Saiu do app antes dos 20 s: salva a roupa e avisa agora
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) return;
+            if (Object.keys(moodPending).length) pullMood();
             ['lucas', 'grazi'].forEach((p) => {
                 if (outfitSaveTimers[p]) {
                     clearTimeout(outfitSaveTimers[p]);
