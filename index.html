@@ -4917,7 +4917,13 @@
         async function envia(){
          if(enviando||!syncStarted||!roomCode)return;enviando=true;
          try{while(fila.length){const q=fila[0],c='games/'+q.k.join('/');
-          if(q.k[0]==='tenis'||!((Number(await dbRequest(c,'GET'))||0)>=q.v))await dbRequest(c,'PUT',q.v);
+          if(q.k[0]==='tenis')await dbRequest(c,'PUT',q.v);
+          else{const antes=Number(await dbRequest(c,'GET'))||0;
+           if(q.v>antes){
+            // avisa so quando passa o recorde do outro (e nao a cada melhora de quem ja lidera)
+            const dele=q.k[0]==='rec'?Number(await dbRequest(`games/rec/${q.k[1]}/${other(q.k[2])}`,'GET'))||0:0;
+            await dbRequest(c,'PUT',q.v);
+            if(dele&&antes<=dele&&q.v>dele)sendNotice('recorde-'+q.k[1],q.k[2]);}}
           fila.shift();save()}}catch(e){}finally{enviando=false}
         }
         async function busca(){
