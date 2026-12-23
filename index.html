@@ -3977,7 +3977,9 @@
             doomsday: { name: 'Avengers: Doomsday', icon: '🦹', e: '🎭', mood: 'Máscara do Doom',
                 who: { lucas: 'Doutor Destino', grazi: 'Feiticeira Escarlate' } },
             sunrise: { name: 'Before Sunrise', icon: '🌅', e: '🎡', mood: 'Roda-gigante de Viena',
-                who: { lucas: 'Jesse', grazi: 'Céline' } }
+                who: { lucas: 'Jesse', grazi: 'Céline' } },
+            dourado: { name: 'Dourado: 2012 é ruim', icon: '📺', e: '👎', mood: 'Dourado: 2012 é ruim',
+                who: { lucas: 'Big Brother 10', grazi: 'Big Brother 10, versão Grazi' } }
         };
         const isSpecial = (id) => Object.prototype.hasOwnProperty.call(SPECIALS, id);
         const specialOf = (person) => { const e = state.outfits[person].esp; return e ? e.t : ''; };
@@ -4070,14 +4072,60 @@
             lucas: { top: { t: 'camiseta', c: '#a9adb5' }, jacket: { t: 'jaqueta', c: '#2b2b33' },
                 bottom: { t: 'calca', c: '#7fa3c7' }, shoes: { t: 'tenis', c: '#26262c' } },
             grazi: { top: { t: 'camiseta', c: '#f6f3ea' }, jacket: { t: 'nenhuma', c: '#26262c' },
-                bottom: { t: 'saialonga', c: '#2f4a8a' }, shoes: { t: 'bota', c: '#3a2a26' } }
+                bottom: { t: 'saialonga', c: '#2f4a8a' }, shoes: { t: 'sapato', c: '#3a2a26' } }
         };
+
+        // Dourado (BBB 10): pecas comuns + pano na cabeca, corrente e estampa pintados em buildOutfitGrid
+        const DOURADO_LOOK = { top: { t: 'camiseta', c: '#1f9d63' }, jacket: { t: 'nenhuma', c: '#26262c' },
+            bottom: { t: 'bermuda', c: '#f4f4f1' }, shoes: { t: 'chinelo', c: '#26262c' }, acc: { t: 'nenhum', c: '#26262c' } };
+        const CLOTH = { '#': '#191512', c: '#2e3350', l: '#535b85', d: '#20243a' };
+        // Linhas 0 a 17 do pano. _ = mantem o desenho, . = apaga (cabelo que sobraria para fora)
+        const CLOTH_ROWS = [
+            '......########......',
+            '....##cclllccc##....',
+            '...#cclllcccccdd#...',
+            '..#ccllccccccccdd#..',
+            '.#ccclcccccccccccd#.',
+            '.#cclccccccccccccd#.',
+            '.#cccccccccccccddd#.',
+            '.#lllcccccllllcccd#.',
+            '.#ddddlllldddddddd#.',
+            '____________________',
+            '____________________',
+            '____________________',
+            '____________________',
+            '#cl#____________#cd#',
+            '#clc____________ccd#',
+            '#clcd__________dccd#',
+            '#ccdd#________#ddcd#',
+            '_###d#________#d###_'
+        ];
+        const DOURADO_ART = { pal: {'#': '#191512', c: '#2e3350', l: '#535b85', d: '#20243a', s: '#dd9764', t: '#a8704c', w: '#ffffff', k: '#191512', m: '#7a3f30', g: '#1f9d63', v: '#dfe4ea', Y: '#fcc42e', y: '#d9941a'}, rows: [
+            '....########......',
+            '..##cclllccc##....',
+            '.#ccllccccccdd#...',
+            '.#clccccccccdd#...',
+            '#cccccccccccccd#..',
+            '#lllcccclllcccd#..',
+            '#cddddddddddddd#..',
+            '#c#kksssssskk#d#..',
+            '#c#skkksskkks#d#..',
+            '#l#sswksskwss#d#..',
+            '#c#ssssttss#####..',
+            '#cc#tttttt#YYYYy#.',
+            '#cd#tmmmmt#YYYyy#.',
+            '#cdd#ttttt#YYYYy#.',
+            '.##dd#####d#YY##..',
+            '..#gvggggvg#YY#...',
+            '..#ggvvvvgg#y#....',
+            '..############....'
+        ] };
 
         const moodArtCache = {};
         function moodArtURI(id, person) {
             const key = id + person;
             if (moodArtCache[key]) return moodArtCache[key];
-            let art = WHEEL_ART;
+            let art = id === 'dourado' ? DOURADO_ART : WHEEL_ART;
             if (id === 'doomsday') {   // so a cabeca do traje
                 const d = DOOM_ART[person];
                 const x0 = (d.rows[0].length - 18) / 2;
@@ -4141,10 +4189,10 @@
             paintWardrobeControls();
         };
 
-        // Mexeu em uma peca comum: sai do traje (cabelo e acessorio combinam com Before Sunrise)
+        // Mexeu em uma peca comum: sai do traje (cabelo combina com Before Sunrise e Dourado; acessorio, so com o primeiro)
         function leaveSpecial(person, slotKey) {
             const id = specialOf(person);
-            if (!id || (id === 'sunrise' && (slotKey === 'hair' || slotKey === 'acc'))) return false;
+            if (!id || (id !== 'doomsday' && slotKey === 'hair') || (id === 'sunrise' && slotKey === 'acc')) return false;
             delete state.outfits[person].esp;
             return true;
         }
@@ -4207,6 +4255,7 @@
                 return art.rows.map((row) => [...row].map((c) => (c === '.' ? null : art.pal[c])));
             }
             if (esp === 'sunrise') outfit = { ...outfit, ...SUNRISE_LOOK[person] };
+            if (esp === 'dourado') outfit = { ...outfit, ...DOURADO_LOOK };
             const base = SPRITE_BASE[person];
             const tpl = BODY_TEMPLATE[person];
             const W = base.w;
@@ -4351,9 +4400,19 @@
             if (esp === 'sunrise' && person === 'grazi') {
                 const dress = bottom.c;
                 paint('T', dress, 'skirt', (x, y) => y >= 19 || (y === 18 && x > cx0 + 1 && x < cx1 - 1) || (y === 17 && (x === cx0 + 2 || x === cx1 - 2)));
-                skirt(dress, 3);
-                const fold = lightOf(dress);
-                [[cx0 + 3, 20], [cx0 + 3, 21], [cx0 + 2, 23], [cx0 + 2, 24], [cx1 - 3, 24], [cx1 - 3, 25]].forEach(([x, y]) => put(x, y, mixColor(dress, fold, 0.45), 'skirt'));
+                // saia rodada e fechada ate o tornozelo: abre 1 pixel por linha
+                skirt(dress, 1);
+                for (let y = 23; y <= 25; y++) {
+                    const w = y - 22;
+                    for (let x = cx0 - w; x <= cx1 + w; x++) put(x, y, dress, 'skirt');
+                    put(cx0 - w - 1, y, OUTLINE);
+                    put(cx1 + w + 1, y, OUTLINE);
+                }
+                const fold = mixColor(dress, lightOf(dress), 0.5);
+                const dark = shadeOf(dress);
+                for (let x = cx0; x <= cx1; x++) put(x, 21, dark, 'skirt');   // cintura
+                [[cx0 + 3, 19], [cx0 + 3, 20], [cx0 + 2, 22], [cx0 + 1, 23], [cx0 + 1, 24], [cx0, 25], [cx0 + 6, 23], [cx0 + 6, 24], [cx0 + 6, 25]].forEach(([x, y]) => put(x, y, fold, 'skirt'));
+                [[cx0 + 4, 23], [cx0 + 4, 24], [cx0 + 3, 25], [cx1 - 1, 23], [cx1, 24], [cx1, 25]].forEach(([x, y]) => put(x, y, dark, 'skirt'));
             } else if (esp === 'sunrise') {
                 const shine = '#6b6b78';
                 [[cx0 + 2, 17], [cx1 - 2, 17], [cx0 + 1, 18], [cx1 - 1, 18], [cx0 - 2, 18], [cx0 - 3, 19], [cx0 - 3, 20], [cx0 + 2, 19], [cx0 + 2, 20]].forEach(([x, y]) => put(x, y, shine, 'jacket'));
@@ -4448,6 +4507,29 @@
                 const end = hairType === 'rabo' ? 16 : r;
                 for (let x = l + 1; x < end; x++) put(x, ty, a.c, 'acc');
                 put(Math.floor(W / 2), ty, lightOf(a.c), 'acc');
+            }
+
+            // DOURADO: pano na cabeca, barba por fazer, corrente e estampa
+            if (esp === 'dourado') {
+                const off = (W - 20) / 2;
+                CLOTH_ROWS.forEach((row, y) => {
+                    for (let x = 0; x < W; x++) {
+                        const c = row[x - off] || (y < 16 ? '.' : '_');
+                        if (c !== '_') put(x, y, c === '.' ? null : CLOTH[c], 'acc');
+                    }
+                });
+                const mx = Math.floor(mid);
+                if (person === 'lucas') {
+                    for (let y = 13; y <= 16; y++) for (let x = 4; x <= 15; x++) {
+                        const c = grid[y][x];
+                        if (piece[y][x] === 'acc' || !c || luminance(c) < 0.35 || (y === 13 && x > 5 && x < 14 && (x < 8 || x > 11))) continue;
+                        put(x, y, mixColor(c, '#2a1c18', 0.36), null);
+                    }
+                    put(9, 14, '#7a3f30', null); put(10, 14, '#7a3f30', null);
+                    [6, 7, 8, 11, 12, 13].forEach((x) => put(x, 9, '#2a1c18', null));
+                }
+                [[mx - 2, 17], [mx + 3, 17], [mx - 1, 18], [mx, 18], [mx + 1, 18], [mx + 2, 18]].forEach(([x, y]) => put(x, y, '#dfe4ea', 'acc'));
+                ['yyyy', 'y..y', 'yyyy'].forEach((row, i) => [...row].forEach((c, k) => { if (c === 'y') put(mx - 1 + k, 19 + i, '#e3e04c', 'acc'); }));
             }
 
             // SOMBRA: lado direito e barra de baixo de cada peca de roupa
