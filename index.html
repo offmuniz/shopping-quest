@@ -340,12 +340,12 @@
                 <span class="text-base">💬</span>
                 <span id="chat-badge" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#f43f5e] border-2 border-[#3b324a]"></span>
             </button>
-            <!-- Avisos (notificacoes) -->
-            <button id="notice-btn" onclick="navigateTo(state.currentScreen === 'avisos' ? 'mapa' : 'avisos')" title="Avisos no celular" aria-label="Avisos no celular" class="w-9 h-9 rounded-xl bg-[#ffe4e6] pixel-btn-sm flex items-center justify-center text-[#3b324a] shrink-0">
-                <span class="text-base">🔔</span>
+            <!-- Engrenagem (so configuracoes): avisos, dono e nome do aparelho -->
+            <button id="gear-btn" onclick="togglePop('config')" title="Configurações" aria-label="Configurações" aria-haspopup="dialog" class="relative w-9 h-9 rounded-xl bg-[#f3e8ff] pixel-btn-sm flex items-center justify-center text-[#3b324a] shrink-0">
+                <span class="text-base">⚙️</span>
             </button>
-            <!-- Sound Toggle Button -->
-            <button id="sound-toggle-btn" onclick="toggleSound()" title="Som 8-bit" class="w-9 h-9 rounded-xl bg-[#fef9c3] pixel-btn-sm flex items-center justify-center text-[#3b324a] shrink-0" aria-label="Alternar som 8-bit">
+            <!-- Som: volumes e player -->
+            <button id="sound-toggle-btn" onclick="togglePop('som')" title="Som e músicas" aria-label="Som e músicas" aria-haspopup="dialog" class="w-9 h-9 rounded-xl bg-[#fef9c3] pixel-btn-sm flex items-center justify-center text-[#3b324a] shrink-0">
                 <span id="sound-icon" class="text-base">🔊</span>
             </button>
             </div>
@@ -896,7 +896,10 @@
                 const gain = audioCtx.createGain();
                 osc.type = 'square';
                 osc.connect(gain);
-                gain.connect(audioCtx.destination);
+                const fx = audioCtx.createGain();
+                fx.gain.value = som.fx / 100;
+                gain.connect(fx);
+                fx.connect(audioCtx.destination);
 
                 if (type === 'heart') {
                     osc.frequency.setValueAtTime(523.25, now); // C5
@@ -942,15 +945,258 @@
             }
         }
 
-        window.toggleSound = function () {
-            state.soundEnabled = !state.soundEnabled;
+        // ---- SOM: volumes (musica e toques) e player das caixinhas de musica ----
+        // Musica nova: colocar o .mp3 em musicas/ e acrescentar uma linha aqui.
+        const MUSICAS = [
+            { f: 'caixinha-come-here.mp3', t: 'Come Here', a: 'Kath Bloom' },
+            { f: 'caixinha-alma-gemea.mp3', t: 'Alma Gêmea', a: 'Emicida' },
+            { f: 'caixinha-amor-meu-grande-amor.mp3', t: 'Amor Meu Grande Amor', a: 'Angela Ro Ro' },
+            { f: 'caixinha-tao-seu.mp3', t: 'Tão Seu', a: 'Skank' }
+        ];
+        const SOM_KEY = 'sq_som';
+        const som = { mus: 60, fx: 100, i: 0 };
+        try {
+            const g = JSON.parse(localStorage.getItem(SOM_KEY)) || {};
+            ['mus', 'fx'].forEach((k) => { if (Number.isFinite(g[k])) som[k] = Math.min(100, Math.max(0, g[k])); });
+            if (MUSICAS[g.i]) som.i = g.i;
+        } catch (e) {}
+        const player = { el: null, gain: null, want: false, hid: false };   // want = o casal quer ouvir; hid = pausou porque o app saiu da tela
+        const saveSom = () => { try { localStorage.setItem(SOM_KEY, JSON.stringify(som)); } catch (e) {} };
+        const mmss = (n) => Number.isFinite(n) ? `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}` : '0:00';
+
+        function paintSoundIcon() {
+            state.soundEnabled = som.fx > 0;
             const icon = document.getElementById('sound-icon');
-            if (icon) {
-                icon.textContent = state.soundEnabled ? '🔊' : '🔇';
+            if (icon) icon.textContent = player.want ? '🎵' : (som.fx > 0 ? '🔊' : '🔇');
+        }
+
+        function applyMusicVolume() {
+            if (!player.el) return;
+            if (player.gain) player.gain.gain.value = som.mus / 100;
+            else player.el.volume = som.mus / 100;
+        }
+
+        function ensurePlayer() {
+            if (player.el) return;
+            const el = player.el = new Audio();
+            el.preload = 'none';
+            // O iPhone ignora audio.volume: la o volume passa por um GainNode
+            el.volume = 0.5;
+            if (el.volume !== 0.5) {
+                try {
+                    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                    player.gain = audioCtx.createGain();
+                    audioCtx.createMediaElementSource(el).connect(player.gain);
+                    player.gain.connect(audioCtx.destination);
+                } catch (e) { player.gain = null; }
             }
-            if (state.soundEnabled) {
-                play8BitSound('heart');
+            applyMusicVolume();
+            el.src = 'musicas/' + MUSICAS[som.i].f;
+            el.addEventListener('ended', () => playTrack(som.i + 1));
+            ['timeupdate', 'loadedmetadata'].forEach((ev) => el.addEventListener(ev, paintPlayerTime));
+            el.addEventListener('error', () => {
+                if (!player.want) return;
+                player.want = false;
+                paintPlayer();
+                showToast('A música não carregou. Veja a internet e tente de novo.', 'warn');
+            });
+        }
+
+        async function startMusic() {
+            ensurePlayer();
+            player.want = true;
+            player.hid = false;
+            try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+            if (player.gain && audioCtx.state !== 'running') audioCtx.resume();
+            if (player.el.error) player.el.load();
+            if ('mediaSession' in navigator && window.MediaMetadata) {
+                const m = MUSICAS[som.i];
+                navigator.mediaSession.metadata = new MediaMetadata({ title: m.t, artist: m.a + ' (caixinha de música)', album: 'Shopping Quest' });
             }
+            paintPlayer();
+            try { await player.el.play(); } catch (e) {
+                if (e.name === 'NotAllowedError') { player.want = false; paintPlayer(); }
+            }
+        }
+
+        window.playTrack = function (i) {
+            ensurePlayer();
+            som.i = (i + MUSICAS.length) % MUSICAS.length;
+            saveSom();
+            player.el.src = 'musicas/' + MUSICAS[som.i].f;
+            startMusic();
+        };
+
+        window.toggleMusic = function () {
+            if (!player.want) { startMusic(); return; }
+            player.want = false;
+            player.el.pause();
+            paintPlayer();
+        };
+
+        window.seekMusic = function (v) {
+            if (player.el && Number.isFinite(player.el.duration)) player.el.currentTime = player.el.duration * v / 1000;
+        };
+
+        // A musica para quando o app sai da tela e volta junto com ele
+        document.addEventListener('visibilitychange', () => {
+            if (!player.want) return;
+            if (document.hidden) { player.hid = true; player.el.pause(); }
+            else if (player.hid) startMusic();
+        });
+
+        window.setVolume = function (qual, v, fim) {
+            som[qual] = Number(v);
+            document.querySelectorAll(`[data-vol="${qual}"]`).forEach((el) => {
+                if (el.type === 'range') el.style.setProperty('--p', som[qual] + '%');
+                else el.textContent = som[qual] ? som[qual] + '%' : 'mudo';
+            });
+            applyMusicVolume();
+            paintSoundIcon();
+            if (fim) { saveSom(); if (qual === 'fx') play8BitSound('heart'); }
+        };
+
+        function paintPlayerTime() {
+            const bar = document.getElementById('mus-bar');
+            if (!bar) return;
+            const el = player.el, d = el && Number.isFinite(el.duration) ? el.duration : 0;
+            if (document.activeElement !== bar || !bar.dataset.drag) bar.value = d ? Math.round(el.currentTime / d * 1000) : 0;
+            document.getElementById('mus-now').textContent = mmss(el ? el.currentTime : 0);
+            document.getElementById('mus-end').textContent = d ? mmss(d) : '--:--';
+        }
+
+        function paintPlayer() {
+            paintSoundIcon();
+            const list = document.getElementById('mus-list');
+            if (!list) return;
+            const m = MUSICAS[som.i];
+            document.getElementById('mus-title').textContent = m.t;
+            document.getElementById('mus-artist').textContent = m.a;
+            const b = document.getElementById('mus-play');
+            b.textContent = player.want ? '❚❚' : '▶';
+            b.setAttribute('aria-label', player.want ? 'Pausar' : 'Tocar');
+            list.innerHTML = MUSICAS.map((x, i) => `
+                <button type="button" onclick="${i === som.i ? 'toggleMusic()' : `playTrack(${i})`}" ${i === som.i ? 'aria-current="true"' : ''}
+                    class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl border-2 border-[#3b324a] text-left text-[#3b324a] ${i === som.i ? 'bg-[#fef08a]' : 'bg-white'}">
+                    <span class="w-4 shrink-0 text-center text-[12px]">${i === som.i && player.want ? '♪' : i + 1}</span>
+                    <span class="min-w-0"><span class="block text-[13px] font-bold leading-tight">${x.t}</span><span class="block text-[11px] font-medium text-[#5a4e6e] leading-tight">${x.a}</span></span>
+                </button>`).join('');
+            paintPlayerTime();
+        }
+
+        function somPopHTML() {
+            injectLoveRangeStyle();
+            const vol = (k, nome) => `
+                <div>
+                    <div class="flex justify-between text-[13px] font-bold text-[#3b324a]"><span>${nome}</span><span data-vol="${k}">${som[k] ? som[k] + '%' : 'mudo'}</span></div>
+                    <input type="range" min="0" max="100" step="5" value="${som[k]}" data-vol="${k}" aria-label="${nome}" class="love-range" style="--p:${som[k]}%"
+                        oninput="setVolume('${k}', this.value)" onchange="setVolume('${k}', this.value, true)">
+                </div>`;
+            const b = 'h-11 rounded-xl pixel-btn-sm text-[15px] font-bold text-[#3b324a] flex items-center justify-center';
+            return `
+                ${vol('mus', 'Volume da música')}
+                ${vol('fx', 'Volume dos toques')}
+                <div class="border-t-2 border-dashed border-[#3b324a]/30 pt-3">
+                    <div class="text-center"><div id="mus-title" class="text-[15px] font-bold text-[#3b324a] leading-tight"></div><div id="mus-artist" class="text-[12px] font-medium text-[#5a4e6e]"></div></div>
+                    <input type="range" id="mus-bar" min="0" max="1000" value="0" aria-label="Posição na música" style="width:100%;height:26px;accent-color:#f43f5e;margin:0"
+                        oninput="this.dataset.drag=1" onchange="delete this.dataset.drag;seekMusic(this.value)">
+                    <div class="flex justify-between text-[11px] font-bold text-[#5a4e6e] -mt-1"><span id="mus-now">0:00</span><span id="mus-end">--:--</span></div>
+                    <div class="grid grid-cols-3 gap-2 mt-1.5">
+                        <button type="button" onclick="playTrack(som.i - 1)" aria-label="Música anterior" class="${b} bg-white">◀◀</button>
+                        <button type="button" id="mus-play" onclick="toggleMusic()" class="${b} bg-[#dcfce7]"></button>
+                        <button type="button" onclick="playTrack(som.i + 1)" aria-label="Próxima música" class="${b} bg-white">▶▶</button>
+                    </div>
+                </div>
+                <div id="mus-list" class="space-y-1.5"></div>`;
+        }
+
+        // ---- CAIXINHA FLUTUANTE do topo ('som' ou 'config'): abre por cima, sem trocar de tela ----
+        window.closePop = function () {
+            const el = document.getElementById('pop-box');
+            if (el) el.remove();
+            ['gear-btn', 'sound-toggle-btn'].forEach((id) => { const b = document.getElementById(id); if (b) b.setAttribute('aria-expanded', 'false'); });
+        };
+
+        window.togglePop = function (qual) {
+            const cur = document.getElementById('pop-box');
+            const same = cur && cur.dataset.qual === qual;
+            closePop();
+            play8BitSound('tab');
+            if (same) return;
+            const bottom = document.getElementById('app-header').getBoundingClientRect().bottom;
+            const shell = document.getElementById('app-shell').getBoundingClientRect();
+            const wide = matchMedia('(min-width: 640px)').matches;
+            const el = document.createElement('div');
+            el.id = 'pop-box';
+            el.dataset.qual = qual;
+            el.className = 'fixed sm:absolute inset-x-0 bottom-0 z-40 bg-[#3b324a]/40 px-3 pt-2 pb-4 flex justify-end items-start';
+            el.style.top = (bottom - (wide ? shell.top : 0)) + 'px';
+            el.innerHTML = `<div role="dialog" aria-label="${qual === 'som' ? 'Som e músicas' : 'Configurações'}" class="bg-[#fdfbf7] rounded-2xl pixel-box p-3.5 w-full max-w-[320px] max-h-full overflow-y-auto space-y-3">${qual === 'som' ? somPopHTML() : configPopHTML()}</div>`;
+            el.addEventListener('click', (e) => { if (e.target === el) closePop(); });
+            document.getElementById('toast-container').before(el);
+            document.getElementById(qual === 'som' ? 'sound-toggle-btn' : 'gear-btn').setAttribute('aria-expanded', 'true');
+            if (qual === 'som') paintPlayer(); else paintOwner();
+        };
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePop(); });
+
+        function configPopHTML() {
+            return `
+                <div class="grid grid-cols-2 gap-2.5">
+                    ${[['avisos', '🔔', 'Avisos', 'bg-[#fef9c3]'], ['historico', '📜', 'Histórico', 'bg-[#f3e8ff]']].map(([tela, emoji, nome, cor]) => `
+                    <button type="button" onclick="navigateTo('${tela}')" class="py-2.5 rounded-xl ${cor} pixel-btn-sm text-[#3b324a] text-[13px] font-bold flex items-center justify-center gap-1.5"><span class="text-lg leading-none">${emoji}</span>${nome}</button>`).join('')}
+                </div>
+                <div class="border-t-2 border-dashed border-[#3b324a]/30 pt-3">
+                    <p class="text-[13px] font-bold text-[#3b324a] mb-1.5">Este aparelho é de quem?</p>
+                    <div id="dev-owner" class="grid grid-cols-2 gap-2"></div>
+                    <p class="text-[11px] font-medium text-[#5a4e6e] mt-1.5">Os recados 💌 dessa pessoa chegam aqui, se os avisos estiverem ligados.</p>
+                </div>
+                <div>
+                    <label for="dev-name" class="block text-[13px] font-bold text-[#3b324a] mb-1">Nome do aparelho</label>
+                    <div class="flex gap-2">
+                        <input id="dev-name" type="text" maxlength="40" autocomplete="off" style="font-size:16px" value="${escapeHTML(getDeviceName())}"
+                            onkeydown="if (event.key === 'Enter') saveDeviceName()" class="flex-1 min-w-0 rounded-xl border-2 border-[#3b324a] bg-white px-2.5 py-2 font-medium text-[#3b324a]">
+                        <button type="button" onclick="saveDeviceName()" class="px-3 rounded-xl bg-[#dcfce7] pixel-btn-sm text-[13px] font-bold text-[#3b324a]">Salvar</button>
+                    </div>
+                </div>`;
+        }
+
+        function paintOwner() {
+            const box = document.getElementById('dev-owner');
+            if (!box) return;
+            const dono = savedOwner();
+            box.innerHTML = ['lucas', 'grazi'].map((p) => `
+                <button type="button" onclick="setDeviceOwner('${p}')" aria-pressed="${dono === p}"
+                    class="py-2 rounded-xl border-2 border-[#3b324a] text-[13px] font-bold text-[#3b324a] flex items-center justify-center gap-1.5 ${dono === p ? 'bg-[#fef08a]' : 'bg-white'}">${chatSprite(p, 26)}${chatName(p)}</button>`).join('');
+        }
+
+        window.setDeviceOwner = function (p) {
+            let custom = null;
+            try {
+                localStorage.setItem(DEVOWNER_KEY, p);
+                custom = localStorage.getItem(DEVNAME_KEY);
+                if (!custom) {      // ainda sem nome: ja sugere um
+                    const ua = navigator.userAgent;
+                    const tipo = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Celular' : 'Computador';
+                    localStorage.setItem(DEVNAME_KEY, `${tipo} ${p === 'grazi' ? 'da Grazi' : 'do Lucas'}`);
+                    const inp = document.getElementById('dev-name');
+                    if (inp) inp.value = getDeviceName();
+                }
+            } catch (e) {}
+            paintOwner();
+            play8BitSound('toggle');
+            showToast(`Este aparelho é ${p === 'grazi' ? 'da Grazi' : 'do Lucas'}.`, 'success');
+            refreshPush();
+        };
+
+        window.saveDeviceName = function () {
+            const name = document.getElementById('dev-name').value.trim();
+            if (!name) { showToast('Escreva um nome para o aparelho.', 'warn'); return; }
+            try { localStorage.setItem(DEVNAME_KEY, name.slice(0, 40)); } catch (e) {}
+            document.getElementById('dev-name').blur();
+            paintOwner();
+            play8BitSound('save');
+            showToast('Nome do aparelho salvo!', 'success');
+            refreshPush();
         };
 
         // =========================================================
@@ -1395,6 +1641,7 @@
         // 8. SCREEN RENDERERS: MAPA, LISTA, NOVO/EDITAR, DETALHE
         // =========================================================
         window.navigateTo = function (screen, mallId = null) {
+            closePop();
             play8BitSound('tab');
             state.currentScreen = screen;
             if (mallId) {
@@ -1795,8 +2042,6 @@
                         ${cardsHTML}
                     </div>
 
-                    <button type="button" onclick="navigateTo('historico')"
-                        class="w-full mt-4 py-2.5 rounded-xl bg-[#f3e8ff] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">📜 HISTÓRICO DE ALTERAÇÕES</button>
                 </div>
             `;
         }
@@ -3064,6 +3309,7 @@
         }
 
         window.toggleChatScreen = function () {
+            closePop();
             navigateTo(state.currentScreen === 'chat' ? 'mapa' : 'chat');
         };
 
@@ -3218,12 +3464,12 @@
                     <div class="flex gap-2 mt-2.5">
                         <button type="button" onclick="openWardrobe()"
                             class="flex-1 min-w-0 py-2 px-1 rounded-xl bg-white pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">👕 TROCAR ROUPAS</button>
-                        <button type="button" onclick="navigateTo('horoscopo')" title="Horóscopo" aria-label="Horóscopo"
-                            class="relative w-11 rounded-xl bg-[#f3e8ff] pixel-btn-sm text-base">🔮<span data-horo-dot class="${horoHasNew() ? '' : 'hidden'} absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#f43f5e] border-2 border-[#3b324a]"></span></button>
-                        <button type="button" onclick="navigateTo('jogos')" title="Jogos" aria-label="Jogos"
-                            class="w-11 rounded-xl bg-[#dcfce7] pixel-btn-sm text-base">🎮</button>
-                        <button type="button" onclick="openRecado()" title="Mandar recado" aria-label="Mandar recado"
-                            class="w-11 rounded-xl bg-[#ffe4e6] pixel-btn-sm text-base">💌</button>
+                    </div>
+                    <div class="grid grid-cols-3 mt-2 -mb-1">
+                        ${[['horoscopo', '🔮', 'Horóscopo'], ['jogos', '🎮', 'Jogos'], ['recado', '💌', 'Recado']].map(([acao, emoji, nome]) => `
+                        <button type="button" onclick="${acao === 'recado' ? 'openRecado()' : `navigateTo('${acao}')`}"
+                            class="min-h-[40px] flex items-center justify-center gap-1 text-[12px] font-bold text-[#5a4e6e] active:opacity-60">
+                            <span class="relative text-[15px] leading-none">${emoji}${acao === 'horoscopo' ? `<span data-horo-dot class="${horoHasNew() ? '' : 'hidden'} absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#f43f5e] border-2 border-[#3b324a]"></span>` : ''}</span>${nome}</button>`).join('')}
                     </div>
                 </div>`;
         }
@@ -3520,6 +3766,18 @@
         // =========================================================
         const DEVICE_KEY = 'sq_dev';
         const DEVNAME_KEY = 'sq_devname';
+        const DEVOWNER_KEY = 'sq_dono';     // 'lucas' ou 'grazi'; sem isso, vale o nome do aparelho
+
+        const ownerFromName = (dn) => {
+            const n = String(dn || '').toLowerCase();
+            return n.includes('grazi') ? 'grazi' : (n.includes('lucas') ? 'lucas' : null);
+        };
+
+        function savedOwner() {
+            let o = null;
+            try { o = localStorage.getItem(DEVOWNER_KEY); } catch (e) {}
+            return o === 'lucas' || o === 'grazi' ? o : ownerFromName(getDeviceName());
+        }
         let historyCache = [];
 
         function getDeviceId() {
@@ -3675,6 +3933,7 @@
             const name = (prompt('Nome deste aparelho (ex: iPhone do Lucas):', cur) || '').trim().slice(0, 40);
             if (!name) return;
             try { localStorage.setItem(DEVNAME_KEY, name); } catch (e) {}
+            refreshPush();
             showToast('Aparelho renomeado! Vale para as próximas ações.');
             renderApp();
         };
@@ -3704,7 +3963,7 @@
             container.innerHTML = `
                 <div class="p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <button type="button" onclick="navigateTo('lista')" class="px-2.5 py-1.5 rounded-xl bg-[#f3e8ff] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">← VOLTAR</button>
+                        <button type="button" onclick="navigateTo('mapa')" class="px-2.5 py-1.5 rounded-xl bg-[#f3e8ff] pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">← VOLTAR</button>
                         <h2 class="font-pixel-title text-[10px] text-[#3b324a]">📜 HISTÓRICO</h2>
                         <span class="w-[62px]"></span>
                     </div>
@@ -4877,6 +5136,7 @@
         function horoMarkSeen(t) {
             horo.latest = Math.max(horo.latest, t || 0);
             try { localStorage.setItem(HORO_SEEN, String(horo.latest)); } catch (e) {}
+            document.querySelectorAll('[data-horo-dot]').forEach((el) => el.classList.toggle('hidden', !horoHasNew()));
         }
 
         async function fetchHoro(limit) {
@@ -5143,7 +5403,7 @@
         async function savePushSubscription(sub) {
             const j = sub.toJSON();
             await dbRequest('push/' + getDeviceId(), 'PUT', {
-                endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, dn: getDeviceName()
+                endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, dn: getDeviceName(), dono: savedOwner()
             });
         }
 
@@ -5206,10 +5466,7 @@
         const RECADO_MAX = 300;
         const recado = { de: '', para: '', txt: '', busy: false };
 
-        function deviceOwner() {
-            const dn = String(getDeviceName() || '').toLowerCase();
-            return dn.includes('grazi') ? 'grazi' : (dn.includes('lucas') ? 'lucas' : chat.who);
-        }
+        const deviceOwner = () => savedOwner() || chat.who;
 
         function paintRecado() {
             const box = document.getElementById('recado-box');
@@ -5282,7 +5539,7 @@
             let ok = false;
             try {
                 const subs = Object.entries((await dbRequest('push', 'GET')) || {});
-                const alvos = subs.filter(([, v]) => v && (recado.para === 'ambos' || String(v.dn || '').toLowerCase().includes(recado.para)));
+                const alvos = subs.filter(([, v]) => v && (recado.para === 'ambos' || (v.dono || ownerFromName(v.dn)) === recado.para));
                 const nome = recado.para === 'ambos' ? 'Nenhum celular' : `O celular ${recado.para === 'grazi' ? 'da Grazi' : 'do Lucas'}`;
                 if (!alvos.length) showToast(`${nome} está com os avisos ligados.`.replace(/^O (.*) está/, 'O $1 não está'), 'warn');
                 else {
@@ -5348,6 +5605,7 @@
         // 10. INITIALIZE APP
         // =========================================================
         function initApp() {
+            paintSoundIcon();
             injectLoveRangeStyle();
             loadChatPrefs();
             loadMoodLocal();
@@ -5474,7 +5732,7 @@
         let run=null,raf=0;
         const rnd=(a,b)=>a+Math.random()*(b-a);
         let ac=null;
-        function beep(f,d=.1,type='square'){if(!state.soundEnabled)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;o.connect(v);v.connect(ac.destination);v.gain.setValueAtTime(.05,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+        function beep(f,d=.1,type='square'){if(!state.soundEnabled)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;const fx=ac.createGain();fx.gain.value=som.fx/100;o.connect(v);v.connect(fx);fx.connect(ac.destination);v.gain.setValueAtTime(.05,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
         function start(g){
          cancelAnimationFrame(raf);
