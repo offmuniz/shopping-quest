@@ -147,6 +147,18 @@
         @media (min-width: 640px) {
             html:not(.ios-app) #app-header { background-image: linear-gradient(to right, var(--tm-a), var(--tm-p), var(--tm-b)); }
         }
+        /* Equalizador da caixinha de musica: a cor acompanha o tema */
+        .eq { display: flex; align-items: flex-end; gap: 2px; width: 33px; height: 24px; flex: none; }
+        .eq i { flex: 1; height: 100%; transform-origin: bottom; transform: scaleY(.17); background: var(--tm-d); filter: saturate(1.7) brightness(.84); }
+        .eq i:nth-child(even) { background: var(--tm-e); }
+        .fino .eq { width: 22px; height: 12px; }
+        #music-card.on .eq i { animation: eq 1.1s steps(1) infinite; }
+        #music-card.on .eq i:nth-child(1) { animation-delay: -.2s; }
+        #music-card.on .eq i:nth-child(2) { animation-delay: -.75s; animation-duration: .9s; }
+        #music-card.on .eq i:nth-child(3) { animation-delay: -.4s; animation-duration: 1.3s; }
+        #music-card.on .eq i:nth-child(4) { animation-delay: -.95s; }
+        #music-card.on .eq i:nth-child(5) { animation-delay: -.55s; animation-duration: 1s; }
+        @keyframes eq { 0% { transform: scaleY(.33); } 17% { transform: scaleY(.83); } 33% { transform: scaleY(.5); } 50% { transform: scaleY(1); } 67% { transform: scaleY(.33); } 83% { transform: scaleY(.67); } }
         .tema-op { border: 2px solid #3b324a; border-radius: 12px; overflow: hidden; background: #fff; padding: 0; font-weight: 700; color: #3b324a; }
         .tema-op[aria-pressed="true"] { background: #fef08a; box-shadow: 0 0 0 2px #3b324a; }
 
@@ -873,7 +885,7 @@
         async function startSync() {
             if (!FIREBASE_URL) { setSyncStatus('off'); return; }
             roomCode = getRoomCode();
-            prepareMusicToken().catch(() => {});
+            autoStartMusic().catch(() => {});
             if (!roomCode) { setSyncStatus('off'); return; }
             setSyncStatus('busy');
             try {
@@ -1003,13 +1015,14 @@
             nota: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><path d="M9 3l11-2v14.5a3.5 3.5 0 1 1-3-3.46V6.6L12 7.5v11a3.5 3.5 0 1 1-3-3.46z"/></svg>'
         };
         const SOM_KEY = 'sq_som';
-        const som = { mus: 60, fx: 100, i: 0 };
+        const som = { mus: 60, fx: 100, i: 0, p: 0 };    // p = segundo em que a musica parou
         try {
             const g = JSON.parse(localStorage.getItem(SOM_KEY)) || {};
             ['mus', 'fx'].forEach((k) => { if (Number.isFinite(g[k])) som[k] = Math.min(100, Math.max(0, g[k])); });
             if (MUSICAS[g.i]) som.i = g.i;
+            if (Number.isFinite(g.p) && g.p > 0) som.p = g.p;
         } catch (e) {}
-        const player = { el: null, gain: null, want: false, hid: false };   // want = o casal quer ouvir; hid = pausou porque o app saiu da tela
+        const player = { el: null, gain: null, want: false, hid: false, auto: false, wait: false, nivel: 0, back: som.p };   // want = o casal quer ouvir; hid = pausou porque o app saiu da tela
         let musToken = '';      // sha256 do codigo do casal: libera as musicas sem mostrar o codigo no endereco
         async function prepareMusicToken() {
             if (musToken || !roomCode) return;
@@ -1049,24 +1062,36 @@
             }
             applyMusicVolume();
             el.addEventListener('ended', () => playTrack(som.i + 1));
+            // volta de onde parou, uma vez so, na primeira musica depois de abrir o app
+            el.addEventListener('loadedmetadata', () => {
+                if (player.back && player.back < el.duration - 5) el.currentTime = player.back;
+                player.back = 0;
+            });
+            el.addEventListener('timeupdate', () => {
+                if (Math.abs(el.currentTime - som.p) > 5 && !player.back) { som.p = Math.round(el.currentTime); saveSom(); }
+            });
             ['timeupdate', 'loadedmetadata'].forEach((ev) => el.addEventListener(ev, paintPlayerTime));
+            ['playing', 'pause', 'waiting', 'emptied'].forEach((ev) => el.addEventListener(ev, paintMusicCard));
             el.addEventListener('error', () => {
                 if (!player.want) return;
                 player.want = false;
                 paintPlayer();
+                if (player.auto) return;      // comecou sozinha: falha sem incomodar
                 showToast('A música não carregou. Veja a internet e tente de novo.', 'warn');
             });
         }
 
-        async function startMusic() {
+        async function startMusic(auto = false) {
+            player.auto = auto;
+            if (!auto) player.wait = false;
             if (!roomCode) { showToast('Conecte o código do casal para ouvir as músicas.', 'warn'); return; }
             ensurePlayer();
             if (!musToken) await prepareMusicToken();
             if (player.el.src !== musicURL()) player.el.src = musicURL();
             player.want = true;
             player.hid = false;
-            try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-            if (player.gain && audioCtx.state !== 'running') audioCtx.resume();
+            try { if (navigator.audioSession) navigator.audioSession.type = auto ? 'ambient' : 'playback'; } catch (e) {}   // sozinha: respeita o silencioso do iPhone
+            if (player.gain && audioCtx.state !== 'running') audioCtx.resume().then(paintMusicCard, () => {});
             if (player.el.error) player.el.load();
             if ('mediaSession' in navigator && window.MediaMetadata) {
                 const m = MUSICAS[som.i];
@@ -1081,15 +1106,19 @@
         window.playTrack = function (i) {
             ensurePlayer();
             som.i = (i + MUSICAS.length) % MUSICAS.length;
+            som.p = player.back = 0;
             saveSom();
             if (player.el.src) player.el.currentTime = 0;
-            startMusic();
+            startMusic(player.auto && player.want);
         };
 
         window.toggleMusic = function () {
             if (!player.want) { startMusic(); return; }
             player.want = false;
+            player.wait = false;
             player.el.pause();
+            som.p = Math.round(player.el.currentTime);
+            saveSom();
             paintPlayer();
         };
 
@@ -1101,13 +1130,33 @@
         document.addEventListener('visibilitychange', () => {
             if (!player.want) return;
             if (document.hidden) { player.hid = true; player.el.pause(); }
-            else if (player.hid) startMusic();
+            else if (player.hid) startMusic(player.auto);
         });
+
+        // A musica comeca ao abrir o app (ultima musica, volume e ponto salvos). Volume 0 = nao comeca.
+        // Quase todo celular proibe som antes do primeiro toque: nesse caso ela entra no primeiro toque na tela.
+        const isSounding = () => Boolean(player.want && player.el && !player.el.paused && (!player.gain || audioCtx.state === 'running'));
+
+        async function autoStartMusic() {
+            if (!roomCode || !som.mus || player.want) return;
+            player.wait = true;
+            await prepareMusicToken();
+            if (!player.wait || document.hidden) return;
+            startMusic(true);
+        }
+
+        ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, (e) => {
+            if (!player.wait || !musToken) return;
+            if (isSounding()) { player.wait = false; return; }
+            // nos controles do player quem manda e o proprio botao
+            if (e.target.closest && e.target.closest('#pop-box, #music-card button')) { player.wait = false; if (player.want && !isSounding()) player.want = false; return; }
+            if (som.mus) startMusic(true);
+        }, { capture: true, passive: true }));
 
         window.setVolume = function (qual, v, fim) {
             som[qual] = Number(v);
             document.querySelectorAll(`[data-vol="${qual}"]`).forEach((el) => {
-                if (el.type === 'range') el.style.setProperty('--p', som[qual] + '%');
+                if (el.type === 'range') { el.value = som[qual]; el.style.setProperty('--p', som[qual] + '%'); }
                 else el.textContent = som[qual] ? som[qual] + '%' : 'mudo';
             });
             applyMusicVolume();
@@ -1119,13 +1168,89 @@
             const bar = document.getElementById('mus-bar');
             if (!bar) return;
             const el = player.el, d = el && Number.isFinite(el.duration) ? el.duration : 0;
-            if (document.activeElement !== bar || !bar.dataset.drag) bar.value = d ? Math.round(el.currentTime / d * 1000) : 0;
+            if (document.activeElement !== bar || !bar.dataset.drag) {
+                bar.value = d ? Math.round(el.currentTime / d * 1000) : 0;
+                bar.style.setProperty('--p', bar.value / 10 + '%');
+            }
             document.getElementById('mus-now').textContent = mmss(el ? el.currentTime : 0);
             document.getElementById('mus-end').textContent = d ? mmss(d) : '--:--';
         }
 
+        // ---- Caixinha da home: nome, artista e barrinhas que se mexem so quando ha som ----
+        function musicCardHTML() {
+            injectLoveRangeStyle();
+            const m = MUSICAS[som.i], open = player.nivel === 2;
+            const b = 'h-11 rounded-xl pixel-btn-sm text-[#3b324a] flex items-center justify-center';
+            // nivel 0 = linha fina | 1 = caixinha com botao | 2 = com as opcoes. Cada toque passa para o proximo.
+            if (!player.nivel) return `
+                <div id="music-card" role="button" tabindex="0" aria-expanded="false" aria-label="Música" onclick="toggleMusicCard()" onkeydown="if (event.key === 'Enter') toggleMusicCard()"
+                    class="fino bg-white rounded-lg border-2 border-[#3b324a] h-7 px-2 flex items-center gap-2 cursor-pointer leading-none text-[#3b324a] ${isSounding() ? 'on' : ''}">
+                    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                    <span class="flex-1 min-w-0 truncate text-[12px] leading-[18px]"><b id="mc-t">${m.t}</b> <span class="text-[11px] text-[#5a4e6e]">· <span id="mc-a">${m.a}</span></span></span>
+                </div>`;
+            return `
+                <div id="music-card" class="bg-white rounded-2xl pixel-box-sm ${isSounding() ? 'on' : ''}">
+                    <div class="flex items-center gap-1 pl-3 pr-1.5 py-1.5">
+                        <div role="button" tabindex="0" aria-expanded="${open}" aria-label="Opções da música" class="flex-1 min-w-0 min-h-[40px] flex items-center gap-2.5 cursor-pointer" onclick="toggleMusicCard()" onkeydown="if (event.key === 'Enter') toggleMusicCard()">
+                            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                            <span class="flex-1 min-w-0 leading-tight"><span id="mc-t" class="block truncate text-[13px] font-bold text-[#3b324a]">${m.t}</span><span id="mc-a" class="block truncate text-[11px] font-medium text-[#5a4e6e]">${m.a}</span></span>
+                            <svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="#3b324a" stroke-width="2.5" aria-hidden="true" class="shrink-0 mr-1" style="${open ? 'transform:rotate(180deg)' : ''}"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg>
+                        </div>
+                        ${open ? '' : `<button type="button" onclick="toggleMusic()" class="mc-play w-10 h-10 shrink-0 flex items-center justify-center text-[#3b324a]"></button>`}
+                    </div>
+                    ${open ? `
+                    <div class="border-t-2 border-dashed border-[#3b324a]/30 p-3 space-y-3">
+                        ${volumeHTML('mus', 'Volume da música')}
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="playTrack(som.i - 1)" aria-label="Música anterior" class="${b} bg-white">${ICO.prev}</button>
+                            <button type="button" onclick="toggleMusic()" class="mc-play ${b} bg-[#dcfce7]"></button>
+                            <button type="button" onclick="playTrack(som.i + 1)" aria-label="Próxima música" class="${b} bg-white">${ICO.next}</button>
+                        </div>
+                        <div id="mc-list" class="space-y-2"></div>
+                    </div>` : ''}
+                </div>`;
+        }
+
+        window.toggleMusicCard = function () {
+            player.nivel = (player.nivel + 1) % 3;
+            document.getElementById('music-card').outerHTML = musicCardHTML();
+            paintMusicCard();
+        };
+
+        const trackListHTML = () => MUSICAS.map((x, i) => `
+                <button type="button" onclick="${i === som.i ? 'toggleMusic()' : `playTrack(${i})`}" ${i === som.i ? 'aria-current="true"' : ''}
+                    class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl border-2 border-[#3b324a] text-left text-[#3b324a] ${i === som.i ? 'bg-[#fef08a]' : 'bg-white'}">
+                    <span class="w-4 shrink-0 text-center text-[12px]">${i === som.i && player.want ? ICO.nota : i + 1}</span>
+                    <span class="min-w-0"><span class="block text-[13px] font-bold leading-tight">${x.t}</span><span class="block text-[11px] font-medium text-[#5a4e6e] leading-tight">${x.a}</span></span>
+                </button>`).join('');
+
+        const volumeHTML = (k, nome) => `
+                <div>
+                    <div class="flex justify-between text-[13px] font-bold text-[#3b324a]"><span>${nome}</span><span data-vol="${k}">${som[k] ? som[k] + '%' : 'mudo'}</span></div>
+                    <input type="range" min="0" max="100" step="5" value="${som[k]}" data-vol="${k}" aria-label="${nome}" class="love-range" style="--p:${som[k]}%"
+                        oninput="setVolume('${k}', this.value)" onchange="setVolume('${k}', this.value, true)">
+                </div>`;
+
+        function paintMusicCard() {
+            const box = document.getElementById('music-card');
+            if (!box) return;
+            const m = MUSICAS[som.i];
+            box.classList.toggle('on', isSounding());
+            document.getElementById('mc-t').textContent = m.t;
+            document.getElementById('mc-a').textContent = m.a;
+            const b = box.querySelector('.mc-play');
+            if (b) {
+                b.innerHTML = player.want ? ICO.pause : ICO.play;
+                b.setAttribute('aria-label', player.want ? 'Pausar' : 'Tocar');
+            }
+            const list = document.getElementById('mc-list');
+            const html = list ? trackListHTML() : '';
+            if (list && list.dataset.h !== som.i + '|' + player.want) { list.innerHTML = html; list.dataset.h = som.i + '|' + player.want; }
+        }
+
         function paintPlayer() {
             paintSoundIcon();
+            paintMusicCard();
             const list = document.getElementById('mus-list');
             if (!list) return;
             const m = MUSICAS[som.i];
@@ -1134,31 +1259,20 @@
             const b = document.getElementById('mus-play');
             b.innerHTML = player.want ? ICO.pause : ICO.play;
             b.setAttribute('aria-label', player.want ? 'Pausar' : 'Tocar');
-            list.innerHTML = MUSICAS.map((x, i) => `
-                <button type="button" onclick="${i === som.i ? 'toggleMusic()' : `playTrack(${i})`}" ${i === som.i ? 'aria-current="true"' : ''}
-                    class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl border-2 border-[#3b324a] text-left text-[#3b324a] ${i === som.i ? 'bg-[#fef08a]' : 'bg-white'}">
-                    <span class="w-4 shrink-0 text-center text-[12px]">${i === som.i && player.want ? ICO.nota : i + 1}</span>
-                    <span class="min-w-0"><span class="block text-[13px] font-bold leading-tight">${x.t}</span><span class="block text-[11px] font-medium text-[#5a4e6e] leading-tight">${x.a}</span></span>
-                </button>`).join('');
+            list.innerHTML = trackListHTML();
             paintPlayerTime();
         }
 
         function somPopHTML() {
             injectLoveRangeStyle();
-            const vol = (k, nome) => `
-                <div>
-                    <div class="flex justify-between text-[13px] font-bold text-[#3b324a]"><span>${nome}</span><span data-vol="${k}">${som[k] ? som[k] + '%' : 'mudo'}</span></div>
-                    <input type="range" min="0" max="100" step="5" value="${som[k]}" data-vol="${k}" aria-label="${nome}" class="love-range" style="--p:${som[k]}%"
-                        oninput="setVolume('${k}', this.value)" onchange="setVolume('${k}', this.value, true)">
-                </div>`;
             const b = 'h-11 rounded-xl pixel-btn-sm text-[15px] font-bold text-[#3b324a] flex items-center justify-center';
             return `
-                ${vol('mus', 'Volume da música')}
-                ${vol('fx', 'Volume dos toques')}
+                ${volumeHTML('mus', 'Volume da música')}
+                ${volumeHTML('fx', 'Volume dos toques')}
                 <div class="border-t-2 border-dashed border-[#3b324a]/30 pt-3">
                     <div class="text-center"><div id="mus-title" class="text-[15px] font-bold text-[#3b324a] leading-tight"></div><div id="mus-artist" class="text-[12px] font-medium text-[#5a4e6e]"></div></div>
-                    <input type="range" id="mus-bar" min="0" max="1000" value="0" aria-label="Posição na música" style="width:100%;height:26px;accent-color:#f43f5e;margin:0"
-                        oninput="this.dataset.drag=1" onchange="delete this.dataset.drag;seekMusic(this.value)">
+                    <input type="range" id="mus-bar" min="0" max="1000" value="0" aria-label="Posição na música" class="love-range mus-range" style="--p:0%"
+                        oninput="this.dataset.drag=1;this.style.setProperty('--p', this.value / 10 + '%')" onchange="delete this.dataset.drag;seekMusic(this.value)">
                     <div class="flex justify-between text-[11px] font-bold text-[#5a4e6e] -mt-1"><span id="mus-now">0:00</span><span id="mus-end">--:--</span></div>
                     <div class="grid grid-cols-3 gap-2 mt-1.5">
                         <button type="button" onclick="playTrack(som.i - 1)" aria-label="Música anterior" class="${b} bg-white">${ICO.prev}</button>
@@ -1854,8 +1968,10 @@
                           })
                           .join('');
 
+            setTimeout(paintMusicCard, 0);
             container.innerHTML = `
                 <div class="p-3.5 space-y-3">
+                    ${musicCardHTML()}
                     ${moodStripHTML()}
 
                     <!-- Segmented Overworld Map Toggle -->
@@ -2980,18 +3096,30 @@
             });
             const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'>${rects}</svg>`;
             const uri = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+            const gray = uri.replace(/%23f43f5e/g, '%23b3aebb').replace(/%233b324a/g, '%23857e92');
+            // Coracao e trilho sao desenhados no fundo do proprio campo. A bolinha do sistema fica invisivel:
+            // o iPhone pinta um quadro branco nela. Assim fica igual em todo aparelho.
             const css = `
-                .love-range{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;cursor:pointer;touch-action:pan-y;margin:0}
-                .love-range:focus{outline:none}
-                .love-range::-webkit-slider-runnable-track{height:12px;border:3px solid #3b324a;border-radius:8px;background:linear-gradient(to right,#fda4af 0,#fda4af var(--p,50%),#fff var(--p,50%),#fff 100%)}
-                .love-range::-moz-range-track{height:6px;border:3px solid #3b324a;border-radius:8px;background:#fff}
-                .love-range::-moz-range-progress{height:6px;background:#fda4af;border-radius:6px}
-                .love-range::-webkit-slider-thumb{-webkit-appearance:none;width:33px;height:30px;margin-top:-9px;border:none;background:${uri} center/contain no-repeat;image-rendering:pixelated}
-                .love-range::-moz-range-thumb{width:33px;height:30px;border:none;background:${uri} center/contain no-repeat;image-rendering:pixelated}
-                .love-range.unvoted::-webkit-slider-runnable-track{background:#fff}
-                .love-range.unvoted::-webkit-slider-thumb{filter:grayscale(1) opacity(.6)}
-                .love-range.unvoted::-moz-range-progress{background:transparent}
-                .love-range.unvoted::-moz-range-thumb{filter:grayscale(1) opacity(.6)}
+                .love-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:34px;border:0;border-radius:0;outline-offset:2px;cursor:pointer;touch-action:pan-y;margin:0;-webkit-tap-highlight-color:transparent;image-rendering:pixelated;
+                    --h:${uri};--f:#fda4af;
+                    background-color:transparent;background-repeat:no-repeat;
+                    background-image:var(--h),radial-gradient(circle,var(--f) 2.6px,transparent 3.2px),radial-gradient(circle,#fff 2.6px,transparent 3.2px),linear-gradient(to right,var(--f) var(--p,50%),#fff var(--p,50%)),radial-gradient(circle,#3b324a 5.6px,transparent 6.2px),radial-gradient(circle,#3b324a 5.6px,transparent 6.2px),linear-gradient(#3b324a,#3b324a);
+                    background-size:33px 30px,6px 6px,6px 6px,calc(100% - 12px) 6px,12px 12px,12px 12px,calc(100% - 12px) 12px;
+                    background-position:var(--p,50%) 100%,3px 50%,calc(100% - 3px) 50%,50% 50%,0 50%,100% 50%,50% 50%}
+                .love-range:focus:not(:focus-visible){outline:none}
+                .love-range.unvoted{--h:${gray};--f:#fff}
+                /* Posicao da musica: linha fina com pontinho vermelho */
+                .love-range.mus-range{height:26px;image-rendering:auto;
+                    background-image:radial-gradient(circle,#f43f5e 7.5px,transparent 8.2px),radial-gradient(circle,#f43f5e 3.5px,transparent 4px),radial-gradient(circle,#d5d0dc 3.5px,transparent 4px),linear-gradient(to right,#f43f5e var(--p,0%),#d5d0dc var(--p,0%));
+                    background-size:17px 17px,8px 8px,8px 8px,calc(100% - 8px) 8px;
+                    background-position:var(--p,0%) 50%,0 50%,100% 50%,50% 50%}
+                .love-range.mus-range::-webkit-slider-runnable-track{height:26px}
+                .love-range.mus-range::-webkit-slider-thumb{width:17px;height:26px}
+                .love-range.mus-range::-moz-range-thumb{width:17px;height:26px}
+                .love-range::-webkit-slider-runnable-track{-webkit-appearance:none;height:34px;background:transparent;border:0;box-shadow:none}
+                .love-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:33px;height:34px;margin:0;border:0;background:transparent;box-shadow:none;opacity:0}
+                .love-range::-moz-range-track,.love-range::-moz-range-progress{height:34px;background:transparent;border:0}
+                .love-range::-moz-range-thumb{width:33px;height:34px;border:0;background:transparent;opacity:0}
                 .chat-mode{padding-bottom:0 !important;overflow:hidden !important}
                 #main-content{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
                 @media (max-width: 639px){
