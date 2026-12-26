@@ -580,6 +580,7 @@
                 visitDate: '',
                 note: '',
                 hasCinema: false,
+                cineRede: '',
                 lucas: { tamanho: 4, decoracao: 4, bonito: 4, cinema: 3 },
                 grazi: { tamanho: 4, decoracao: 4, bonito: 4, cinema: 3 }
             }
@@ -1692,7 +1693,7 @@
                                                     📍 ${escapeHTML(locationLabel)}
                                                 </span>
                                                 <span class="${mall.hasCinema ? 'bg-[#ffe4e6]' : 'bg-[#f1f5f9]'} border border-[#3b324a] rounded px-1.5 py-0.5 text-[10px] font-bold">
-                                                    ${mall.hasCinema ? '🎬 Com Cinema' : '🚶 Sem Cinema'}
+                                                    ${mall.hasCinema ? '🎬 ' + escapeHTML(mall.cineRede && mall.cineRede !== 'Outro cinema' ? mall.cineRede : 'Com Cinema') : '🚶 Sem Cinema'}
                                                 </span>
                                                 ${lazerChipHTML(mall)}
                                             </div>
@@ -1835,6 +1836,7 @@
                 visitDate: '',
                 note: '',
                 hasCinema: false,
+                cineRede: '',
                 lucas: { tamanho: 4, decoracao: 4, bonito: 4, cinema: 3 },
                 grazi: { tamanho: 4, decoracao: 4, bonito: 4, cinema: 3 }
             };
@@ -1853,6 +1855,7 @@
                 visitDate: mall.visitDate || '',
                 note: mall.note || '',
                 hasCinema: Boolean(mall.hasCinema),
+                cineRede: mall.cineRede || '',
                 lucas: { ...(mall.lucas || { tamanho: 3, decoracao: 3, bonito: 3, cinema: 3 }) },
                 grazi: { ...(mall.grazi || { tamanho: 3, decoracao: 3, bonito: 3, cinema: 3 }) }
             };
@@ -2070,7 +2073,7 @@
                                 ${
                                     !draft.hasCinema
                                         ? `<div class="text-[11px] font-bold text-center text-[#645878] bg-[#f3e8ff] rounded-lg py-1 px-2 mb-1.5">Não visitado (fora do cálculo da média)</div>`
-                                        : ''
+                                        : cineRedeSelectHTML('draft-cine-rede', draft.cineRede || '', 'setDraftCineRede(this)')
                                 }
 
                                 <div class="grid grid-cols-2 gap-2">
@@ -2150,6 +2153,7 @@
                 visitDate: draft.visitDate || '',
                 note: draft.note.trim(),
                 hasCinema: Boolean(draft.hasCinema),
+                cineRede: draft.cineRede || null,
                 lucas: { ...draft.lucas },
                 grazi: { ...draft.grazi }
             };
@@ -2382,6 +2386,8 @@
                                     : ''
                             }
 
+                            ${mall.hasCinema ? cineRedeSelectHTML('cine-rede', mall.cineRede || '', `setCineRede('${mall.id}', this)`) : ''}
+
                             <div class="grid grid-cols-2 gap-2 pt-2 border-t-2 border-dashed border-[#3b324a]/15">
                                 <div class="bg-[#e0f2fe]/50 rounded-xl p-2 text-center">
                                     <div class="text-[11px] font-bold text-[#3b324a] mb-1">
@@ -2436,6 +2442,41 @@
             mall[person][criterionKey] = nextRating(ratingOf(mall[person], criterionKey), val);
             saveShoppingsToStorage(state.shoppings);
             renderApp();
+        };
+
+        // ---- REDE DO CINEMA: shoppings/<id>/cineRede = nome da rede (texto) ----
+        const CINE_REDES = ['Cinemark', 'Cinépolis', 'Kinoplex', 'UCI', 'PlayArte', 'Cine Araújo', 'Cinesystem', 'Moviecom', 'Centerplex',
+            'Cineflix', 'GNC Cinemas', 'Cinemais', 'Topázio Cinemas', 'Arcoplex', 'Cineart', 'Outro cinema'];
+
+        // data-movie-input: a tela nao se redesenha enquanto a lista esta aberta
+        function cineRedeSelectHTML(id, atual, onchange) {
+            const redes = atual && !CINE_REDES.includes(atual) ? [atual, ...CINE_REDES] : CINE_REDES;
+            return `
+                <label for="${id}" class="flex items-center gap-2 mb-2">
+                    <span class="text-[12px] font-bold text-[#3b324a] shrink-0">🎟️ Rede</span>
+                    <select id="${id}" data-movie-input onchange="${onchange}" style="font-size:16px"
+                        class="flex-1 min-w-0 pixel-input rounded-xl py-2 px-2.5 font-bold text-[#3b324a] ${atual ? 'bg-[#fef9c3]' : 'bg-white'}">
+                        <option value="">Escolher a rede…</option>
+                        ${redes.map((n) => `<option value="${escapeHTML(n)}"${n === atual ? ' selected' : ''}>${escapeHTML(n)}</option>`).join('')}
+                    </select>
+                </label>`;
+        }
+
+        window.setCineRede = function (mallId, el) {
+            const mall = state.shoppings.find((m) => m.id === mallId);
+            if (!mall) return;
+            if (el.value) mall.cineRede = el.value;
+            else delete mall.cineRede;
+            el.blur();
+            play8BitSound('toggle');
+            saveShoppingsToStorage(state.shoppings);
+            renderApp();
+        };
+
+        window.setDraftCineRede = function (el) {
+            state.formDraft.cineRede = el.value;
+            el.classList.toggle('bg-[#fef9c3]', Boolean(el.value));
+            el.classList.toggle('bg-white', !el.value);
         };
 
         window.toggleCinemaLive = function (mallId) {
@@ -3512,7 +3553,7 @@
 
         const FIELD_LABELS = {
             name: 'nome', region: 'região', city: 'cidade', state: 'estado', spRegion: 'região de SP',
-            note: 'observação', visitDate: 'data da visita'
+            note: 'observação', visitDate: 'data da visita', cineRede: 'rede do cinema'
         };
         const CRIT_LABELS = { tamanho: 'Tamanho', decoracao: 'Decoração', bonito: 'Bonito', cinema: 'Cinema' };
         const personLabel = (p) => (p === 'grazi' ? 'Grazi' : 'Lucas');
