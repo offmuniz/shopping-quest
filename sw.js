@@ -22,6 +22,14 @@ self.addEventListener('push', (e) => {
             renotify: true      // ...mas tocam de novo
         };
     }
+    // Recado (texto livre): titulo proprio e o texto inteiro embaixo; um nao substitui o outro
+    if (d.recado) {
+        title = d.title;
+        options.body = text;
+        if (d.recado === 'lucas' || d.recado === 'grazi') options.icon = `aviso-${d.recado}.png`;
+        delete options.tag;
+        delete options.renotify;
+    }
     e.waitUntil(self.registration.showNotification(title, options));
 });
 
