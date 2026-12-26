@@ -12,6 +12,31 @@
     <script>
         // So no iPhone/iPad, aberto pelo icone da Tela de Inicio (Android nao entra aqui)
         if (window.navigator.standalone === true) document.documentElement.classList.add('ios-app');
+
+        // Temas de cor (cada aparelho guarda o seu em sq_tema). Ficam aqui em cima para o app ja abrir na cor certa.
+        // a = topo e fundo | b = fim do degrade | c = paineis e barra de baixo | d, e = bolinhas do fundo | p = papel
+        // Nao mudam com o tema: azul do Lucas, rosa da Grazi, mapa, amarelo de selecionado.
+        const TEMAS = {
+            original: { n: 'Original', a: '#e0f2fe', b: '#ffe4e6', c: '#f3e8ff', d: '#bae6fd', e: '#fbcfe8', p: '#fdfbf7' },
+            roxo: { n: 'Roxo', a: '#e9e0fd', b: '#fbe6fb', c: '#ebe2fd', d: '#d2c2fb', e: '#f0c8f7', p: '#fcfaff' },
+            azul: { n: 'Azul', a: '#d6e8ff', b: '#d9f5fb', c: '#dbe8fd', d: '#b0d0fb', e: '#a9e6f2', p: '#f8fbff' },
+            verde: { n: 'Verde', a: '#d6f5e1', b: '#ecf7cf', c: '#dbf3e3', d: '#a5e3c0', e: '#d3e99a', p: '#f9fdfa' },
+            amarelo: { n: 'Amarelo', a: '#fdf2bd', b: '#ffe9d2', c: '#fcecb4', d: '#f6d873', e: '#fbcf9f', p: '#fffdf4' },
+            pessego: { n: 'Pêssego', a: '#ffe3cc', b: '#ffe2e4', c: '#ffe8d6', d: '#fbc79b', e: '#fbc3c8', p: '#fffbf7' },
+            rosa: { n: 'Rosa', a: '#ffdcea', b: '#f6e2fd', c: '#fde1ed', d: '#fbb8d3', e: '#e6c4f7', p: '#fffafc' },
+            vermelho: { n: 'Vermelho', a: '#ffd5d5', b: '#ffe6d6', c: '#ffdcda', d: '#f9acac', e: '#fbc49c', p: '#fffaf9' }
+        };
+        function temaSalvo() {
+            let t = null;
+            try { t = localStorage.getItem('sq_tema'); } catch (e) {}
+            return Object.hasOwn(TEMAS, t) ? t : 'original';
+        }
+        function aplicaTema(id) {
+            const t = TEMAS[id];
+            ['a', 'b', 'c', 'd', 'e', 'p'].forEach((k) => document.documentElement.style.setProperty('--tm-' + k, t[k]));
+            document.querySelector('meta[name="theme-color"]').content = t.a;   // barra de status do celular
+        }
+        aplicaTema(temaSalvo());
     </script>
     <meta property="og:title" content="Shopping Quest: Lucas &amp; Grazi">
     <meta property="og:type" content="website">
@@ -48,10 +73,10 @@
 
         body {
             font-family: 'Pixelify Sans', sans-serif;
-            background-color: #e0f2fe;
+            background-color: var(--tm-a);
             background-image:
-                radial-gradient(#bae6fd 1.5px, transparent 1.5px),
-                radial-gradient(#fbcfe8 1.5px, #e0f2fe 1.5px);
+                radial-gradient(var(--tm-d) 1.5px, transparent 1.5px),
+                radial-gradient(var(--tm-e) 1.5px, var(--tm-a) 1.5px);
             background-size: 28px 28px;
             background-position: 0 0, 14px 14px;
             color: var(--ink-plum);
@@ -99,7 +124,7 @@
             left: 0;
             right: 0;
             height: 62px;
-            background: #e0f2fe;
+            background: var(--tm-a);
         }
         .ios-app #app-shell { padding-top: 62px; }
         @media (max-width: 639px) {
@@ -108,9 +133,22 @@
 
         /* Celular (Android tambem): topo de cor unica, que emenda com a barra de status (theme-color) */
         @media (max-width: 639px) {
-            #app-header { height: 62px; background: #e0f2fe; }
+            #app-header { height: 62px; background: var(--tm-a); }
             #app-shell { max-width: none; }
         }
+
+        /* Tema: as cores de moldura do app passam pelas variaveis --tm-* */
+        .bg-\[\#f3e8ff\] { background-color: var(--tm-c) !important; }
+        .bg-\[\#f3e8ff\]\/60, .bg-\[\#f3e8ff\]\/40 { background-color: color-mix(in srgb, var(--tm-c) 55%, transparent) !important; }
+        .bg-\[\#fdfbf7\] { background-color: var(--tm-p) !important; }
+        #chat-btn { background-color: var(--tm-a) !important; }
+        .bg-gradient-to-r.via-\[\#fdfbf7\]:not(#app-header) { background-image: linear-gradient(to right, var(--tm-a), var(--tm-p), var(--tm-b)) !important; }
+        .bg-gradient-to-b.via-\[\#fdfbf7\] { background-image: linear-gradient(to bottom, var(--tm-a), var(--tm-p), var(--tm-b)) !important; }
+        @media (min-width: 640px) {
+            html:not(.ios-app) #app-header { background-image: linear-gradient(to right, var(--tm-a), var(--tm-p), var(--tm-b)); }
+        }
+        .tema-op { border: 2px solid #3b324a; border-radius: 12px; overflow: hidden; background: #fff; padding: 0; font-weight: 700; color: #3b324a; }
+        .tema-op[aria-pressed="true"] { background: #fef08a; box-shadow: 0 0 0 2px #3b324a; }
 
         /* Cards da sinastria: o card aberto ocupa a linha inteira */
         .sin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; grid-auto-flow: dense; }
@@ -1167,6 +1205,14 @@
                     <button type="button" onclick="navigateTo('${tela}')" class="py-2.5 rounded-xl ${cor} pixel-btn-sm text-[#3b324a] text-[13px] font-bold flex items-center justify-center gap-1.5"><span class="text-lg leading-none">${emoji}</span>${nome}</button>`).join('')}
                 </div>
                 <div class="border-t-2 border-dashed border-[#3b324a]/30 pt-3">
+                    <p class="text-[13px] font-bold text-[#3b324a] mb-1.5">Tema</p>
+                    <div id="tema-list" class="grid grid-cols-4 gap-2">${Object.entries(TEMAS).map(([id, t]) => `
+                        <button type="button" class="tema-op" data-tema="${id}" onclick="setTema('${id}')" aria-pressed="${id === temaSalvo()}">
+                            <span style="display:block;height:26px;border-bottom:2px solid #3b324a;background:linear-gradient(to right,${t.a} 0 34%,${t.d} 34% 67%,${t.b} 67%)"></span>
+                            <span class="block text-[11px] leading-none py-1.5">${t.n}</span></button>`).join('')}
+                    </div>
+                </div>
+                <div class="border-t-2 border-dashed border-[#3b324a]/30 pt-3">
                     <p class="text-[13px] font-bold text-[#3b324a] mb-1.5">Este aparelho é de quem?</p>
                     <div id="dev-owner" class="grid grid-cols-2 gap-2"></div>
                     <p class="text-[11px] font-medium text-[#5a4e6e] mt-1.5">Aqui chegam os avisos do que a outra pessoa faz e os recados 💌 para o dono. Os avisos precisam estar ligados.</p>
@@ -1180,6 +1226,14 @@
                     </div>
                 </div>`;
         }
+
+        window.setTema = function (id) {
+            if (!Object.hasOwn(TEMAS, id)) return;
+            try { localStorage.setItem('sq_tema', id); } catch (e) {}
+            aplicaTema(id);
+            document.querySelectorAll('#tema-list [data-tema]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tema === id));
+            play8BitSound('toggle');
+        };
 
         function paintOwner() {
             const box = document.getElementById('dev-owner');
