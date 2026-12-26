@@ -835,6 +835,7 @@
         async function startSync() {
             if (!FIREBASE_URL) { setSyncStatus('off'); return; }
             roomCode = getRoomCode();
+            prepareMusicToken().catch(() => {});
             if (!roomCode) { setSyncStatus('off'); return; }
             setSyncStatus('busy');
             try {
@@ -946,7 +947,8 @@
         }
 
         // ---- SOM: volumes (musica e toques) e player das caixinhas de musica ----
-        // Musica nova: colocar o .mp3 em musicas/ e acrescentar uma linha aqui.
+        // Os .mp3 ficam no Cloudflare e so tocam com o codigo do casal (nunca no GitHub, que e publico).
+        // Musica nova: rodar enviar-musica.py e acrescentar uma linha aqui.
         const MUSICAS = [
             { f: 'caixinha-come-here.mp3', t: 'Come Here', a: 'Kath Bloom' },
             { f: 'caixinha-alma-gemea.mp3', t: 'Alma Gêmea', a: 'Emicida' },
@@ -961,6 +963,13 @@
             if (MUSICAS[g.i]) som.i = g.i;
         } catch (e) {}
         const player = { el: null, gain: null, want: false, hid: false };   // want = o casal quer ouvir; hid = pausou porque o app saiu da tela
+        let musToken = '';      // sha256 do codigo do casal: libera as musicas sem mostrar o codigo no endereco
+        async function prepareMusicToken() {
+            if (musToken || !roomCode) return;
+            const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('musicas|' + roomCode));
+            musToken = [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
+        }
+        const musicURL = () => `${PUSH_URL}/musicas/${MUSICAS[som.i].f}?t=${musToken}`;
         const saveSom = () => { try { localStorage.setItem(SOM_KEY, JSON.stringify(som)); } catch (e) {} };
         const mmss = (n) => Number.isFinite(n) ? `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}` : '0:00';
 
@@ -980,6 +989,7 @@
             if (player.el) return;
             const el = player.el = new Audio();
             el.preload = 'none';
+            el.crossOrigin = 'anonymous';
             // O iPhone ignora audio.volume: la o volume passa por um GainNode
             el.volume = 0.5;
             if (el.volume !== 0.5) {
@@ -991,7 +1001,6 @@
                 } catch (e) { player.gain = null; }
             }
             applyMusicVolume();
-            el.src = 'musicas/' + MUSICAS[som.i].f;
             el.addEventListener('ended', () => playTrack(som.i + 1));
             ['timeupdate', 'loadedmetadata'].forEach((ev) => el.addEventListener(ev, paintPlayerTime));
             el.addEventListener('error', () => {
@@ -1003,7 +1012,10 @@
         }
 
         async function startMusic() {
+            if (!roomCode) { showToast('Conecte o código do casal para ouvir as músicas.', 'warn'); return; }
             ensurePlayer();
+            if (!musToken) await prepareMusicToken();
+            if (player.el.src !== musicURL()) player.el.src = musicURL();
             player.want = true;
             player.hid = false;
             try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
@@ -1023,7 +1035,7 @@
             ensurePlayer();
             som.i = (i + MUSICAS.length) % MUSICAS.length;
             saveSom();
-            player.el.src = 'musicas/' + MUSICAS[som.i].f;
+            if (player.el.src) player.el.currentTime = 0;
             startMusic();
         };
 
