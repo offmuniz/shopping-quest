@@ -1085,12 +1085,13 @@
             player.auto = auto;
             if (!auto) player.wait = false;
             if (!roomCode) { showToast('Conecte o código do casal para ouvir as músicas.', 'warn'); return; }
+            // 'playback' antes de ligar o som: sem isso o iPhone no silencioso toca a musica muda
+            try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
             ensurePlayer();
             if (!musToken) await prepareMusicToken();
             if (player.el.src !== musicURL()) player.el.src = musicURL();
             player.want = true;
             player.hid = false;
-            try { if (navigator.audioSession) navigator.audioSession.type = auto ? 'ambient' : 'playback'; } catch (e) {}   // sozinha: respeita o silencioso do iPhone
             if (player.gain && audioCtx.state !== 'running') audioCtx.resume().then(paintMusicCard, () => {});
             if (player.el.error) player.el.load();
             if ('mediaSession' in navigator && window.MediaMetadata) {
@@ -1130,7 +1131,7 @@
         document.addEventListener('visibilitychange', () => {
             if (!player.want) return;
             if (document.hidden) { player.hid = true; player.el.pause(); }
-            else if (player.hid) startMusic(player.auto);
+            else if (player.hid) { player.wait = true; startMusic(player.auto); }   // se voltar sem som, o proximo toque religa
         });
 
         // A musica comeca ao abrir o app (ultima musica, volume e ponto salvos). Volume 0 = nao comeca.
@@ -1142,10 +1143,14 @@
             player.wait = true;
             await prepareMusicToken();
             if (!player.wait || document.hidden) return;
+            // iPhone: nao tenta antes do toque. O som ligado fora de um toque pode ficar mudo
+            const probe = new Audio();
+            probe.volume = 0.5;
+            if (probe.volume !== 0.5) return;
             startMusic(true);
         }
 
-        ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, (e) => {
+        ['touchend', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, (e) => {
             if (!player.wait || !musToken) return;
             if (isSounding()) { player.wait = false; return; }
             // nos controles do player quem manda e o proprio botao
