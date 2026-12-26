@@ -1270,6 +1270,14 @@
             paintPlayerTime();
         }
 
+        // Playlists de fora do app (abrem no YouTube / Spotify)
+        const PLAYLISTS = [
+            { t: 'Nossas caixinhas', onde: 'YouTube', url: 'https://www.youtube.com/playlist?list=PLPzsBgOrKeB0',
+              ico: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="shrink-0"><rect x="1" y="4" width="22" height="16" rx="4.5" fill="#f00"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg>' },
+            { t: 'Nossa trilha', onde: 'Spotify', url: 'https://open.spotify.com/playlist/1z5SpyEP20Rdll2jI21cZq',
+              ico: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="shrink-0"><circle cx="12" cy="12" r="11" fill="#1db954"/><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M5.8 9c4.200-1.300 8.800-.9 12.400 1.100" stroke-width="2"/><path d="M6.500 12.400c3.600-1 7.300-.6 10.400 1.100" stroke-width="1.700"/><path d="M7.200 15.600c2.900-.7 5.800-.4 8.300 1" stroke-width="1.400"/></g></svg>' }
+        ];
+
         function somPopHTML() {
             injectLoveRangeStyle();
             const b = 'h-11 rounded-xl pixel-btn-sm text-[15px] font-bold text-[#3b324a] flex items-center justify-center';
@@ -1286,6 +1294,11 @@
                         <button type="button" id="mus-play" onclick="toggleMusic()" class="${b} bg-[#dcfce7]"></button>
                         <button type="button" onclick="playTrack(som.i + 1)" aria-label="Próxima música" class="${b} bg-white">${ICO.next}</button>
                     </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">${PLAYLISTS.map((p) => `
+                    <a href="${p.url}" target="_blank" rel="noopener noreferrer" aria-label="${p.t}, abre no ${p.onde}" class="min-w-0 min-h-[52px] px-2 py-1.5 rounded-xl pixel-btn-sm bg-white text-[#3b324a] flex items-center gap-2 no-underline">
+                        ${p.ico}<span class="min-w-0 leading-tight"><span class="block text-[12px] font-bold">${p.t}</span><span class="block text-[11px] font-medium text-[#5a4e6e]">${p.onde}</span></span>
+                    </a>`).join('')}
                 </div>
                 <div id="mus-list" class="space-y-1.5"></div>`;
         }
