@@ -955,6 +955,15 @@
             { f: 'caixinha-amor-meu-grande-amor.mp3', t: 'Amor Meu Grande Amor', a: 'Angela Ro Ro' },
             { f: 'caixinha-tao-seu.mp3', t: 'Tão Seu', a: 'Skank' }
         ];
+        // Icones desenhados aqui: os caracteres ▶ ❚❚ viram emoji no iPhone
+        const icone = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="${d}"/></svg>`;
+        const ICO = {
+            play: icone('M6 3.5 20 12 6 20.5z'),
+            pause: icone('M5.5 4h4.5v16H5.5zM14 4h4.5v16H14z'),
+            prev: icone('M12 4.5v15L2 12zM22 4.5v15L12 12z'),
+            next: icone('M2 4.5 12 12 2 19.5zM12 4.5 22 12 12 19.5z'),
+            nota: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><path d="M9 3l11-2v14.5a3.5 3.5 0 1 1-3-3.46V6.6L12 7.5v11a3.5 3.5 0 1 1-3-3.46z"/></svg>'
+        };
         const SOM_KEY = 'sq_som';
         const som = { mus: 60, fx: 100, i: 0 };
         try {
@@ -1085,12 +1094,12 @@
             document.getElementById('mus-title').textContent = m.t;
             document.getElementById('mus-artist').textContent = m.a;
             const b = document.getElementById('mus-play');
-            b.textContent = player.want ? '❚❚' : '▶';
+            b.innerHTML = player.want ? ICO.pause : ICO.play;
             b.setAttribute('aria-label', player.want ? 'Pausar' : 'Tocar');
             list.innerHTML = MUSICAS.map((x, i) => `
                 <button type="button" onclick="${i === som.i ? 'toggleMusic()' : `playTrack(${i})`}" ${i === som.i ? 'aria-current="true"' : ''}
                     class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl border-2 border-[#3b324a] text-left text-[#3b324a] ${i === som.i ? 'bg-[#fef08a]' : 'bg-white'}">
-                    <span class="w-4 shrink-0 text-center text-[12px]">${i === som.i && player.want ? '♪' : i + 1}</span>
+                    <span class="w-4 shrink-0 text-center text-[12px]">${i === som.i && player.want ? ICO.nota : i + 1}</span>
                     <span class="min-w-0"><span class="block text-[13px] font-bold leading-tight">${x.t}</span><span class="block text-[11px] font-medium text-[#5a4e6e] leading-tight">${x.a}</span></span>
                 </button>`).join('');
             paintPlayerTime();
@@ -1114,9 +1123,9 @@
                         oninput="this.dataset.drag=1" onchange="delete this.dataset.drag;seekMusic(this.value)">
                     <div class="flex justify-between text-[11px] font-bold text-[#5a4e6e] -mt-1"><span id="mus-now">0:00</span><span id="mus-end">--:--</span></div>
                     <div class="grid grid-cols-3 gap-2 mt-1.5">
-                        <button type="button" onclick="playTrack(som.i - 1)" aria-label="Música anterior" class="${b} bg-white">◀◀</button>
+                        <button type="button" onclick="playTrack(som.i - 1)" aria-label="Música anterior" class="${b} bg-white">${ICO.prev}</button>
                         <button type="button" id="mus-play" onclick="toggleMusic()" class="${b} bg-[#dcfce7]"></button>
-                        <button type="button" onclick="playTrack(som.i + 1)" aria-label="Próxima música" class="${b} bg-white">▶▶</button>
+                        <button type="button" onclick="playTrack(som.i + 1)" aria-label="Próxima música" class="${b} bg-white">${ICO.next}</button>
                     </div>
                 </div>
                 <div id="mus-list" class="space-y-1.5"></div>`;
@@ -1160,7 +1169,7 @@
                 <div class="border-t-2 border-dashed border-[#3b324a]/30 pt-3">
                     <p class="text-[13px] font-bold text-[#3b324a] mb-1.5">Este aparelho é de quem?</p>
                     <div id="dev-owner" class="grid grid-cols-2 gap-2"></div>
-                    <p class="text-[11px] font-medium text-[#5a4e6e] mt-1.5">Os recados 💌 dessa pessoa chegam aqui, se os avisos estiverem ligados.</p>
+                    <p class="text-[11px] font-medium text-[#5a4e6e] mt-1.5">Aqui chegam os avisos do que a outra pessoa faz e os recados 💌 para o dono. Os avisos precisam estar ligados.</p>
                 </div>
                 <div>
                     <label for="dev-name" class="block text-[13px] font-bold text-[#3b324a] mb-1">Nome do aparelho</label>
@@ -5347,7 +5356,7 @@
                 const res = await fetch(PUSH_URL, {
                     method: 'POST',
                     keepalive: true,      // termina o envio mesmo se a pagina fechar
-                    body: JSON.stringify({ room: roomCode, tipo, quem, aparelho: getDeviceId() })
+                    body: JSON.stringify({ room: roomCode, tipo, quem, aparelho: getDeviceId(), autor: savedOwner() })
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return await res.json();
@@ -5570,6 +5579,22 @@
             if (ok) { play8BitSound('save'); closeRecado(); } else paintRecado();
         };
 
+        // Quem esta com os avisos ligados (ajuda a ver por que um aviso nao chegou)
+        async function paintPushList() {
+            if (!syncStarted || !roomCode) return;
+            try {
+                const lista = Object.entries((await dbRequest('push', 'GET')) || {}).filter(([, v]) => v && v.endpoint);
+                const box = document.getElementById('push-list');
+                if (!box) return;
+                box.innerHTML = `<div class="bg-white rounded-2xl pixel-box p-3 text-sm text-[#3b324a]">
+                    <p class="font-bold mb-1">Aparelhos que recebem avisos</p>` +
+                    (lista.map(([id, v]) => {
+                        const d = id === getDeviceId() ? savedOwner() : (v.dono || ownerFromName(v.dn));
+                        return `<div class="flex justify-between gap-2 py-1 text-[13px] font-medium"><span class="min-w-0 truncate">${escapeHTML(v.dn || 'Aparelho')}${id === getDeviceId() ? ' (este)' : ''}</span><b class="shrink-0">${d ? chatName(d) : 'sem dono'}</b></div>`;
+                    }).join('') || '<p class="text-[13px] font-medium">Nenhum ainda.</p>') + '</div>';
+            } catch (e) {}
+        }
+
         async function renderNoticeScreen(container) {
             const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
             const btn = 'w-full py-2.5 rounded-xl pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]';
@@ -5607,10 +5632,12 @@
                         <button type="button" onclick="navigateTo('mapa')" class="px-3 py-1.5 rounded-xl bg-white pixel-btn-sm font-pixel-title text-[9px] text-[#3b324a]">◀ VOLTAR</button>
                         <h2 class="font-pixel-title text-[10px] text-[#3b324a]">🔔 AVISOS</h2>
                     </div>
-                    <p class="text-sm font-medium text-[#5a4e6e] leading-snug">Receba uma notificação quando um de vocês trocar de roupa, mandar mensagem ou mudar o humor.</p>
+                    <p class="text-sm font-medium text-[#5a4e6e] leading-snug">O que o Lucas faz avisa a Grazi, e o que a Grazi faz avisa o Lucas. O horóscopo chega para os dois.</p>
                     ${body}
+                    <div id="push-list"></div>
                     <p class="text-[11px] text-[#645878] leading-snug">O aviso diz só quem fez o quê. O texto das mensagens não aparece nele.</p>
                 </div>`;
+            paintPushList();
         }
 
         // =========================================================
