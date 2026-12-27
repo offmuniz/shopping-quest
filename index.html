@@ -1868,6 +1868,8 @@
             renderApp();
             const mainEl = document.getElementById('main-content');
             if (mainEl) mainEl.scrollTop = 0;
+            // tocando musica, espera a proxima volta ao app para nao cortar
+            if (screen === 'mapa' && !player.want) recarregaSePuder();
         };
 
         function updateBottomNav() {
@@ -5857,6 +5859,7 @@
         // em cada aparelho: na primeira visita e sempre que a versao do topo mudar.
         // =========================================================
         const NOVIDADES = [
+            ['3.3', '27/12/2026', 'Atualização automática', ['O app se atualiza sozinho quando sai versão nova, sem precisar fechar e abrir']],
             ['3.2', '27/12/2026', 'Duas músicas novas', ['Preciso Dizer Que Te Amo, na caixinha de música', 'Xuxuzinho, na caixinha de música']],
             ['3.1', '27/12/2026', 'Novidades na tela', ['Esta tela, que conta tudo o que mudou no app', 'A versão do app no fim da página inicial', 'Números 2 e 5 redesenhados, mais fáceis de ler']],
             ['3.0', '26/12/2026', 'Música, temas e recados', ['Caixinha de música com seis músicas, que toca ao abrir o app', 'Botões para as nossas playlists no YouTube e no Spotify', 'Oito temas de cores', 'Recados 💌 que chegam como notificação', 'Engrenagem de configurações, com o dono de cada aparelho', 'Avisos só para a outra pessoa, não para quem fez a mudança', 'Rede de cinema de cada shopping, ou "sem cinema"']],
@@ -5908,6 +5911,53 @@
         };
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('novidades')) closeNovidades(true); });
 
+        // ---------- Atualizacao automatica ----------
+        // Ao abrir ou voltar ao app, compara a versao daqui com a do site. Se mudou, recarrega,
+        // mas nunca no meio de algo: tela de edicao, jogo, texto, janela aberta ou envio pendente.
+        // Se estiver ocupado, espera a proxima volta ao app ou ao mapa.
+        let versaoNova = null, vendoVersao = false;
+
+        function podeRecarregar() {
+            const ae = document.activeElement;
+            return ['mapa', 'lista', 'horoscopo'].includes(state.currentScreen) &&
+                !(ae && ae.matches('textarea, input:not([type="range"])')) &&
+                !document.querySelector('#novidades, #recado-box, #lightbox, #pop-box, #emoji-modal:not(.hidden), #custom-modal:not(.hidden)') &&
+                !needsPush && !pushing && !pendingWrites &&
+                !Object.keys(moodPending).length &&
+                !Object.keys(outfitPending).length && !Object.keys(outfitNoticeTimers).length &&
+                !chat.messages.some((x) => x.pending) &&
+                Date.now() - lastSliderTouch > 2500;
+        }
+
+        function recarregaSePuder() {
+            if (!versaoNova || document.hidden || !podeRecarregar()) return;
+            try {
+                // uma tentativa por versao: se o celular insistir na pagina antiga, nao fica em loop
+                if (sessionStorage.getItem('sq_recarregou') === versaoNova) return;
+                sessionStorage.setItem('sq_recarregou', versaoNova);
+            } catch (e) { return; }
+            location.reload();
+        }
+
+        async function procuraVersaoNova() {
+            if (vendoVersao || document.hidden) return;
+            vendoVersao = true;
+            try {
+                // 'no-cache' pergunta ao site se mudou; se nao mudou, quase nao gasta internet
+                const res = await fetch(location.pathname + location.search, { cache: 'no-cache' });
+                const v = res.ok && (await res.text()).match(/const NOVIDADES = \[\s*\['([\d.]+)'/);
+                versaoNova = v && v[1] !== VERSAO ? v[1] : null;
+            } catch (e) {
+                // sem internet: tenta na proxima volta
+            } finally {
+                vendoVersao = false;
+            }
+            recarregaSePuder();
+        }
+
+        document.addEventListener('visibilitychange', procuraVersaoNova);
+        window.addEventListener('pageshow', (e) => { if (e.persisted) procuraVersaoNova(); });
+
         // =========================================================
         // 10. INITIALIZE APP
         // =========================================================
@@ -5933,6 +5983,7 @@
             renderApp();
             startSync();
             if (novidadeVista() !== VERSAO) openNovidades();
+            procuraVersaoNova();
         }
 
         // =========================================================
