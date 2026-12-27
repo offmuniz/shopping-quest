@@ -50,6 +50,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 
     <style>
+        /* Numeros 2 e 5 redesenhados. Mesmo nome da fonte do Google de proposito: so completam ela. */
+        @font-face{font-family:'Pixelify Sans';font-weight:400;unicode-range:U+32,U+35;src:url(data:font/woff2;base64,d09GMgABAAAAAAGYAAoAAAAAAxAAAAFOAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPAqBOIEwATYCJAMKCwgABCAFVwcoG04CAB4HuanpKp45i3oRD1973527m9KarPRmUaWrtLd014rvFqOwIPOjsBDN+GR8sLy2gsRslkxmkZY7vrW29AETCrR5KO0lDtsCiiLMLAikLdCAAwooofSG5kFSIi7H40Y57Qs1a6J2wIUuDjuW+79LGDEGiDkknTHEIdRkHi2jkBx2rK6hX+rf9QIAGbSgG0dxCdAEaNXSxPVKdFuNTmsmV3EjdUS3eapyZ+r5Bqjb+vnf+stEeXa3KlXz3c17mxN3Nxob4+8/fP2wc6M0SrVdOdNftsuf7qfladl4vtH+Y6ut53erierZ3VIKEAi+//Vzpffsv7acd2GHX+/qtbP1XupOL5ElEFwxpMsbyrlWSFmKPTxwViCb0goS7GpyXIDQhgBJ1iaLpnahT2dfJi0mr199Cj579OBB110154qHXimeOOqguyd8Rhw2BgAA) format('woff2')}
+        @font-face{font-family:'Pixelify Sans';font-weight:500;unicode-range:U+32,U+35;src:url(data:font/woff2;base64,d09GMgABAAAAAAGUAAoAAAAAAxAAAAFKAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPAqBOIEwATYCJAMKCwgABCAFVwcoG04CAB6FcbPzQhSFKuZaFkX8IqjfT/fuJQVgWYksHGvi8VWmVqGRzfjU9v/fqReLja05oIyWoJQT+QszOMBdIgUc+3njxfJOq79Iyx0ftKUPmFnzUNpL3JY8aBTpGwWBtAUacEABJRTEzZwPkhJtrz0+u1HJxXipq3E/YL+LJatl/t+glEjBcyBdwRCHUc08WkYhLVmtKuSX6qf6EgAooAXdWMEhoAZo1VLT9sLqdhmdzsNc4kw6otu53JbO3PkM6nZ9/nuraOlqRv7XF7poQxfKYHh4rm94Qx5ZbbfKKHe7xRapp2Bzo1tvWHNnBEWBQPDR9nHh7PzZpTTg16mf13aqZg5moygSBK+Y8uiGtasIrWQ0eWBHoJjSChK7atYECG0IkIo2RdTahT6de51aTJ7OPgWfneYLTh2bc+TJmzuvVi1keBILedgYAAA=) format('woff2')}
+        @font-face{font-family:'Pixelify Sans';font-weight:600;unicode-range:U+32,U+35;src:url(data:font/woff2;base64,d09GMgABAAAAAAGUAAoAAAAAAxAAAAFKAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPAqBOIEwATYCJAMKCwgABCAFVwcoG04CAB6FTZlf9ETfMGTJlOPKg8TDf/u1+2YWMYlEPHk2SepZLBMSNVMiezpb9xcW5v9/8xvLAsl7GCW+rZPYvrcJGniYWDYH6P+WOz5oSx8wi7B5KO0lDoIHjSJ9oyCQBAIOKIooiJs5HyQl2l57fHajnOYSNUo8DFgeYtpcXi1TSvSDx0FyGd0cRiUTqJ2FZNpcUSC/FL/FIACQQS1aMItVQAlQp7ak/WG0OIsmB2HOsC+N0eJcrnJT2nkfanFx/k/1i2DhQgB/dws34qRTqnp1U//aLdgC+IBaqOKHL1s+l0Fapkp3hEfpAIHCwQApEAjWvh3XlxcqUs5l+HN7mL3FopL605wsgeAVczq4YS0qQqsp/nkjkA2rAwm7SuYFCPUIkGT1sig1CO2a9japNbRnfAq+qmuT9uwYt+3eq2tP5k1mfCJlSo9+AAA=) format('woff2')}
+        @font-face{font-family:'Pixelify Sans';font-weight:700;unicode-range:U+32,U+35;src:url(data:font/woff2;base64,d09GMgABAAAAAAGIAAoAAAAAAxAAAAE9AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAPAqBOIEwATYCJAMKCwgABCAFVwcoG04CAB6FccN98j9/CFospQxtiXjof43fnXn7xST+qB6amMDppEDtlAjZKnt4a0ADDNONpH7DvXR3YNM4i+MsjvZZFli50MCz7vj7mh8TjAJtHko7SLsGGOUWBNKWJFmcUBRRekPzICkRl+Nxo5JreWpQUTfAThXzlkr4/xJWDAM4bSYK+jmEKjPQ2App3lJdQ7/UP+pbAKCARnRgEXuACtCkseLyKnIfnJi6h+PUGh3mUmTPx6A8Tn7/S5JgRYt1jS6KFR4QnQ/+O5JNk4hsc01XKv8RCwjtnl3GFSXCSpYYCARXvzd+1/W/5lJ+wc/TS9VjW/W/nEyDIkFwxaW8smUrGwEAyPi78UagGNcEUtpVWRYgNCNAKpoVUbUI3dr6PDUaO5qegveuyFlHDkzb9+GbF1+tmHX/JBTIgGEAAAA=) format('woff2')}
+
         /* =========================================================
            8-BIT PASTEL RETRO DESIGN SYSTEM & ANIMATIONS
            ========================================================= */
@@ -2045,6 +2051,7 @@
                             ${mallCardsBelowMap}
                         </div>
                     </div>
+                    <button type="button" onclick="openNovidades()" class="block mx-auto min-h-[44px] px-4 text-[12px] font-bold text-[#5a4e6e]">Shopping Quest · versão ${VERSAO} · <span class="underline">ver novidades</span></button>
                 </div>
             `;
         }
@@ -5843,6 +5850,62 @@
         }
 
         // =========================================================
+        // 17. NOVIDADES (historico de versoes)
+        // A cada publicacao: por a versao nova no COMECO da lista. Ela abre sozinha uma vez
+        // em cada aparelho: na primeira visita e sempre que a versao do topo mudar.
+        // =========================================================
+        const NOVIDADES = [
+            ['3.1', '27/12/2026', 'Novidades na tela', ['Esta tela, que conta tudo o que mudou no app', 'A versão do app no fim da página inicial', 'Números 2 e 5 redesenhados, mais fáceis de ler']],
+            ['3.0', '26/12/2026', 'Música, temas e recados', ['Caixinha de música com seis músicas, que toca ao abrir o app', 'Botões para as nossas playlists no YouTube e no Spotify', 'Oito temas de cores', 'Recados 💌 que chegam como notificação', 'Engrenagem de configurações, com o dono de cada aparelho', 'Avisos só para a outra pessoa, não para quem fez a mudança', 'Rede de cinema de cada shopping, ou "sem cinema"']],
+            ['2.1', '23/12/2026', 'Mais uma roupa especial', ['Roupa do Dourado, com humor próprio', 'Vestido da Céline refeito']],
+            ['2.0', '22/12/2026', 'Jogos', ['Cinco minigames com ranking do casal', 'Tênis para dois, cada um no seu celular', 'Aviso quando a coroa troca de dono', 'Roupas especiais: Avengers Doomsday e Before Sunrise']],
+            ['1.7', '20/12/2026', 'Guarda-roupa maior', ['Penteados da Grazi', 'Óculos quadrado, redondo e de sol', 'Mais opções de roupa e pés descalços', 'Mapa do Brasil redesenhado']],
+            ['1.6', '19/12/2026', 'Horóscopo', ['Aba Horóscopo e a nossa sinastria', 'Média do casal por região', 'Topo do app ajustado no iPhone e no Android', 'Correção para quem abre o app sem internet']],
+            ['1.5', '18/12/2026', 'Notificações', ['Avisos no celular', 'Ícone próprio na tela inicial']],
+            ['1.4', '17/12/2026', 'Guarda-roupa', ['Trocar as roupas dos bonecos', 'Histórico de alterações, com o aparelho que fez cada uma']],
+            ['1.3', '14/12/2026', 'Cinema', ['Filmes assistidos em cada shopping, com nota em estrelas', 'Botão "Fomos ao cinema aqui"', 'Topo e menu fixos na tela']],
+            ['1.2', '06/12/2026', 'Mais a nossa cara', ['Fotos do rolê', 'Chat do casal', 'Humor do dia', 'Aproveitamento do dia']],
+            ['1.1', '29/11/2026', 'Notas e bonecos', ['Meio coração nas notas', 'Bonecos novos do Lucas e da Grazi']],
+            ['1.0', '28/11/2026', 'O começo', ['Mapa de São Paulo e do Brasil com os nossos shoppings', 'Notas em corações e média do casal', 'Tudo sincronizado entre os dois celulares']]
+        ];
+        const VERSAO = NOVIDADES[0][0];
+
+        function novidadeVista() {
+            try { return localStorage.getItem('sq_versao'); } catch (e) { return VERSAO; }
+        }
+
+        window.openNovidades = function () {
+            closeNovidades();
+            const el = document.createElement('div');
+            el.id = 'novidades';
+            el.className = 'fixed sm:absolute inset-0 bg-[#3b324a]/60 z-50 flex items-center justify-center p-4';
+            el.innerHTML = `
+                <div role="dialog" aria-modal="true" aria-labelledby="nov-t" class="bg-[#fdfbf7] rounded-2xl pixel-box w-full max-w-[350px] max-h-full flex flex-col overflow-hidden">
+                    <div class="px-4 pt-4 pb-3 text-center border-b-2 border-[#3b324a]">
+                        <h2 id="nov-t" class="font-pixel-title text-[12px] text-[#3b324a]">🎉 NOVIDADES</h2>
+                        <p class="text-[13px] font-medium text-[#5a4e6e] mt-1.5">Você está na versão ${VERSAO}</p>
+                    </div>
+                    <div tabindex="0" aria-label="Histórico de versões" class="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3" style="overscroll-behavior:contain">${NOVIDADES.map(([v, data, nome, itens], i) => `
+                        <section class="rounded-xl border-2 border-[#3b324a] p-3 ${i ? 'bg-white' : 'bg-[#fef9c3]'}">
+                            <div class="flex items-baseline justify-between gap-2 text-[12px] font-bold text-[#5a4e6e]"><span>Versão ${v}${i ? '' : ' · nova'}</span><span class="shrink-0">${data}</span></div>
+                            <h3 class="text-[16px] font-bold text-[#3b324a] leading-tight mt-0.5">${nome}</h3>
+                            <ul class="mt-1.5 space-y-1 text-[13px] font-medium text-[#3b324a] leading-snug">${itens.map((x) => `<li class="flex gap-2"><span class="shrink-0 text-[#e11d48]" aria-hidden="true">♥</span><span>${x}</span></li>`).join('')}</ul>
+                        </section>`).join('')}
+                    </div>
+                    <div class="p-3 border-t-2 border-[#3b324a]"><button type="button" onclick="closeNovidades(true)" class="w-full py-3 rounded-xl bg-[#dcfce7] pixel-btn-sm font-pixel-title text-[11px] text-[#3b324a]">ENTENDI</button></div>
+                </div>`;
+            el.addEventListener('click', (e) => { if (e.target === el) closeNovidades(true); });
+            document.getElementById('toast-container').before(el);
+        };
+
+        window.closeNovidades = function (vista) {
+            const el = document.getElementById('novidades');
+            if (el) el.remove();
+            if (vista) { try { localStorage.setItem('sq_versao', VERSAO); } catch (e) {} }
+        };
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('novidades')) closeNovidades(true); });
+
+        // =========================================================
         // 10. INITIALIZE APP
         // =========================================================
         function initApp() {
@@ -5866,6 +5929,7 @@
             updateBottomNav();
             renderApp();
             startSync();
+            if (novidadeVista() !== VERSAO) openNovidades();
         }
 
         // =========================================================
