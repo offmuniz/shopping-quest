@@ -253,6 +253,11 @@
         #jogos .trava{flex:1;border:3px solid var(--ink);border-radius:12px;background:var(--cream);padding:10px 6px;text-align:center;font-weight:700}
         #jogos .trava.ok{background:var(--mint)}
         #jogos .trava small{display:block;font-size:14px;font-weight:500}
+        #jogos .jg-w{position:relative}
+        #jogos .jg-w .game span{padding-right:56px}
+        #jogos .inf{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--lav);font-size:22px;line-height:1}
+        #jogos .jg-w .inf{position:absolute;right:9px;top:9px;width:40px;height:40px;min-height:40px;box-shadow:0 3px 0 var(--ink)}
+        #jogos .jg-w .inf::after{content:'';position:absolute;inset:-6px}
         #jogos .quem{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;border:3px solid var(--ink);border-radius:14px;color:#fff;padding:12px 10px;margin-bottom:12px;text-align:center}
         #jogos .quem.lucas{background:linear-gradient(100deg,#4a2f86,#1f4a8f)}
         #jogos .quem.grazi{background:linear-gradient(100deg,#b0306f,#6b2d86)}
@@ -5928,7 +5933,7 @@
         // em cada aparelho: na primeira visita e sempre que a versao do topo mudar.
         // =========================================================
         const NOVIDADES = [
-            ['3.4', '29/12/2026', 'Jogos para dois', ['Parte nova na tela de jogos, que abre dia 31/12 às 18h', '15 Beijos, com roleta e votação às cegas', 'Missões secretas: ninguém vê as do outro', 'Dados do casal, Verdade ou desafio e Eu toparia…']],
+            ['3.5', '29/12/2026', 'Uma surpresa para dois', ['Tem surpresa na tela de jogos: abre dia 31/12, às 18h', 'Botão de informação em cada jogo, com o resumo e as regras']],
             ['3.3', '27/12/2026', 'Atualização automática', ['O app se atualiza sozinho quando sai versão nova, sem precisar fechar e abrir']],
             ['3.2', '27/12/2026', 'Duas músicas novas', ['Preciso Dizer Que Te Amo, na caixinha de música', 'Xuxuzinho, na caixinha de música']],
             ['3.1', '27/12/2026', 'Novidades na tela', ['Esta tela, que conta tudo o que mudou no app', 'A versão do app no fim da página inicial', 'Números 2 e 5 redesenhados, mais fáceis de ler']],
@@ -6411,7 +6416,7 @@
          container.innerHTML=`<div id="jogos">
         <section id="jg-home">
           <div class="flex items-center justify-between"><button type="button" onclick="navigateTo('mapa')" class="volta">◀ VOLTAR</button><h2 class="font-pixel-title" style="font-size:12px">🎮 JOGOS</h2></div>
-          <button type="button" class="game" style="margin:14px 0 0" onclick="navigateTo('casal')"><i class="cap" id="cs-cap" style="background:#fecdd3">💞</i><span><b>Para dois</b><small id="cs-falta">Jogos de casal: beijos, missões secretas, dados e mais</small></span></button>
+          <button type="button" class="game" style="margin:14px 0 0" onclick="navigateTo('casal')"><i class="cap" id="cs-cap" style="background:#fecdd3">💞</i><span><b>Para dois</b><small id="cs-falta">Jogos para jogar juntinhos</small></span></button>
           <div class="row who" id="jg-who" role="group" aria-label="Quem está jogando"></div>
           <div id="jg-games"></div>
           <label class="calm"><input type="checkbox" id="jg-calm"> <span>Modo tranquilo: mais lento e fácil, vale 80% dos pontos</span></label>
@@ -6433,7 +6438,7 @@
         </section>
         </div>`;
          root=container.firstElementChild;cv=$('cv');cx=cv.getContext('2d');
-         $('games').innerHTML=Object.entries(GAMES).map(([g,o])=>`<button class="game" id="jg-g-${g}"><canvas width="156" height="168"></canvas><span><b>${o.n}</b><small>${o.d}</small></span></button>`).join('');
+         $('games').innerHTML=Object.entries(GAMES).map(([g,o])=>`<div class="jg-w"><button class="game" id="jg-g-${g}"><canvas width="156" height="168"></canvas><span><b>${o.n}</b><small>${o.d}</small></span></button><button type="button" class="inf" onclick="infoJogo('${g}')" aria-label="Como jogar ${o.n}">i</button></div>`).join('');
          cv.addEventListener('pointerdown',e=>{if(!run)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pos(e);
           if(run.g==='tenis'){const i=!run.net&&y<H/2?1:0;run.own[e.pointerId]=i;if(i&&run.bot){run.bot=false;run.sc=[0,0]}side(i,x);return}
           run.touch=true;aim(x);tap(x,y)});
@@ -6553,7 +6558,7 @@
         }
 
         // ---------- pecas ----------
-        const topo=t=>`<div class="topo"><button type="button" class="volta" data-a="${tela==='hub'?'sai':'hub'}">◀ VOLTAR</button><h2 class="font-pixel-title" style="font-size:12px;text-align:right">${t}</h2></div>`;
+        const topo=t=>`<div class="topo"><button type="button" class="volta" data-a="${tela==='hub'?'sai':'hub'}">◀ VOLTAR</button><h2 class="font-pixel-title" style="font-size:12px;text-align:right">${t}</h2>${tela==='hub'?'':`<button type="button" class="inf" data-a="info:${tela}" aria-label="Como jogar">i</button>`}</div>`;
         const bt=(a,t,c='',x='')=>`<button type="button" data-a="${a}" class="${c}" ${x}>${t}</button>`;
         // acao que apaga ou encerra: pede um segundo toque
         const seguro=(a,t,t2,c='cheio')=>bt(certo===a?a:'certo:'+a,certo===a?t2:t,c+(certo===a?' forte':''));
@@ -6743,9 +6748,31 @@
          if(await grava('topo/'+p,r)){D.topo={...T(),[p]:r};L.tp=null;guarda();ultimo='';if(P.every(fez))fanfarra(4)}
         }
 
+        // ---------- botao "i": resumo e regras de cada jogo ----------
+        const INFO={
+         beijos:['💋','15 Beijos','Uma roleta sorteia tipos de beijo para vocês testarem na prática e avaliarem.',['Toquem em GIRAR e esperem o suspense.','Testem o beijo que saiu.','Cada um dá a sua nota de 0 a 100, sem ver a do outro.','Depois dos 15, ou quando quiserem parar, o app revela o ranking.','Com um celular só, liguem a chave e passem de mão em mão.']],
+         missoes:['🕵️','Missões secretas','Cada um recebe 8 missões escondidas para cumprir sem o outro perceber.',['Cada um toca em entrar no seu próprio celular. Nada abre até os dois entrarem.','Fácil vale 1 ponto, média vale 2 e difícil vale 3.','Cumpriu sem ser descoberto? Marque ✅. Descobriram? Marque 👀, e ela não vale ponto.','Dá para trocar 2 missões.','Tudo é revelado só quando os dois encerrarem.']],
+         dados:['🎲','Dados do casal','Os dados dizem quem faz, a ação, o lugar e o jeito.',['Escolham o nível: fofo, quente ou picante.','Olhem no topo quem faz e quem recebe. A vez troca a cada jogada.','Toquem em um dado para girar só ele.','Se sair um tempo, usem o cronômetro.','Não gostaram do que saiu? É só jogar de novo.']],
+         verdade:['🔥','Verdade ou desafio','O clássico, em três níveis, um de cada vez.',['Escolham o nível: fofo, quente ou picante.','A cor do fundo mostra de quem é a vez.','Toque em verdade ou desafio e faça o que a carta pedir.','Carta com tempo tem cronômetro, que continua na tela enquanto vocês jogam.','Qualquer um pode pular, sem castigo.']],
+         topo:['🤫','Eu toparia…','Descubram o que os dois têm vontade de fazer, sem ninguém ficar sem graça.',['Cada um responde 24 ideias: toparia ou agora não.','O resultado só sai quando os dois terminarem.','Aparece apenas o que os dois toparam.','Se só um marcou, o app não conta.']],
+         chuva:['🛍️','Chuva de Compras','Pegue o que cai do céu e fuja das bombas, em 45 segundos.',['Deslize o dedo para os lados.','Sacola vale 10, coração 15, presente 20 e coração dourado 50.','Bomba tira 15 pontos.']],
+         memoria:['🍦','Memória do Shopping','Ache todos os pares virando duas cartas por vez.',['Quanto menos erros, mais pontos.','Terminar rápido dá um bônus pequeno.']],
+         coracoes:['💗','Estoura Corações','Toque nos corações antes que sumam, em 45 segundos.',['Coração vale 10 e o dourado vale 30.','Bomba tira 15 pontos.']],
+         nuvens:['☁️','Pulo nas Nuvens','Suba o mais alto que conseguir, de nuvem em nuvem.',['Deslize o dedo ou incline o celular.','Nuvem rosa se mexe, e a cinza some depois do pulo.','Os corações no caminho dão pontos.','São 2 vidas, ou 3 no modo tranquilo.']],
+         tenis:['🎾','Tênis para dois','Os dois jogam ao mesmo tempo. Quem fizer 5 pontos vence.',['Joguem no mesmo celular, um de cada lado, ou cada um no seu.','Deslize para rebater.','Dá para treinar contra o computador, mas o treino não conta no ranking.']]};
+        window.infoJogo=function(k){
+         const o=INFO[k];if(!o)return;fechaInfo();
+         const e=document.createElement('div');e.id='info-jogo';e.className='fixed sm:absolute inset-0 bg-[#3b324a]/60 z-50 flex items-center justify-center p-4';
+         e.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="inf-t" class="bg-[#fdfbf7] rounded-2xl pixel-box w-full max-w-[350px] max-h-full flex flex-col overflow-hidden text-[#3b324a]"><div class="flex-1 min-h-0 overflow-y-auto p-4" tabindex="0"><div class="text-center" style="font-size:44px;line-height:1.1">${o[0]}</div><h2 id="inf-t" class="text-center font-bold" style="font-size:22px;line-height:1.2">${o[1]}</h2><p class="text-center font-medium mt-1.5" style="font-size:16px;line-height:1.35">${o[2]}</p><h3 class="font-bold mt-4" style="font-size:16px">Como jogar</h3><ul class="mt-1.5 space-y-1.5 font-medium" style="font-size:15px;line-height:1.35">${o[3].map(x=>`<li class="flex gap-2"><span class="shrink-0 text-[#e11d48]" aria-hidden="true">♥</span><span>${x}</span></li>`).join('')}</ul></div><div class="p-3 border-t-2 border-[#3b324a]"><button type="button" class="w-full py-3 rounded-xl bg-[#dcfce7] pixel-btn-sm font-pixel-title text-[11px]">ENTENDI</button></div></div>`;
+         e.addEventListener('click',v=>{if(v.target===e||v.target.closest('button'))fechaInfo()});
+         document.getElementById('toast-container').before(e);e.querySelector('button').focus({preventScroll:true});play8BitSound('toggle');
+        };
+        const fechaInfo=()=>{const e=document.getElementById('info-jogo');if(e)e.remove()};
+        document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaInfo()});
+
         // ---------- contador ----------
         function pintaTrava(){
-         root.innerHTML=`<div class="topo"><button type="button" class="volta" data-a="sai">◀ VOLTAR</button><h2 class="font-pixel-title" style="font-size:12px;text-align:right">💞 PARA DOIS</h2></div><div class="cx palco cor-grazi"><div class="em">🔒</div><b>Abre em 31/12, às 18h</b><p>Cinco jogos esperando por vocês dois.</p><div class="conta" role="timer" aria-label="Tempo que falta">${['dias','horas','min','seg'].map((n,i)=>`<span><b id="cs-c${i}">0</b><small>${n}</small></span>`).join('')}</div></div>`;
+         root.innerHTML=`<div class="topo"><button type="button" class="volta" data-a="sai">◀ VOLTAR</button><h2 class="font-pixel-title" style="font-size:12px;text-align:right">💞 PARA DOIS</h2></div><div class="cx palco cor-grazi"><div class="em">🔒</div><b>Abre em 31/12, às 18h</b><p>Uma surpresa esperando por vocês dois.</p><div class="conta" role="timer" aria-label="Tempo que falta">${['dias','horas','min','seg'].map((n,i)=>`<span><b id="cs-c${i}">0</b><small>${n}</small></span>`).join('')}</div></div>`;
          andaConta();
         }
         function andaConta(){
@@ -6755,7 +6782,7 @@
         window.pintaCartaoCasal=function(){
          clearInterval(contaT);
          const f=()=>{const e=document.getElementById('cs-falta');if(!e){clearInterval(contaT);return}
-          if(falta()<=0){e.textContent='Jogos de casal: beijos, missões secretas, dados e mais';document.getElementById('cs-cap').textContent='💞';return}
+          if(falta()<=0){e.textContent='Jogos para jogar juntinhos';document.getElementById('cs-cap').textContent='💞';return}
           const[d,h,m,g]=partes(falta());document.getElementById('cs-cap').textContent='🔒';
           e.textContent=`Abre dia 31/12 às 18h. Faltam ${d?d+'d ':''}${h}h ${String(m).padStart(2,'0')}min ${String(g).padStart(2,'0')}s`};
          f();contaT=setInterval(f,1000);acertaHora().then(f);
@@ -6765,14 +6792,14 @@
         function pinta(){
          if(!vivo()||falta()>0)return;const y=document.getElementById('main-content'),t=y?y.scrollTop:0;
          if(!eu()){root.innerHTML=topo('💞 PARA DOIS')+`<div class="cx"><h2>De quem é este celular?</h2><p>É para o app saber quem está votando.</p><div class="row">${bt('dono:lucas','Lucas')}${bt('dono:grazi','Grazi')}</div></div>`;return}
-         root.innerHTML=tela==='hub'?topo('💞 PARA DOIS')+Object.entries(JOGOS).map(([k,o])=>`<button type="button" class="game" data-a="abre:${k}"><i class="cap" style="background:${o[3]}">${o[0]}</i><span><b>${o[1]}</b><small>${o[2]}</small></span></button>`).join('')+'<p class="note" style="text-align:center">Nada daqui vira notificação nem aparece no histórico.</p>'
+         root.innerHTML=tela==='hub'?topo('💞 PARA DOIS')+Object.entries(JOGOS).map(([k,o])=>`<div class="jg-w"><button type="button" class="game" data-a="abre:${k}"><i class="cap" style="background:${o[3]}">${o[0]}</i><span><b>${o[1]}</b><small>${o[2]}</small></span></button><button type="button" class="inf" data-a="info:${k}" aria-label="Como jogar ${o[1]}">i</button></div>`).join('')+'<p class="note" style="text-align:center">Nada daqui vira notificação nem aparece no histórico.</p>'
           :({beijos:telaBeijos,missoes:telaMissoes,dados:telaDados,verdade:telaVerdade,topo:telaTopo})[tela]();
          if(y)y.scrollTop=t;
         }
         const sobe=()=>{const e=document.getElementById('main-content');if(e)e.scrollTop=0;scrollTo(0,0)};
         async function zera(c){if(await grava(c,null,'DELETE')){D={...D};delete D[c];ultimo='';sel=null;rankN=null;visto='';fecha();sobe()}}
         const ACT={
-         sai:()=>navigateTo('jogos'),
+         sai:()=>navigateTo('jogos'),info:k=>infoJogo(k),
          hub(){tela='hub';giro++;girando=false;arrasta=false;fecha();cartas=null;sobe()},
          abre(k){tela=k;sel=null;rankN=null;visto=atual().k;sobe();play8BitSound('portal')},
          dono(p){L.dono=p;guarda()},
