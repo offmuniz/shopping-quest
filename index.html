@@ -234,6 +234,72 @@
         #jogos #jg-go{background:var(--red);color:#fff}
         #jogos .note:last-child{margin-bottom:0}
         #jogos .big{font:36px/1.2 'Press Start 2P',monospace}#jogos #jg-hud b{font:15px/1.2 'Press Start 2P',monospace}#jogos .score strong{font:14px/1.5 'Press Start 2P',monospace}
+        #jogos .cap{display:grid;place-items:center;font-size:44px;font-style:normal;border-right:3px solid var(--ink);line-height:1}
+        #jogos .topo .volta{flex:none;white-space:nowrap}
+        #jogos .topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+        #jogos .cx{border:3px solid var(--ink);border-radius:14px;background:var(--cream);padding:16px 14px;margin-bottom:14px;text-align:center}
+        #jogos .cx>*+*{margin-top:10px}
+        #jogos .cheio{width:100%;margin-bottom:12px}
+        #jogos button.forte{background:var(--red);color:#fff;min-height:60px;font-size:20px}
+        #jogos button:disabled{opacity:.5;cursor:default}
+        #jogos .palco{background:#2b2338;color:#fff;min-height:250px;display:grid;align-content:center;justify-items:center;gap:12px;padding:20px 14px;overflow:hidden;position:relative}
+        #jogos .palco.cor-lucas{background:linear-gradient(160deg,#4a2f86,#1f4a8f)}
+        #jogos .palco.cor-grazi{background:linear-gradient(160deg,#6b2d86,#b0306f)}
+        #jogos .palco[class*=cor-] p{color:#fff}
+        #jogos .conta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+        #jogos .conta span{background:#ffffff24;border-radius:10px;padding:10px 2px}
+        #jogos .conta b{display:block;font:22px/1.2 'Press Start 2P',monospace}
+        #jogos .conta small{font-size:15px}
+        #jogos .trava{flex:1;border:3px solid var(--ink);border-radius:12px;background:var(--cream);padding:10px 6px;text-align:center;font-weight:700}
+        #jogos .trava.ok{background:var(--mint)}
+        #jogos .trava small{display:block;font-size:14px;font-weight:500}
+        #jogos .quem{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;border:3px solid var(--ink);border-radius:14px;color:#fff;padding:12px 10px;margin-bottom:12px;text-align:center}
+        #jogos .quem.lucas{background:linear-gradient(100deg,#4a2f86,#1f4a8f)}
+        #jogos .quem.grazi{background:linear-gradient(100deg,#b0306f,#6b2d86)}
+        #jogos .quem img{height:62px;margin:0 auto 4px}
+        #jogos .quem b{display:block;font-size:22px;line-height:1.1}
+        #jogos .quem small{display:inline-block;font-size:15px;font-weight:700;margin-top:4px;padding:1px 10px;border-radius:8px;background:#ffffff2e}
+        #jogos .quem>div:first-child small{background:var(--yellow);color:var(--ink)}
+        #jogos .quem>div:last-child img{height:50px;margin-top:12px}
+        #jogos .quem>span{font-size:34px;line-height:1}
+        #cs-tempos{right:12px;bottom:92px;z-index:40;display:grid;gap:8px;width:190px}
+        #cs-tempos>div{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;background:#fffdf5;color:#3b324a;border:3px solid #3b324a;border-radius:14px;padding:6px 4px 6px 12px;box-shadow:0 4px 0 #3b324a}
+        #cs-tempos i{position:absolute;inset:0 auto 0 0;background:#fda4af;transition:width .25s linear}
+        #cs-tempos span{position:relative}
+        #cs-tempos small{display:block;font-size:12px;font-weight:700;line-height:1.2}
+        #cs-tempos b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+        #cs-tempos button{position:relative;width:44px;height:44px;font-size:17px;font-weight:700}
+        #cs-tempos .ok{background:#fef08a;animation:cs-pisca .4s 8 alternate}
+        #cs-tempos .ok b{font-size:20px}
+        @keyframes cs-pisca{to{background:#fda4af}}
+        body:has(#cs-tempos) #jogos.casal{padding-bottom:100px}
+        #jogos .palco>*{margin:0}
+        #jogos .palco .em{font-size:84px;line-height:1.1}
+        #jogos .palco b{font-size:25px;line-height:1.15}
+        #jogos .palco p{font-size:17px;color:#e9ddff}
+        #jogos .palco.gira .em{filter:blur(1.5px);opacity:.75}
+        #jogos .palco.pulsa .em{animation:cs-pulsa .45s infinite alternate}
+        #jogos .palco.abre .em{animation:cs-abre .5s cubic-bezier(.2,.9,.3,1.3)}
+        @keyframes cs-pulsa{to{transform:scale(1.18)}}
+        @keyframes cs-abre{from{transform:scale(.2)}}
+        #jogos .dado{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;text-align:left;min-height:64px;margin-bottom:11px}
+        #jogos .dado i{font-size:32px;font-style:normal;text-align:center}
+        #jogos .dado small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+        #jogos .dado b{font-size:20px;line-height:1.15;display:block}
+        #jogos .lin{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:9px 0;border-top:2px solid #3b324a30}
+        #jogos .lin:first-child{border:0}
+        #jogos .lin small{display:block;font-size:14px;color:var(--soft);font-weight:500;line-height:1.25}
+        #jogos .lin strong{font-size:20px}
+        #jogos .lin.top{background:var(--yellow);margin:0 -14px;padding:10px 14px}
+        #jogos .mis{border:3px solid var(--ink);border-radius:12px;background:var(--cream);padding:12px;margin-bottom:12px;text-align:left}
+        #jogos .mis .row{margin-top:10px;gap:8px}
+        #jogos .mis .row button{padding:4px 6px;font-size:15px;line-height:1.15}
+        #jogos .mis small{font-size:14px;color:var(--soft);font-weight:700}
+        #jogos .segredo{background:var(--mint);text-align:left;font-size:16px}
+        #jogos .segredo ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+        #jogos .bar{height:14px;border:3px solid var(--ink);border-radius:7px;background:var(--cream);overflow:hidden}
+        #jogos .bar i{display:block;height:100%;background:var(--red)}
+        @media (prefers-reduced-motion:reduce){#jogos .palco .em{filter:none!important}}
         #jogos .volta{font-family:'Press Start 2P',monospace;font-size:9px;min-height:44px}
 
         /* Celular estreito: so a bolinha do status, para caberem os 3 botoes */
@@ -1902,6 +1968,8 @@
                 renderNoticeScreen(container);
             } else if (state.currentScreen === 'horoscopo') {
                 renderHoroScreen(container);
+            } else if (state.currentScreen === 'casal') {
+                renderCasal(container);
             } else if (state.currentScreen === 'jogos') {
                 window.renderGames(container);
             } else if (state.currentScreen === 'lista') {
@@ -3099,6 +3167,7 @@
                 state.currentScreen !== 'avisos' &&
                 state.currentScreen !== 'horoscopo' &&
                 state.currentScreen !== 'jogos' &&
+                state.currentScreen !== 'casal' &&
                 !typing &&
                 Date.now() - lastSliderTouch > 2500;
         }
@@ -5859,6 +5928,7 @@
         // em cada aparelho: na primeira visita e sempre que a versao do topo mudar.
         // =========================================================
         const NOVIDADES = [
+            ['3.4', '29/12/2026', 'Jogos para dois', ['Parte nova na tela de jogos, que abre dia 31/12 às 18h', '15 Beijos, com roleta e votação às cegas', 'Missões secretas: ninguém vê as do outro', 'Dados do casal, Verdade ou desafio e Eu toparia…']],
             ['3.3', '27/12/2026', 'Atualização automática', ['O app se atualiza sozinho quando sai versão nova, sem precisar fechar e abrir']],
             ['3.2', '27/12/2026', 'Duas músicas novas', ['Preciso Dizer Que Te Amo, na caixinha de música', 'Xuxuzinho, na caixinha de música']],
             ['3.1', '27/12/2026', 'Novidades na tela', ['Esta tela, que conta tudo o que mudou no app', 'A versão do app no fim da página inicial', 'Números 2 e 5 redesenhados, mais fáceis de ler']],
@@ -5921,7 +5991,7 @@
             const ae = document.activeElement;
             return ['mapa', 'lista', 'horoscopo'].includes(state.currentScreen) &&
                 !(ae && ae.matches('textarea, input:not([type="range"])')) &&
-                !document.querySelector('#novidades, #recado-box, #lightbox, #pop-box, #emoji-modal:not(.hidden), #custom-modal:not(.hidden)') &&
+                !document.querySelector('#novidades, #cs-tempos, #recado-box, #lightbox, #pop-box, #emoji-modal:not(.hidden), #custom-modal:not(.hidden)') &&
                 !needsPush && !pushing && !pendingWrites &&
                 !Object.keys(moodPending).length &&
                 !Object.keys(outfitPending).length && !Object.keys(outfitNoticeTimers).length &&
@@ -6341,6 +6411,7 @@
          container.innerHTML=`<div id="jogos">
         <section id="jg-home">
           <div class="flex items-center justify-between"><button type="button" onclick="navigateTo('mapa')" class="volta">◀ VOLTAR</button><h2 class="font-pixel-title" style="font-size:12px">🎮 JOGOS</h2></div>
+          <button type="button" class="game" style="margin:14px 0 0" onclick="navigateTo('casal')"><i class="cap" id="cs-cap" style="background:#fecdd3">💞</i><span><b>Para dois</b><small id="cs-falta">Jogos de casal: beijos, missões secretas, dados e mais</small></span></button>
           <div class="row who" id="jg-who" role="group" aria-label="Quem está jogando"></div>
           <div id="jg-games"></div>
           <label class="calm"><input type="checkbox" id="jg-calm"> <span>Modo tranquilo: mais lento e fácil, vale 80% dos pontos</span></label>
@@ -6372,9 +6443,400 @@
          $('quit').onclick=leave;$('tabw').onclick=()=>{period='w';rank()};$('taba').onclick=()=>{period='a';rank()};
          $('calm').onchange=e=>{S.calm=e.target.checked;save()};
          for(const g in GAMES)$('g-'+g).onclick=()=>g==='tenis'?menuTenis():start(g);
-         home();covers();busca();
+         home();covers();busca();pintaCartaoCasal();
         }
         window.renderGames=renderGames;
+        })();
+
+        // =========================================================
+        // 17. JOGOS PARA DOIS (tela 💞): beijos, missoes, dados, verdade ou desafio, eu toparia
+        // =========================================================
+        // Banco: casal/beijos = {r, seq:{s00:'k7'}, notas:{lucas:{k7:8}}, fim}; casal/topo/<pessoa>; casal/missoes = {r, on, fim, rev}.
+        // As missoes sorteadas ficam SO neste aparelho (sq_casal) e sobem apenas quando os dois encerram.
+        // Nada daqui gera aviso nem entra no historico.
+        (() => {
+        const NOME={lucas:'Lucas',grazi:'Grazi'},P=['lucas','grazi'],outro=p=>p==='lucas'?'grazi':'lucas';
+        // Trava: "Para dois" so abre nesta hora (Brasilia). Usa a hora do site, para nao adiantar mudando o relogio do celular.
+        const ABRE=Date.parse('2026-12-31T18:00:00-03:00');
+        let dif=0,contaT=0;
+        const falta=()=>ABRE-(Date.now()+dif);
+        async function acertaHora(){
+         try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),d=Date.parse(((r.headers.get('date')||'').match(/\w{3}, [^,]+GMT/)||[])[0]);
+          if(d){const x=d-Date.now();dif=Math.abs(x)>1200000?x:0}}catch(e){}
+        }
+        const partes=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60]};
+        const JOGOS={
+         beijos:['💋','15 Beijos','Gire, teste na prática e dê a nota escondida','#fecdd3'],
+         missoes:['🕵️','Missões secretas','Cada um tem as suas, e ninguém vê as do outro','#bbf7d0'],
+         dados:['🎲','Dados do casal','Um diz a ação, outro o lugar, outro o jeito','#fef08a'],
+         verdade:['🔥','Verdade ou desafio','Do fofo ao picante, vocês escolhem','#fed7aa'],
+         topo:['🤫','Eu toparia…','Só aparece o que os dois toparam','#e9d5ff']};
+        const BEIJOS=[
+         ['😘','Selinho demorado','Lábios juntinhos e parados. Contem até 10.'],
+         ['🐢','Beijo em câmera lenta','O mais devagar que conseguirem.'],
+         ['🥐','Beijo francês','O clássico, sem pressa nenhuma.'],
+         ['🦷','Beijo com mordidinha','Uma mordida bem leve no lábio, no meio do beijo.'],
+         ['🐧','Beijo de esquimó','Nariz com nariz, de olhos fechados.'],
+         ['🦋','Beijo de borboleta','Pisque bem pertinho, até os cílios encostarem.'],
+         ['🕷️','Beijo do Homem-Aranha','Um dos dois de ponta-cabeça. Deitado na cama vale.'],
+         ['🧊','Beijo gelado','Um gelo ou um gole bem gelado antes de beijar.'],
+         ['🍫','Beijo doce','Com chocolate, brigadeiro ou o que tiver aí.'],
+         ['🎬','Beijo de cinema','Segure pela cintura, incline e beije como no fim do filme.'],
+         ['🧣','Beijo no pescoço','Devagar, do ombro até a orelha. Depois troquem.'],
+         ['😏','Beijo do quase','Cheguem pertinho três vezes sem encostar. Na quarta, vale.'],
+         ['🙈','Beijo às cegas','Os dois de olhos vendados, começando de longe.'],
+         ['🧱','Beijo contra a parede','Mãos na parede, um de cada lado. Depois invertam.'],
+         ['💃','Beijo dançando','Coloquem uma música e não parem de dançar.']];
+        // Codificadas para ninguem ler sem querer. Nao mudar a ordem: o aparelho guarda o numero.
+        const MISSOES=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('W1sxLCAiR2FuaGUgdW0gYmVpam8gZGUge259IHNlbSBwZWRpci4iXSwgWzEsICJGYcOnYSB7bn0gcmlyIGF0w6kgZmVjaGFyIG9zIG9saG9zLiJdLCBbMSwgIkNvbnNpZ2EgdW0gYWJyYcOnbyBkZSBtYWlzIGRlIDIwIHNlZ3VuZG9zLiJdLCBbMSwgIkZhw6dhIHtufSBlbG9naWFyIGFsZ3VtYSBjb2lzYSBlbSB2b2PDqi4iXSwgWzEsICJEw6ogdHLDqnMgZWxvZ2lvcyBkaWZlcmVudGVzIG5vIG1lc21vIGRpYSwgc2VtIHBhcmVjZXIgY29tYmluYWRvLiJdLCBbMSwgIkZhw6dhIHtufSBjYW50YXIgdW0gcGVkYcOnbyBkZSB1bWEgbcO6c2ljYS4iXSwgWzEsICJTZWd1cmUgYSBtw6NvIGRlIHtufSBwb3IgNSBtaW51dG9zIHNlZ3VpZG9zLiJdLCBbMSwgIkZhw6dhIHtufSB0ZSBjb250YXIgdW1hIGxlbWJyYW7Dp2EgZGUgaW5mw6JuY2lhLiJdLCBbMSwgIlByZXBhcmUgdW1hIGJlYmlkYSBvdSB1bSBsYW5jaGUgcGFyYSB7bn0gc2VtIG5pbmd1w6ltIHBlZGlyLiJdLCBbMSwgIkdhbmhlIHVtIGNhZnVuw6kgc2VtIHBlZGlyIGNvbSBwYWxhdnJhcy4iXSwgWzEsICJGYcOnYSB7bn0gZGl6ZXIgYSBwYWxhdnJhIFwic2F1ZGFkZVwiLiJdLCBbMSwgIlRpcmUgdW1hIGZvdG8gYm9uaXRhIGRlIHtufSBzZW0ge259IHBlcmNlYmVyLCBlIG1vc3RyZSBzw7Mgbm8gZmluYWwuIl0sIFsxLCAiRmHDp2Ege259IGVzY29saGVyIG8gcXVlIHZvY8OqcyB2w6NvIGNvbWVyIHNlbSB1c2FyIFwidGFudG8gZmF6XCIuIl0sIFsxLCAiQ29uc2lnYSBxdWUge259IGVuY29zdGUgYSBjYWJlw6dhIG5vIHNldSBvbWJyby4iXSwgWzEsICJEw6ogdW0gYmVpam8gbmEgdGVzdGEgZGUge259IGVtIHRyw6pzIG1vbWVudG9zIGRpZmVyZW50ZXMuIl0sIFsxLCAiRmHDp2Ege259IGZhbGFyIGRvIGRpYSBlbSBxdWUgdm9jw6pzIHNlIGNvbmhlY2VyYW0uIl0sIFsyLCAiRmHDp2Ege259IGRhbsOnYXIgY29tIHZvY8OqLCBuZW0gcXVlIHNlamEgcG9yIDMwIHNlZ3VuZG9zLiJdLCBbMiwgIkZhw6dhIHtufSByZXBldGlyIHVtYSBmcmFzZSBzdWEgc2VtIGVudGVuZGVyIG8gbW90aXZvLiJdLCBbMiwgIkNvbnNpZ2EgcXVlIHtufSB0ZSBmYcOnYSB1bWEgbWFzc2FnZW0gZGUgcGVsbyBtZW5vcyAyIG1pbnV0b3MuIl0sIFsyLCAiRXNjb25kYSB1bSBiaWxoZXRlIGNhcmluaG9zbyBxdWUge259IGVuY29udHJlIHNlbSB2b2PDqiBhdmlzYXIuIl0sIFsyLCAiRmHDp2Ege259IHRpcmFyIHVtYSBzZWxmaWUgY29tIHZvY8OqIHBvciBpZGVpYSBkZSB7bn0uIl0sIFsyLCAiRmHDp2Ege259IGNvbnRhciB1bSBzZWdyZWRvIGJvYm8gcXVlIHZvY8OqIG7Do28gc2FiaWEuIl0sIFsyLCAiVXNlIGEgcGFsYXZyYSBcImFiYWNheGlcIiB0csOqcyB2ZXplcyBubyBkaWEgc2VtIHtufSBlc3RyYW5oYXIuIl0sIFsyLCAiVHJvcXVlIHVtIG9iamV0byBkZSBsdWdhciBlIGZhw6dhIHtufSBwcm9jdXJhciBwb3IgZWxlLiBEZXBvaXMgYWp1ZGUgYSBhY2hhci4iXSwgWzIsICJGYcOnYSB7bn0gdGUgc2VydmlyIGFsZ3VtYSBjb2lzYSBzZW0gdm9jw6ogcGVkaXIuIl0sIFsyLCAiQ29uc2lnYSBxdWUge259IGltaXRlIGFsZ3XDqW0uIl0sIFsyLCAiRmHDp2Ege259IGRpemVyIHF1ZSB2b2PDqiBlc3TDoSBjZXJ0byBvdSBjZXJ0YSBlbSBhbGd1bWEgY29pc2EuIl0sIFsyLCAiQmVpamUge259IG5vIG1laW8gZGUgdW1hIGZyYXNlLCBzZW0gc2VyIG5vIGZpbSBkbyBhc3N1bnRvLiJdLCBbMiwgIkZhw6dhIHtufSBwbGFuZWphciBlbSB2b3ogYWx0YSBvIHByw7N4aW1vIHBhc3NlaW8gZGUgdm9jw6pzLiJdLCBbMiwgIkZhw6dhIHtufSBiYXRlciBuYSBzdWEgbcOjbyAoXCJ0b2NhIGFxdWlcIikgY2luY28gdmV6ZXMgbm8gbWVzbW8gZGlhLiJdLCBbMiwgIkZhw6dhIHtufSB2ZXN0aXIgdW1hIHBlw6dhIGRlIHJvdXBhIHN1YS4iXSwgWzIsICJGaXF1ZSB1bWEgaG9yYSBzZW0gbWV4ZXIgbm8gY2VsdWxhciBlIHZlamEgc2Uge259IHBlcmNlYmUuIl0sIFszLCAiRmHDp2Ege259IGRpemVyIFwiZXUgdGUgYW1vXCIgcHJpbWVpcm8sIGR1YXMgdmV6ZXMgbm8gbWVzbW8gZGlhLiJdLCBbMywgIkNvbnNpZ2EgcXVlIHtufSB0ZSBkw6ogdW0gYmVpam8gbm8gcGVzY2/Dp28gc2VtIHZvY8OqIHBlZGlyLiJdLCBbMywgIkNvbnZlbsOnYSB7bn0gYSB2ZXIgbyBmaWxtZSBxdWUgdm9jw6ogZXNjb2xoZXUsIGFjaGFuZG8gcXVlIGEgaWRlaWEgZm9pIGRlIHtufS4iXSwgWzMsICJGYcOnYSB7bn0gdGUgY2hhbWFyIHBvciB1bSBhcGVsaWRvIG5vdm8uIl0sIFszLCAiUHJvdm9xdWUge259IGF0w6kgZ2FuaGFyIHVtIGJlaWpvIGRlbW9yYWRvLCBzZW0gZmFsYXIgYSBwYWxhdnJhIFwiYmVpam9cIi4iXSwgWzMsICJNb250ZSB1bWEgc3VycHJlc2EgcGVxdWVuYSBzZW0ge259IGRlc2NvbmZpYXIgYW50ZXMgZGEgaG9yYS4iXSwgWzMsICJGYcOnYSB7bn0gZGFuw6dhciBkZSBvbGhvcyBmZWNoYWRvcy4iXSwgWzMsICJTdXNzdXJyZSBhbGdvIG5vIG91dmlkbyBkZSB7bn0gcXVlIGNhdXNlIGFycmVwaW8uIl0sIFszLCAiRmHDp2Ege259IGFkaXZpbmhhciB1bWEgbcO6c2ljYSBzw7MgcGVsbyBzZXUgYXNzb2Jpby4iXSwgWzMsICJDb25zaWdhIHF1ZSB7bn0gdGUgY29udmlkZSBwYXJhIHVtIGJhbmhvIG91IHVtYSBtYXNzYWdlbS4iXSwgWzMsICJQYXNzZSB1bWEgcmVmZWnDp8OjbyBpbnRlaXJhIGltaXRhbmRvIG9zIGdlc3RvcyBkZSB7bn0gc2VtIHF1ZSB7bn0gcGVyY2ViYS4iXSwgWzMsICJGYcOnYSB7bn0gZGl6ZXIgdHLDqnMgY29pc2FzIHF1ZSBhbWEgZW0gdm9jw6ogbmEgbWVzbWEgY29udmVyc2EuIl1d'),c=>c.charCodeAt(0))));
+        // [nivel, texto] nivel 0 fofo, 1 quente, 2 picante
+        const ACAO=[[0,'Beijinhos'],[0,'Carinho com a ponta dos dedos'],[0,'Cheirinho'],[0,'Massagem'],[0,'Cosquinha'],[0,'Beijo estalado'],[0,'Apertãozinho'],[0,'Desenhar um coração com o dedo'],[0,'Cinco selinhos'],[0,'Escrever uma palavra com o dedo'],
+         [1,'Beijo demorado'],[1,'Mordidinha leve'],[1,'Soprinho quente'],[1,'Beijos bem lentos'],[1,'Arranhão de leve'],[1,'Massagem bem lenta'],[1,'Beijo com gelo'],[1,'Só encostar os lábios'],
+         [2,'Lambidinha'],[2,'Beijo molhado'],[2,'Mordida, e um beijo depois'],[2,'Provocar quase encostando'],[2,'Passar a língua devagar'],[2,'Beijar e parar na melhor parte'],[0,'Abraço apertado e um beijo'],[0,'Beijinho de esquimó'],[0,'Fazer cócegas com o nariz'],[0,'Beijo barulhento'],[1,'Roçar o nariz'],[1,'Beijinhos subindo e descendo'],[1,'Carinho com as unhas'],[1,'Apertar com vontade'],[1,'Beijo e soprinho'],[1,'Encostar os lábios gelados'],[1,'Percorrer com um dedo só'],[1,'Mordiscar e sorrir'],[1,'Respirar bem pertinho'],[1,'Beijo estalado e um elogio'],[2,'Lamber e soprar'],[2,'Beijo com chupadinha, sem marcar'],[2,'Beijos descendo devagar'],[2,'Morder de leve e puxar'],[2,'Passar gelo e esquentar com a boca'],[2,'Massagem com óleo'],[2,'Explorar com as mãos'],[2,'Colocar algo doce e tirar com beijos'],[2,'Beijar como se fosse a última vez'],[2,'Provocar com a pontinha da língua'],[2,'Apertar e beijar ao mesmo tempo'],[2,'Carinho por baixo da roupa']];
+        const LUGAR=[[0,'na testa'],[0,'na bochecha'],[0,'na mão'],[0,'no pulso'],[0,'no ombro'],[0,'na ponta do nariz'],[0,'no queixo'],[0,'no braço'],[0,'nas costas'],[0,'no pé'],
+         [1,'no pescoço'],[1,'na nuca'],[1,'na orelha'],[1,'na boca'],[1,'na barriga'],[1,'na cintura'],[1,'atrás do joelho'],[1,'na clavícula'],
+         [2,'na coxa'],[2,'na parte de dentro da coxa'],[2,'no quadril'],[2,'no bumbum'],[2,'no peito'],[2,'onde a outra pessoa pedir'],[2,'onde você quiser'],[0,'no cabelo'],[0,'na palma da mão'],[0,'no cotovelo'],[0,'no joelho'],[1,'no canto da boca'],[1,'atrás da orelha'],[1,'no meio das costas'],[1,'no umbigo'],[1,'no lábio de baixo'],[1,'na dobra do braço'],[1,'no pé da nuca'],[1,'no maxilar'],[2,'no fim das costas'],[2,'na virilha'],[2,'do pescoço até o peito'],[2,'do joelho até a coxa'],[2,'da nuca até a cintura'],[2,'na barriga, descendo'],[2,'no ponto fraco da outra pessoa'],[2,'em três lugares à sua escolha'],[2,'num lugar que vocês nunca exploraram']];
+        const JEITO=[[0,'por 10 segundos'],[0,'por 30 segundos'],[0,'por 1 minuto'],[0,'até a outra pessoa rir'],[0,'de olhos fechados'],[0,'no ritmo da música'],[0,'olhando nos olhos'],[0,'três vezes seguidas'],[0,'fazendo um elogio antes'],
+         [1,'bem devagar'],[1,'com a luz apagada'],[1,'sussurrando no ouvido antes'],[1,'segurando as mãos da outra pessoa'],[1,'em silêncio total'],[1,'de surpresa, nos próximos 5 minutos'],
+         [2,'até a outra pessoa pedir mais'],[2,'sem a outra pessoa poder se mexer'],[2,'com a outra pessoa de olhos vendados'],[2,'e a outra pessoa devolve em dobro'],[0,'cantarolando'],[0,'fazendo cara séria'],[0,'por 20 segundos'],[0,'usando só uma mão'],[1,'por 45 segundos'],[1,'cada vez mais devagar'],[1,'de olhos fechados, os dois'],[1,'sem falar nada, só olhando depois'],[1,'começando de leve e aumentando'],[1,'parando duas vezes no meio'],[1,'segurando pela cintura'],[1,'com a música mais lenta que tiverem'],[2,'por 2 minutos'],[2,'por 3 minutos, sem pressa nenhuma'],[2,'contando no ouvido o que vem depois'],[2,'até a outra pessoa perder a pose'],[2,'parando toda vez que a outra pessoa se mexer'],[2,'com as mãos presas'],[2,'alternando rápido e devagar'],[2,'no lugar da casa que a outra pessoa escolher'],[2,'e só para quando ouvir "por favor"']];
+        const VD={v:[
+         ['Qual foi a primeira coisa que você reparou em {n}?','Qual mania de {n} você acha fofa em segredo?','Qual foi o dia mais feliz de vocês até agora?','O que {n} faz que te acalma na hora?','Qual música te lembra {n}?','O que você contou de {n} para os amigos no começo?','Que viagem você quer fazer com {n}?','Qual foi o melhor presente que {n} te deu, sem ser objeto?','Quando você percebeu que era amor?','O que você quer que nunca mude em vocês dois?'],
+         ['Qual roupa de {n} mais mexe com você?','Qual foi o melhor beijo de vocês? Onde foi?','O que {n} faz sem perceber que te deixa sem graça?','Qual parte do corpo de {n} você mais gosta de beijar?','Em que lugar inesperado você já quis beijar {n}?','O que passou pela sua cabeça no primeiro beijo?','Você já sonhou com {n}? Conte o que dá para contar.','Que perfume ou cheiro de {n} te desmonta?','O que {n} pode sussurrar que funciona sempre?','Qual foi a última vez que você sentiu ciúme em segredo?','O que {n} veste em casa que você adora?','Você prefere beijo de surpresa ou beijo esperado?','Qual foi a vez em que você mais quis ficar a sós com {n}?','Qual elogio de {n} te deixa sem jeito?','Pescoço, orelha ou boca: por onde {n} deveria começar?','O que {n} faz com as mãos que você mais gosta?','Já ficou olhando {n} sem {n} perceber? O que pensou?','Qual foi o encontro de vocês com mais clima?','Que música combina com vocês dois no escuro?','O que você acha mais bonito em {n} logo ao acordar?','Qual foi a mensagem mais atrevida que você quase mandou?','Que jeito de {n} te olhar entrega tudo?','Você prefere provocar ou ser provocado? Dê um exemplo.','Qual parte do seu corpo mais gosta de carinho?'],
+         ['Qual é a sua melhor lembrança a sós com {n}?','O que você quer que {n} faça mais vezes?','Conte uma vontade que você ainda não contou.','Luz acesa, luz baixa ou no escuro? Por quê?','Qual lugar da casa vocês ainda não aproveitaram direito?','O que te faz perder a concentração na hora?','Devagar ou com pressa? Quando cada um?','Que mensagem de {n} te deixaria sem conseguir trabalhar?','Qual fantasia sua tem {n} no papel principal?','O que você pediria se {n} topasse realizar um desejo seu hoje?','Qual foi a noite de vocês que você repetiria hoje?','O que você gostaria de experimentar com {n} pela primeira vez?','Qual é o seu ponto fraco, aquele que {n} precisa lembrar?','Em qual momento do dia você mais pensa em {n} desse jeito?','O que você gosta de ouvir na hora?','Você prefere mandar ou obedecer? E hoje?','Conte um sonho atrevido que você teve com {n}.','O que {n} faz que te deixa com vontade na mesma hora?','Qual seria o roteiro da noite perfeita, do começo ao fim?','Que lugar fora de casa já te deu ideias?','O que você faria com {n} se tivessem um dia inteiro sem compromisso?','Qual peça de roupa de {n} você mais gosta de ver, e por quê?']],
+         d:[
+         ['Imite {n} acordando.','Declare seu amor como se fosse final de novela.','Dance 30 segundos sem música.','Faça três elogios sem usar "lindo" nem "linda".','Dê um beijo em cada bochecha, na testa e no nariz de {n}.','Cante o refrão da música de vocês.','Deixe {n} fazer um penteado em você.','Fale só cantando até a sua próxima vez.','Abrace {n} por 1 minuto sem falar nada.','Faça uma pose de casal para uma foto agora.'],
+         ['Dê um beijo de 30 segundos sem usar as mãos.','Faça uma massagem de 2 minutos nos ombros de {n}.','Sussurre algo que faça {n} arrepiar.','Beije o pescoço de {n} por 15 segundos.','Dance colado com {n} uma música inteira.','Olhe nos olhos de {n} por 1 minuto. Quem rir dá um beijo.','Beije {n} em três lugares, e {n} escolhe quais.','Fique no colo de {n}, ou {n} no seu, até a próxima rodada.','Descreva {n} com a voz mais sedutora que conseguir.','Dê uma mordidinha na orelha de {n}.','Dê cinco beijos no pescoço de {n}, cada um mais demorado.','Encoste a testa na de {n} e fiquem sem beijar por 30 segundos.','Passe a ponta dos dedos pelo braço de {n}, bem devagar, por 1 minuto.','Beije {n} como no primeiro beijo de vocês.','Morda de leve o lábio de {n}.','Faça um carinho nas costas de {n} por 2 minutos.','Puxe {n} pela cintura e dê um beijo de tirar o fôlego.','Conte no ouvido de {n} o que mais te atrai em {n}.','Beije a mão de {n} e vá subindo até o ombro.','Dê um beijo em {n} de olhos vendados.','Faça {n} arrepiar sem usar as mãos. Você tem 1 minuto.','Sopre de leve a nuca de {n} por 15 segundos.','Fiquem abraçados por trás por 2 minutos, e continuem jogando assim.','Peça um beijo do jeito mais convincente que souber.','Dê um beijo que comece na bochecha e termine na boca em 20 segundos.','Dance devagar para {n} por 1 minuto.'],
+         ['Vende os olhos de {n} e dê beijos em lugares surpresa por 1 minuto.','Passe um gelo devagar na pele de {n}, e {n} escolhe onde.','Faça uma massagem lenta nas pernas de {n} por 2 minutos.','Provoque {n} por 1 minuto sem beijar na boca.','Obedeça a um pedido simples de {n} agora.','Beije {n} do pescoço até a barriga, bem devagar.','Mostre com as mãos onde você gosta de carinho, e {n} repete.','Deem o beijo mais intenso da noite, por 1 minuto.','Conte no ouvido de {n} o que você quer fazer mais tarde.','Deixe {n} no comando por 3 minutos.','Beije {n} onde {n} apontar, por 1 minuto.','Faça uma massagem com óleo ou creme em {n} por 3 minutos.','Passe os lábios pelo corpo de {n} sem beijar, por 1 minuto.','Deixe {n} prender as suas mãos por 2 minutos.','Beije a parte de dentro da coxa de {n} por 30 segundos.','Faça {n} pedir um beijo. Você tem 2 minutos.','Conte a sua ideia para hoje à noite enquanto beija o pescoço de {n}.','Dê um beijo com gelo na boca.','Fique por cima de {n} e beije sem pressa por 2 minutos.','Durante 3 minutos, {n} só pode dizer "sim" ou "mais devagar".','Coloque algo doce na pele de {n} e tire com beijos.','Troquem de lugar: por 2 minutos, faça em {n} tudo o que gosta que façam em você.','Beije as costas de {n} de cima até embaixo, bem devagar.','Provoque {n} por 3 minutos e pare na melhor parte.']]};
+        const TOPO=['Banho juntos à luz de velas','Café na cama amanhã','Massagem com óleo, sem pressa','Dormir de conchinha a noite toda','Dançar agarradinhos na sala','Uma noite inteira sem celular','Cozinhar juntos de avental','Fazer uma sessão de cinema na cama','Acordar o outro só com beijos','Trocar bilhetes picantes durante o dia','Vendar os olhos do outro','Brincar com gelo na pele','Sobremesa servida na pele','Um manda e o outro obedece por 10 minutos','Provocar o dia inteiro e só resolver à noite','Escolher o que o outro vai vestir para dormir','Prender as mãos de leve com um lenço','Aproveitar outro cômodo da casa','Ver um filme quente juntos','Contar uma fantasia no ouvido','Realizar uma fantasia do outro','Beijar escondido num lugar público','Uma noite num hotel ou motel diferente','Deixar a luz acesa'];
+        const NIVEL=['🌸 Fofo','🌶️ Quente','🔥 Picante'];
+
+        let root=null,tela='hub',D={},rev=0,timer=0,girando=false,visto=null,sel=null,passou='',certo='',ver=0,verT=0,rankN=null,dado=null,cartas=null,ultimo='',giro=0;
+        let L={};try{L=JSON.parse(localStorage.getItem('sq_casal'))||{}}catch(e){}
+        const guarda=()=>{try{localStorage.setItem('sq_casal',JSON.stringify(L));return true}catch(e){return false}};
+        const eu=()=>savedOwner()||L.dono||null;
+        const sorte=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return Math.floor(a[0]/4294967296*n)};
+        const tira=(a,n)=>{a=[...a];const r=[];while(r.length<n&&a.length)r.push(a.splice(sorte(a.length),1)[0]);return r};
+        const w=t=>new Promise(r=>setTimeout(r,t));
+        const troca=(t,p)=>t.replace(/\{n\}/g,NOME[outro(p)]);
+        const vivo=()=>root&&root.isConnected;
+
+        // ---------- sons ----------
+        function nota(f,q=0,d=.12,tipo='square',vol=.06){
+         if(!state.soundEnabled)return;
+         try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();
+          const t=audioCtx.currentTime+q,o=audioCtx.createOscillator(),g=audioCtx.createGain(),x=audioCtx.createGain();
+          o.type=tipo;o.frequency.setValueAtTime(f,t);x.gain.value=som.fx/100;o.connect(g);g.connect(x);x.connect(audioCtx.destination);
+          g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}
+        }
+        // cada giro usa um dos cinco barulhos de roleta; cada beijo tem a sua musiquinha
+        const TIQUE=[i=>nota(i%2?620:760,0,.05),i=>nota(300+i*28,0,.06,'triangle',.12),i=>nota(1300-i*35,0,.04,'sawtooth',.035),i=>{nota(180,0,.05,'sine',.2);nota(900,.03,.03)},i=>nota([523,659,784,988][i%4],0,.07,'triangle',.12)];
+        const coracao=()=>{nota(62,0,.16,'sine',.5);nota(110,0,.1,'triangle',.2);nota(55,.18,.18,'sine',.45);nota(98,.18,.1,'triangle',.16)};
+        function fanfarra(k){const base=[262,294,330,349,392][k%5],esc=[[0,4,7,12],[0,7,4,12],[12,7,4,12],[0,3,7,10,12]][k%4],tp=['square','triangle','sawtooth'][k%3],v=tp==='triangle'?.14:.05;
+         esc.forEach((s,i)=>nota(base*2**(s/12)*1.5,i*.1,i===esc.length-1?.5:.13,tp,v));if(navigator.vibrate)try{navigator.vibrate([60,40,120])}catch(e){}}
+
+        // ---------- banco ----------
+        async function grava(c,v,m='PUT'){
+         if(!roomCode){showToast('Conecte o código do casal para jogar.','warn');return false}
+         rev++;try{await dbRequest('casal/'+c,m,m==='DELETE'?undefined:v);rev++;return true}
+         catch(e){showToast('Não salvou. Veja a internet e tente de novo.','warn');return false}
+        }
+        async function puxa(){
+         if(!roomCode||document.hidden)return;const a=rev;
+         try{const d=await dbRequest('casal','GET')||{};if(a!==rev||!vivo())return;
+          const s=JSON.stringify(d);if(s===ultimo)return;ultimo=s;D=d;await chegou()}catch(e){}
+        }
+        async function chegou(){
+         if(girando)return;
+         if(arrasta){ultimo='';return}
+         if(tela==='beijos'){const c=atual();if(c.id&&visto!==c.k){visto=c.k;return gira(c.id)}}
+         await revela();if(!girando)pinta();
+        }
+
+        // ---------- pecas ----------
+        const topo=t=>`<div class="topo"><button type="button" class="volta" data-a="${tela==='hub'?'sai':'hub'}">◀ VOLTAR</button><h2 class="font-pixel-title" style="font-size:12px;text-align:right">${t}</h2></div>`;
+        const bt=(a,t,c='',x='')=>`<button type="button" data-a="${a}" class="${c}" ${x}>${t}</button>`;
+        // acao que apaga ou encerra: pede um segundo toque
+        const seguro=(a,t,t2,c='cheio')=>bt(certo===a?a:'certo:'+a,certo===a?t2:t,c+(certo===a?' forte':''));
+        const niveis=()=>`<div class="row" role="group" aria-label="Nível" style="margin-bottom:14px;gap:8px">${NIVEL.map((t,i)=>bt('nivel:'+i,t,'',`aria-pressed="${(L.nivel||0)===i}" style="padding:6px 4px;font-size:15px"`)).join('')}</div>`;
+        const umSo=()=>`<label class="calm" style="text-align:left"><input type="checkbox" data-a="um" ${L.um?'checked':''}> <span>Estamos usando um celular só</span></label>`;
+        const passe=p=>`<div class="cx"><div style="font-size:52px;line-height:1">🤝</div><h2>Passe o celular para ${NOME[p]}</h2><p>${NOME[outro(p)]}, não vale espiar!</p>${bt('passei:'+p,`Sou ${NOME[p]}, pode mostrar`,'cheio forte')}</div>`;
+
+        // ---------- beijos ----------
+        const B=()=>D.beijos||{};
+        const seq=()=>Object.keys(B().seq||{}).sort().map(k=>B().seq[k]);
+        const atual=()=>{const s=seq(),id=s.at(-1);return{id,n:s.length,k:id?`${B().r}/${s.length}/${id}`:''}};
+        const voto=(p,id)=>{const v=((B().notas||{})[p]||{})[id];return v==null?null:Number(v)};
+        const votou=(p,id)=>voto(p,id)!==null;
+        const ambos=id=>P.every(p=>votou(p,id));
+        const beijo=id=>BEIJOS[Number(id.slice(1))]||BEIJOS[0];
+        function telaBeijos(){
+         if(B().fim)return telaRank();
+         const c=atual(),me=eu(),s=seq(),prontos=s.filter(ambos).length;
+         const cab=topo('💋 15 BEIJOS');
+         if(!c.id)return cab+`<div class="cx palco"><div class="em">❓</div><b>Qual será o primeiro?</b><p>São 15 tipos de beijo. Girem, testem na prática e cada um dá a sua nota.</p></div>${bt('gira','GIRAR','cheio forte')}<div class="cx segredo"><b>A votação é cega</b><p>Ninguém vê a nota do outro. No final, o app soma tudo e mostra o ranking.</p></div>${umSo()}`;
+         const b=beijo(c.id);
+         let h=cab+`<div class="bar" style="margin-bottom:12px" role="img" aria-label="Beijo ${c.n} de 15"><i style="width:${c.n/15*100}%"></i></div><div class="cx palco"><p>Beijo ${c.n} de 15</p><div class="em">${b[0]}</div><b>${b[1]}</b><p>${b[2]}</p></div>`;
+         if(ambos(c.id)){
+          h+=`<div class="cx"><h2>Os dois votaram 🔒</h2><p>As notas ficam escondidas até o final.</p></div>`+(c.n<15?bt('gira','GIRAR DE NOVO','cheio forte'):bt('fim','VER O RANKING','cheio forte'));
+         }else{
+          const v=L.um?(P.includes(me)&&!votou(me,c.id)?me:P.find(p=>!votou(p,c.id))):me;
+          if(votou(v,c.id))h+=`<div class="cx" role="status"><h2>Nota guardada 🔒</h2><p>Esperando ${NOME[outro(v)]} votar…</p></div>`;
+          else if(L.um&&v!==me&&passou!==v+c.k)h+=passe(v);
+          else h+=`<div class="cx"><h2>${NOME[v]}, qual é a sua nota?</h2><p>Testem primeiro! ${NOME[outro(v)]} não vai ver.</p><div class="big" id="cs-n" aria-hidden="true">${sel===null?'?':sel}</div><input type="range" min="0" max="100" step="1" value="${sel===null?50:sel}" id="cs-r" class="love-range" style="--p:${sel===null?50:sel}%" aria-label="Nota de 0 a 100"><div class="row" style="justify-content:space-between;font-size:18px;margin-top:0"><span>💔 0</span><span>100 ❤️</span></div>${bt('vota:'+v,sel===null?'Arraste o coração':'GUARDAR NOTA '+sel,'cheio forte',sel===null?'disabled':'')}</div>`;
+         }
+         h+=umSo();
+         if(prontos>=2&&c.n<15)h+=seguro('fim','Parar aqui e ver o ranking','Toque de novo para encerrar');
+         return h+seguro('zeraB','Recomeçar do zero','Apagar todas as notas? Toque de novo');
+        }
+        async function gira(id){
+         const g=++giro;girando=true;sel=null;certo='';const k=Number(id.slice(1)),tq=TIQUE[sorte(5)],n=22;
+         const resto=BEIJOS.map((_,i)=>i).filter(i=>i!==k);
+         root.innerHTML=topo('💋 15 BEIJOS')+'<div class="cx palco gira" id="cs-p" aria-hidden="true"><div class="em">❓</div><b>…</b><p>Preparem-se</p></div><p role="status" style="text-align:center">Sorteando o próximo beijo…</p>';
+         if(root.scrollIntoView)document.getElementById('main-content').scrollTop=0;
+         const p=root.querySelector('#cs-p'),e=p.children[0],b=p.children[1],t=p.children[2];
+         for(let i=0;i<n&&vivo()&&p.isConnected;i++){const x=BEIJOS[resto[(i*5+k)%resto.length]];e.textContent=x[0];b.textContent=x[1];t.textContent='';tq(i);await w(55+(i/n)**3*330)}
+         if(p.isConnected){p.className='cx palco pulsa';e.textContent='🤐';b.textContent='E o beijo é…';for(let i=0;i<3&&p.isConnected;i++){coracao();await w(620)}}
+         if(g!==giro)return;girando=false;if(!vivo()||tela!=='beijos')return;
+         pinta();const q=root.querySelector('.palco');if(q)q.classList.add('abre');fanfarra(k);
+        }
+        async function sorteia(){
+         if(girando)return;const c=atual();if(c.id&&!ambos(c.id))return;
+         const s=seq(),r=BEIJOS.map((_,i)=>'k'+i).filter(k=>!s.includes(k));if(!r.length)return;
+         const id=r[sorte(r.length)],pos='s'+String(s.length).padStart(2,'0');girando=true;
+         if(!B().r){const n={r:Date.now(),seq:{[pos]:id}};if(!await grava('beijos',n)){girando=false;return}D.beijos=n}
+         else{if(!await grava('beijos/seq/'+pos,id)){girando=false;return}D.beijos.seq={...B().seq,[pos]:id}}
+         visto=atual().k;if(!vivo()||tela!=='beijos'){girando=false;return}await gira(id);ultimo='';
+        }
+        function telaRank(){
+         const l=seq().filter(ambos).map(id=>({id,l:voto('lucas',id),g:voto('grazi',id)})).map(x=>({...x,m:(x.l+x.g)/2})).sort((a,b)=>b.m-a.m||Math.min(b.l,b.g)-Math.min(a.l,a.g)||a.id.localeCompare(b.id));
+         const cab=topo('🏆 RANKING');
+         if(!l.length)return cab+'<div class="cx"><h2>Nenhum beijo foi avaliado pelos dois</h2></div>'+seguro('zeraB','Jogar de novo','Toque de novo para confirmar');
+         if(rankN===null)return cab+`<div class="cx palco"><div class="em">🏆</div><b>O resultado saiu!</b><p>${l.length} beijos avaliados, do último ao campeão.</p></div>`+bt('abreRank','REVELAR O RANKING','cheio forte');
+         const med=i=>['🥇','🥈','🥉'][i]||i+1,fim=rankN>=l.length;
+         const f=x=>x.toLocaleString('pt-BR',{minimumFractionDigits:1});
+         let h=cab;
+         if(fim){const c=beijo(l[0].id),dif=[...l].sort((a,b)=>Math.abs(b.l-b.g)-Math.abs(a.l-a.g))[0];
+          h+=`<div class="cx palco abre"><p>O melhor beijo de vocês</p><div class="em">${c[0]}</div><b>${c[1]}</b><p>Média ${f(l[0].m)}</p></div>`;
+          if(Math.abs(dif.l-dif.g)>=15)h+=`<div class="cx"><p>Onde vocês mais discordaram: <b>${beijo(dif.id)[1]}</b>. Lucas deu ${dif.l} e Grazi deu ${dif.g}. Melhor testar de novo.</p></div>`}
+         h+=`<div class="cx" style="padding-block:6px">${l.map((x,i)=>i<l.length-rankN?`<div class="lin"><strong>${med(i)}</strong><span>🔒 ???</span><strong>?</strong></div>`:`<div class="lin ${i?'':'top'}"><strong>${med(i)}</strong><span>${beijo(x.id)[0]} <b>${beijo(x.id)[1]}</b><small>Lucas ${x.l} · Grazi ${x.g}</small></span><strong>${f(x.m)}</strong></div>`).join('')}</div>`;
+         return h+(fim?seguro('zeraB','Jogar de novo','Apagar este ranking? Toque de novo'):'<p role="status" style="text-align:center">Revelando…</p>');
+        }
+        async function abreRank(){
+         const n=seq().filter(ambos).length;const g=++giro;girando=true;rankN=0;
+         while(rankN<n&&g===giro&&vivo()&&tela==='beijos'){const falta=n-rankN;pinta();if(falta<=3){coracao();await w(750);coracao();await w(750)}else await w(420);
+          if(g!==giro)return;rankN++;falta===1?fanfarra(4):nota(330+rankN*40,0,.15,'triangle',.14)}
+         if(g!==giro)return;girando=false;if(vivo()&&tela==='beijos')pinta();
+        }
+
+        // ---------- missoes ----------
+        const M=()=>D.missoes||{};
+        const minhas=()=>L.mis&&L.mis.r===M().r?L.mis:null;
+        function sorteiaMissoes(){return[[1,3],[2,3],[3,2]].flatMap(([n,q])=>tira(MISSOES.map((m,i)=>i).filter(i=>MISSOES[i][0]===n),q)).map(i=>[i,0])}
+        const pts=l=>l.reduce((a,[i,s])=>a+(s===1?MISSOES[i][0]:0),0);
+        // sobe a lista deste aparelho somente quando os DOIS pediram para encerrar
+        async function revela(){
+         const me=eu(),m=minhas(),f=M().fim||{};
+         if(!me||!m||!f.lucas||!f.grazi||(M().rev||{})[me])return;
+         const v=m.l.map(x=>x.join(':')).join(',');
+         if(await grava('missoes/rev/'+me,v)){D.missoes.rev={...M().rev,[me]:v};ultimo=''}
+        }
+        const estrela=n=>'⭐'.repeat(n);
+        const travas=on=>`<div class="row" style="margin-bottom:12px">${P.map(p=>`<div class="trava ${on[p]?'ok':''}">${on[p]?'🔓':'🔒'} ${NOME[p]}<small>${on[p]?'entrou':'falta entrar'}</small></div>`).join('')}</div>`;
+        function telaMissoes(){
+         const me=eu(),ot=outro(me),m=minhas(),on=M().on||{},f=M().fim||{},rv=M().rev||{},cab=topo('🕵️ MISSÕES');
+         if(f.lucas&&f.grazi){
+          if(!P.every(p=>rv[p]))return cab+`<div class="cx palco"><div class="em">📨</div><b>Juntando as missões…</b><p>Abram esta tela nos dois celulares.</p></div>`+seguro('zeraM','Começar outra partida','Apagar esta partida? Toque de novo');
+          const l={};P.forEach(p=>l[p]=rv[p].split(',').map(x=>x.split(':').map(Number)).filter(x=>MISSOES[x[0]]));const a=pts(l.lucas),b=pts(l.grazi);
+          return cab+`<div class="cx palco abre"><div class="em">${a===b?'🤝':'👑'}</div><b>${a===b?'Empate!':`${a>b?'Lucas':'Grazi'} venceu!`}</b><p>Lucas ${a} · Grazi ${b}</p></div>`+P.map(p=>`<div class="cx"><h2>Missões de ${NOME[p]}</h2><div>${l[p].map(([i,s])=>`<div class="lin"><strong>${['⬜','✅','👀'][s]}</strong><span>${escapeHTML(troca(MISSOES[i][1],p))}<small>${['Não fez','Cumpriu','Foi descoberta'][s]}</small></span><strong>${s===1?'+'+MISSOES[i][0]:0}</strong></div>`).join('')}</div></div>`).join('')+seguro('zeraM','Jogar de novo','Apagar este resultado? Toque de novo')}
+         const garante=`<div class="cx segredo"><b>🔒 Garantia de segredo</b><ul><li>• As missões só abrem depois que <b>os dois</b> entrarem, cada um no seu celular.</li><li>• O sorteio acontece dentro deste celular.</li><li>• As suas missões não são enviadas a lugar nenhum. O celular de ${NOME[ot]} não tem como mostrar.</li><li>• O sorteio é igual para os dois: 3 fáceis, 3 médias e 2 difíceis, da mesma lista.</li><li>• Tudo só aparece quando <b>os dois</b> encerrarem.</li></ul></div>`;
+         if(!m)return cab+`<div class="cx palco"><div class="em">🕵️</div><b>8 missões só suas</b><p>Cumpra sem ${NOME[ot]} perceber. Se descobrir, a missão não vale ponto.</p></div>${travas(on)}${on[me]?'<div class="cx"><p>As suas missões estão no outro aparelho em que você sorteou. Para usar este, recomecem a partida.</p></div>':`${on[ot]?`<div class="cx" role="status"><p><b>${NOME[ot]} já entrou!</b> Só falta você.</p></div>`:''}${bt('recebe',`Sou ${NOME[me]}, entrar`,'cheio forte')}`}${garante}${M().r?seguro('zeraM','Recomeçar a partida dos dois','Apaga as missões dos dois. Toque de novo'):''}`;
+         // trava dupla: enquanto o outro nao entrar, ninguem ve nada (nem o proprio)
+         if(!on[ot])return cab+`<div class="cx palco cor-${me}"><div class="em">🔐</div><b>Falta ${NOME[ot]} entrar</b><p>As suas missões já foram sorteadas, mas só abrem quando os dois estiverem dentro.</p></div>${travas(on)}<div class="cx"><p>${NOME[ot]} precisa abrir esta tela no outro celular e tocar em <b>entrar</b>.</p></div>${garante}`+seguro('zeraM','Recomeçar a partida dos dois','Apaga as missões dos dois. Toque de novo');
+         let h=cab+`<div class="cx"><h2>Missões de ${NOME[me]}</h2><p>🔓 Os dois entraram. Boa sorte!</p></div>`;
+         if(!ver)h+=`<div class="cx palco"><div class="em">🙈</div><b>Escondidas</b><p>Só ${NOME[me]} pode olhar. ${NOME[ot]} está por perto?</p></div>${bt('mostra','MOSTRAR AS MINHAS MISSÕES','cheio forte')}`;
+         else h+=bt('esconde','🙈 ESCONDER AGORA','cheio forte')+m.l.map(([i,s],q)=>`<div class="mis"><small>${estrela(MISSOES[i][0])} ${['','Fácil','Média','Difícil'][MISSOES[i][0]]}</small><p><b>${escapeHTML(troca(MISSOES[i][1],me))}</b></p><div class="row">${bt(`st:${q}:1`,'✅ Cumpri','',`aria-pressed="${s===1}"`)}${bt(`st:${q}:2`,'👀 Descobriu','',`aria-pressed="${s===2}"`)}${s||m.t>=2?'':bt('troca:'+q,`🔄 Trocar (${2-m.t})`)}</div></div>`).join('')+`<div class="cx"><p>Você tem <b>${pts(m.l)}</b> pontos. ${NOME[ot]} não vê isso. A lista se esconde sozinha.</p></div>`;
+         h+=garante;
+         h+=f[me]?`<div class="cx" role="status"><p>Você pediu para encerrar. Falta ${NOME[ot]} encerrar no outro celular.</p>${bt('volta','Continuar jogando','cheio')}</div>`:seguro('acaba','Encerrar e revelar','Quer mesmo encerrar? Toque de novo');
+         return h+seguro('zeraM','Recomeçar a partida dos dois','Apaga as missões dos dois. Toque de novo');
+        }
+        const fecha=()=>{clearTimeout(verT);ver=0};
+        const abreMis=()=>{clearTimeout(verT);ver=1;verT=setTimeout(()=>{fecha();if(vivo()&&tela==='missoes')pinta()},45000)};
+        document.addEventListener('visibilitychange',()=>{if(document.hidden&&ver){fecha();if(vivo())pinta()}});
+
+        // ---------- cronometro flutuante ----------
+        // Fica por cima de qualquer tela do app. Conta pelo relogio, entao continua certo se o celular apagar.
+        let tempos=[],tempoT=0;
+        const segundos=t=>{const m=t.match(/(\d+) (segundo|minuto)/);return m?m[1]*(m[2]==='minuto'?60:1):0};
+        const mm=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
+        const dura=n=>n<60?n+' s':(n/60)+' min';
+        const botaoTempo=(t,ligado)=>{const n=segundos(t);return n?bt('tempo:'+n,ligado?'⏱️ Cronômetro ligado':'⏱️ Iniciar '+dura(n),'cheio',ligado?'disabled':''):''};
+        function alarme(){for(let i=0;i<3;i++){nota(880,i*.45,.14,'square',.09);nota(1175,i*.45+.16,.2,'square',.09)}if(navigator.vibrate)try{navigator.vibrate([200,120,200,120,400])}catch(e){}}
+        function ligaTempo(n,nome){
+         if(tempos.length>=3)tempos.shift();
+         tempos.push({id:Date.now(),fim:Date.now()+n*1000,n,nome,ok:false});play8BitSound('toggle');
+         clearInterval(tempoT);tempoT=setInterval(pintaTempos,250);pintaTempos();
+        }
+        function pintaTempos(){
+         let c=document.getElementById('cs-tempos');const a=Date.now();
+         tempos.forEach(t=>{if(!t.ok&&a>=t.fim){t.ok=true;alarme()}});
+         tempos=tempos.filter(t=>a<t.fim+30000);
+         if(!tempos.length){clearInterval(tempoT);if(c)c.remove();return}
+         if(!c){c=document.createElement('div');c.id='cs-tempos';c.className='fixed sm:absolute';document.getElementById('toast-container').before(c);
+          c.addEventListener('click',e=>{const b=e.target.closest('button');if(b){tempos=tempos.filter(t=>t.id!==Number(b.dataset.t));pintaTempos()}})}
+         const k=tempos.map(t=>t.id+t.ok).join();
+         if(c.dataset.k!==k){c.dataset.k=k;c.innerHTML=tempos.map(t=>`<div class="${t.ok?'ok':''}" role="timer" aria-label="Cronômetro de ${t.nome}"><i></i><span><small>${t.nome}</small><b></b></span><button type="button" data-t="${t.id}" aria-label="Fechar cronômetro">✕</button></div>`).join('')}
+         tempos.forEach((t,i)=>{const e=c.children[i],f=Math.max(0,Math.ceil((t.fim-a)/1000));e.querySelector('b').textContent=t.ok?'ACABOU!':mm(f);e.firstChild.style.width=f/t.n*100+'%'});
+        }
+
+        // ---------- dados ----------
+        const FACES=[['✨','Ação',ACAO],['📍','Lugar',LUGAR],['⏳','Jeito',JEITO]];
+        function face(l){const n=L.nivel||0,q=n&&sorte(10)<6?l.filter(x=>x[0]===n):l.filter(x=>x[0]<=n);return q[sorte(q.length)][1]}
+        const rosto=p=>`<img src="${outfitSpriteURI(p)}" alt="">`;
+        function telaDados(){
+         dado=dado||{p:P[sorte(2)],f:null};const p=dado.p,o=outro(p),f=dado.f;
+         return topo('🎲 DADOS')+`<div class="quem ${p}" role="status"><div>${rosto(p)}<b>${NOME[p]}</b><small>FAZ</small></div><span aria-hidden="true">➜</span><div>${rosto(o)}<b>${NOME[o]}</b><small>RECEBE</small></div></div>`
+          +FACES.map((x,i)=>`<button type="button" class="dado" data-a="um1:${i}" ${f?'':'disabled'}><i>${x[0]}</i><span><small>${x[1]}</small><b id="cs-d${i}">${f?f[i]:'?'}</b></span></button>`).join('')+(f?botaoTempo(f[2],dado.tm):'')+bt('joga',f?`JOGAR! VEZ DE ${NOME[o].toUpperCase()}`:'JOGAR OS DADOS','cheio forte')+niveis()+bt('inverte','🔄 Inverter quem faz','cheio')
+          +`<label class="calm"><input type="checkbox" data-a="lento" ${L.lento?'checked':''}> <span>🐢 Dados mais lentos, com mais suspense</span></label><p class="note" style="text-align:center">Toque em um dado para girar só ele.</p>`;
+        }
+        async function rola(q){
+         if(girando)return;const g=++giro;girando=true;const tudo=q.length===3;
+         // a vez muda primeiro, para ficar claro quem faz antes de os dados girarem
+         const p=tudo&&dado.f?outro(dado.p):dado.p,f=dado.f?[...dado.f]:['?','?','?'],novo={};
+         q.forEach(i=>{do novo[i]=face(FACES[i][2]);while(novo[i]===f[i])});
+         if(tudo){dado={p,f:null};pinta();sobe();nota(p==='lucas'?330:440,0,.2,'triangle',.16);await w(L.lento?1100:450);if(g!==giro)return}
+         const tq=TIQUE[sorte(5)],n=L.lento?13:9;
+         for(const i of q){const e=()=>root.querySelector('#cs-d'+i);
+          for(let k=0;k<n&&vivo()&&e();k++){e().textContent=FACES[i][2][sorte(FACES[i][2].length)][1];tq(k);await w(L.lento?55+(k/n)**2*230:45+k*11);if(g!==giro)return}
+          if(!vivo()||!e())break;if(L.lento){e().textContent='…';coracao();await w(600);if(g!==giro)return}
+          f[i]=novo[i];e().textContent=novo[i];nota(392+i*130,0,.22,'triangle',.16);if(L.lento)await w(300)}
+         if(g!==giro)return;girando=false;q.forEach(i=>f[i]=novo[i]);dado={p,f,tm:q.includes(2)?false:dado.tm};if(vivo()&&tela==='dados'){pinta();fanfarra(sorte(15))}
+        }
+
+        // ---------- verdade ou desafio ----------
+        function telaVerdade(){
+         const p=L.vez||'lucas',c=cartas;
+         return topo('🔥 VERDADE OU DESAFIO')+niveis()+`<div class="cx palco cor-${p} ${c?'abre':''}"><p>Vez de</p><b>${NOME[p]}</b>${c?`<div style="font-size:44px;line-height:1">${c.t==='v'?'💬':'⚡'}</div><p style="color:#fff;font-size:21px;font-weight:700;line-height:1.3">${escapeHTML(troca(c.x,p))}</p>`:'<div class="em">🎭</div>'}</div>`+(c?bt('feito',`FEITO! VEZ DE ${NOME[outro(p)].toUpperCase()}`,'cheio forte')+botaoTempo(c.x,c.tm)+bt('pula','Pular, sem castigo','cheio'):`<div class="row" style="margin-bottom:12px">${bt('carta:v','💬 VERDADE','forte')}${bt('carta:d','⚡ DESAFIO','forte')}</div>`)+`<p class="note" style="text-align:center">Qualquer um pode pular quando quiser.</p>`;
+        }
+        function carta(t){
+         const n=L.nivel||0,k=t+n,l=VD[t][n];L.saiu=L.saiu||{};let s=L.saiu[k]||[];if(s.length>=l.length)s=[];
+         const i=sorteDe(l.map((_,i)=>i).filter(i=>!s.includes(i)));L.saiu[k]=[...s,i];guarda();cartas={t,x:l[i]};
+         [0,1,2,3].forEach(j=>nota(220+j*70,j*.07,.08,'triangle',.12));fanfarra(i);
+        }
+        const sorteDe=l=>l[sorte(l.length)];
+
+        // ---------- eu toparia ----------
+        const T=()=>D.topo||{};
+        const fez=p=>typeof T()[p]==='string'&&T()[p].length===TOPO.length;
+        function telaTopo(){
+         const cab=topo('🤫 EU TOPARIA…'),me=eu();
+         if(P.every(fez)){const l=TOPO.filter((_,i)=>P.every(p=>T()[p][i]==='1'));
+          return cab+`<div class="cx palco abre"><div class="em">${l.length?'💞':'😅'}</div><b>${l.length?`Vocês combinaram em ${l.length}!`:'Nada em comum desta vez'}</b><p>O que só um marcou não aparece.</p></div>${l.length?`<div class="cx">${l.map(x=>`<div class="lin"><strong>💘</strong><span><b>${x}</b></span><span></span></div>`).join('')}</div>`:''}`+seguro('zeraT','Responder de novo','Apagar as respostas? Toque de novo')}
+         const p=L.um?(!fez(me)?me:outro(me)):me;
+         if(fez(p))return cab+`<div class="cx palco"><div class="em">🔒</div><b>Respostas guardadas</b><p>Esperando ${NOME[outro(p)]} terminar no outro celular…</p></div>${umSo()}`+seguro('zeraT','Recomeçar','Apagar as respostas? Toque de novo');
+         if(L.um&&p!==me&&passou!=='t'+p)return cab+passe('t'+p==='tlucas'?'lucas':'grazi')+umSo();
+         const r=(L.tp&&L.tp.p===p?L.tp.r:''),i=r.length;
+         return cab+`<div class="bar" style="margin-bottom:12px" role="img" aria-label="Pergunta ${i+1} de ${TOPO.length}"><i style="width:${i/TOPO.length*100}%"></i></div><div class="cx palco"><p>${NOME[p]}, você toparia…</p><b>${TOPO[i]}?</b><p>${i+1} de ${TOPO.length}</p></div><div class="row" style="margin-bottom:12px">${bt('tp:0','Agora não')}${bt('tp:1','💚 TOPARIA','forte')}</div>${i?bt('tpv','Voltar uma','cheio'):''}<div class="cx segredo"><b>Ninguém fica sem graça</b><p>No final aparece só o que os dois toparam. Se só um marcar, o app não conta.</p></div>${i?'':umSo()}`;
+        }
+        async function tp(v){
+         const me=eu(),p=L.um?(!fez(me)?me:outro(me)):me,r=(L.tp&&L.tp.p===p?L.tp.r:'')+v;nota(v==='1'?660:440,0,.1,'triangle',.14);
+         if(r.length<TOPO.length){L.tp={p,r};guarda();return}
+         if(await grava('topo/'+p,r)){D.topo={...T(),[p]:r};L.tp=null;guarda();ultimo='';if(P.every(fez))fanfarra(4)}
+        }
+
+        // ---------- contador ----------
+        function pintaTrava(){
+         root.innerHTML=`<div class="topo"><button type="button" class="volta" data-a="sai">◀ VOLTAR</button><h2 class="font-pixel-title" style="font-size:12px;text-align:right">💞 PARA DOIS</h2></div><div class="cx palco cor-grazi"><div class="em">🔒</div><b>Abre em 31/12, às 18h</b><p>Cinco jogos esperando por vocês dois.</p><div class="conta" role="timer" aria-label="Tempo que falta">${['dias','horas','min','seg'].map((n,i)=>`<span><b id="cs-c${i}">0</b><small>${n}</small></span>`).join('')}</div></div>`;
+         andaConta();
+        }
+        function andaConta(){
+         partes(falta()).forEach((v,i)=>{const e=document.getElementById('cs-c'+i);if(e)e.textContent=i?String(v).padStart(2,'0'):v});
+        }
+        // o cartao da tela de jogos mostra quanto falta
+        window.pintaCartaoCasal=function(){
+         clearInterval(contaT);
+         const f=()=>{const e=document.getElementById('cs-falta');if(!e){clearInterval(contaT);return}
+          if(falta()<=0){e.textContent='Jogos de casal: beijos, missões secretas, dados e mais';document.getElementById('cs-cap').textContent='💞';return}
+          const[d,h,m,g]=partes(falta());document.getElementById('cs-cap').textContent='🔒';
+          e.textContent=`Abre dia 31/12 às 18h. Faltam ${d?d+'d ':''}${h}h ${String(m).padStart(2,'0')}min ${String(g).padStart(2,'0')}s`};
+         f();contaT=setInterval(f,1000);acertaHora().then(f);
+        };
+
+        // ---------- tela ----------
+        function pinta(){
+         if(!vivo()||falta()>0)return;const y=document.getElementById('main-content'),t=y?y.scrollTop:0;
+         if(!eu()){root.innerHTML=topo('💞 PARA DOIS')+`<div class="cx"><h2>De quem é este celular?</h2><p>É para o app saber quem está votando.</p><div class="row">${bt('dono:lucas','Lucas')}${bt('dono:grazi','Grazi')}</div></div>`;return}
+         root.innerHTML=tela==='hub'?topo('💞 PARA DOIS')+Object.entries(JOGOS).map(([k,o])=>`<button type="button" class="game" data-a="abre:${k}"><i class="cap" style="background:${o[3]}">${o[0]}</i><span><b>${o[1]}</b><small>${o[2]}</small></span></button>`).join('')+'<p class="note" style="text-align:center">Nada daqui vira notificação nem aparece no histórico.</p>'
+          :({beijos:telaBeijos,missoes:telaMissoes,dados:telaDados,verdade:telaVerdade,topo:telaTopo})[tela]();
+         if(y)y.scrollTop=t;
+        }
+        const sobe=()=>{const e=document.getElementById('main-content');if(e)e.scrollTop=0;scrollTo(0,0)};
+        async function zera(c){if(await grava(c,null,'DELETE')){D={...D};delete D[c];ultimo='';sel=null;rankN=null;visto='';fecha();sobe()}}
+        const ACT={
+         sai:()=>navigateTo('jogos'),
+         hub(){tela='hub';giro++;girando=false;arrasta=false;fecha();cartas=null;sobe()},
+         abre(k){tela=k;sel=null;rankN=null;visto=atual().k;sobe();play8BitSound('portal')},
+         dono(p){L.dono=p;guarda()},
+         certo(a){certo=a},
+         um(){L.um=!L.um;guarda()},
+         passei(p){passou=tela==='topo'?'t'+p:p+atual().k;sel=null},
+         gira:sorteia,
+         async vota(p){const id=atual().id;if(sel===null||!id||votou(p,id))return;const v=sel;
+          if(await grava(`beijos/notas/${p}/${id}`,v)){const n=B().notas||{};D.beijos.notas={...n,[p]:{...n[p],[id]:v}};sel=null;ultimo='';play8BitSound('save')}},
+         async fim(){if(await grava('beijos/fim',true)){D.beijos.fim=true;ultimo='';rankN=null;sobe()}},
+         abreRank,zeraB:()=>zera('beijos'),zeraM:()=>zera('missoes'),
+         async zeraT(){await zera('topo');L.tp=null;guarda();passou=''},
+         async recebe(){
+          const me=eu();
+          // os dois podem abrir ao mesmo tempo: a primeira partida criada vale para ambos
+          let r;try{r=await dbRequest('casal/missoes/r','GET')}catch(e){showToast('Sem internet. Tente de novo.','warn');return}
+          if(!r){r=Date.now();if(!await grava('missoes/r',r))return;await w(700);try{r=await dbRequest('casal/missoes/r','GET')||r}catch(e){}}
+          const antes=L.mis;L.mis={r,t:0,l:sorteiaMissoes()};
+          if(!guarda()){L.mis=antes;showToast('Este celular não deixou guardar as missões.','warn');return}
+          if(!await grava('missoes/on/'+me,true)){L.mis=antes;guarda();return}
+          D.missoes={...M(),r,on:{...M().on,[me]:true}};ultimo='';fanfarra(2);sobe()},
+         mostra(){if(!P.every(p=>(M().on||{})[p]))return;abreMis();play8BitSound('toggle')},esconde:fecha,
+         st(q,s){const m=minhas();if(!m)return;const x=m.l[q];x[1]=x[1]===Number(s)?0:Number(s);guarda();abreMis();nota(x[1]===1?784:330,0,.16,'triangle',.14)},
+         troca(q){const m=minhas();if(!m||m.t>=2)return;const n=MISSOES[m.l[q][0]][0],tem=m.l.map(x=>x[0]);m.l[q]=[sorteDe(MISSOES.map((_,i)=>i).filter(i=>MISSOES[i][0]===n&&!tem.includes(i))),0];m.t++;guarda();abreMis()},
+         async acaba(){const me=eu();if(await grava('missoes/fim/'+me,true)){D.missoes.fim={...M().fim,[me]:true};ultimo='';fecha();await revela();sobe()}},
+         async volta(){const me=eu();if(await grava('missoes/fim/'+me,null,'DELETE')){D.missoes.fim={...M().fim};delete D.missoes.fim[me];ultimo=''}},
+         nivel(n){L.nivel=Number(n);cartas=null;guarda();play8BitSound('toggle')},
+         tempo(n){const c=tela==='dados'?dado:cartas;if(!c||c.tm)return;c.tm=true;ligaTempo(Number(n),tela==='dados'?`${NOME[dado.p]} em ${NOME[outro(dado.p)]}`:`Desafio de ${NOME[L.vez||'lucas']}`)},
+         inverte(){dado={...dado,p:outro(dado.p)};play8BitSound('toggle')},lento(){L.lento=!L.lento;guarda()},
+         joga:()=>rola([0,1,2]),um1:i=>rola([Number(i)]),
+         carta,feito(){L.vez=outro(L.vez||'lucas');cartas=null;guarda();play8BitSound('heart')},pula(){cartas=null},
+         tp,tpv(){if(L.tp&&L.tp.r){L.tp.r=L.tp.r.slice(0,-1);guarda()}}};
+        let arrasta=false;
+        function desliza(e){
+         if(e.target.id!=='cs-r')return;const v=Number(e.target.value);arrasta=e.type==='input';
+         if(e.type==='input'&&v%10===0&&v!==sel)nota(300+v*4.5,0,.06,'triangle',.12);
+         sel=v;e.target.style.setProperty('--p',v+'%');root.querySelector('#cs-n').textContent=v;
+         const b=root.querySelector('[data-a^="vota:"]');b.disabled=false;b.textContent='GUARDAR NOTA '+v;
+        }
+        let ocupado=false;
+        async function toque(e){
+         const b=e.target.closest('[data-a]');if(!b||b.disabled||ocupado)return;
+         const[a,...x]=b.dataset.a.split(':');if(falta()>0&&a!=='sai')return;if(girando&&a!=='hub'&&a!=='sai')return;
+         if(b.type!=='checkbox')e.preventDefault();
+         if(a!=='certo')certo='';
+         ocupado=!['gira','joga','um1','abreRank'].includes(a);
+         try{const r=ACT[a](...x);if(ocupado||!r)await r;else{r.catch(()=>{girando=false});return}}finally{ocupado=false}
+         if(vivo()&&(!girando||a==="hub"))pinta();
+        }
+
+        window.renderCasal=function(container){
+         container.innerHTML='<div id="jogos" class="casal"></div>';root=container.firstElementChild;
+         tela='hub';giro++;fecha();girando=false;cartas=null;certo='';ultimo='';
+         root.addEventListener('click',toque);root.addEventListener('input',desliza);root.addEventListener('change',desliza);arrasta=false;clearInterval(timer);
+         if(falta()>0){trancado()}else{acertaHora().then(()=>{if(falta()>0&&vivo())trancado()});abreTudo()}
+        };
+        function trancado(){
+         clearInterval(timer);tela='hub';giro++;girando=false;pintaTrava();acertaHora().then(()=>{if(vivo())andaConta()});
+         timer=setInterval(()=>{if(!vivo()){clearInterval(timer);return}
+          if(falta()>0)andaConta();else{clearInterval(timer);abreTudo();fanfarra(4)}},500);
+        }
+        function abreTudo(){
+         pinta();puxa();clearInterval(timer);timer=setInterval(()=>{if(!vivo()){clearInterval(timer);fecha();return}puxa()},1600);
+        }
         })();
 
         initApp();
